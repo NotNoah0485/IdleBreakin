@@ -2,201 +2,387 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Click Balls — Wave Game + Shop + Basic Brick</title>
+  <title>Click Balls — Wave Game + Shop + Prestige</title>
   <style>
+    :root {
+      --bg-parchment: #e7dec3;
+      --panel-cream: #f4eedc;
+      --row-grey: #e6e7e9;
+      --ink: #171717;
+      --muted: #4b4942;
+      --border: #1d1d1d;
+      --green-buy: #67d81d;
+      --green-hover: #79ea2b;
+      --sold-out: #d4d5d8;
+      --gold-badge: #f2be00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 40%, #1a2238, #0b1020);
-      font-family: system-ui, sans-serif;
-      color: #fff;
+      background: var(--bg-parchment);
+      font-family: "Trebuchet MS", "Arial Narrow", system-ui, sans-serif;
+      color: var(--ink);
     }
+
     #hud {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      pointer-events: none;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
       flex-wrap: wrap;
       z-index: 2;
+      pointer-events: none;
     }
+
     #hud .stat {
-      background: rgba(0,0,0,0.38);
-      padding: 8px 14px;
-      border-radius: 10px;
-      backdrop-filter: blur(6px);
-      font-size: 14px;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    #money { color: #ffe066; font-weight: 700; }
-    #wave  { color: #ff8787; font-weight: 700; }
-    #balls { color: #7ee787; font-weight: 600; }
-    #dmg   { color: #9bd4ff; font-weight: 600; }
-    #bricks { color: #ffd43b; font-weight: 600; }
-    #mult  { color: #da77f2; font-weight: 600; }
-    #hpScale { color: #ffa94d; font-weight: 600; }
-
-    #shopBtn {
-      pointer-events: auto;
-      background: #4a7bff;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 16px;
-      font-size: 14px;
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      padding: 6px 11px;
+      font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
     }
-    #shopBtn:hover { background: #6b93ff; transform: translateY(-1px); }
 
-    #shopBackdrop {
+    #hud .stat span {
+      font-weight: 900;
+    }
+
+    #money { color: #1b6b12; }
+    #goldHud { color: #9a6500; }
+    #wave { color: #8c1d18; }
+    #balls { color: #171717; }
+    #hpScale { color: #7d4600; }
+    #dmg { color: #12487a; }
+    #bricks { color: #6e4f00; }
+    #mult { color: #5b257a; }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: var(--panel-cream);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .hud-btn:hover {
+      background: var(--green-hover);
+    }
+
+    #modalBackdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 18, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(23, 23, 23, 0.45);
       display: none;
       z-index: 3;
     }
 
-    #shop {
+    /* Centered Retro Modal */
+    .retro-modal {
       position: fixed;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(410px, calc(100vw - 28px));
-      max-height: 82vh;
+      width: min(860px, calc(100vw - 24px));
+      max-height: 88vh;
       overflow-y: auto;
-      background: rgba(16, 22, 40, 0.98);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 18px 44px rgba(0,0,0,0.75);
-      backdrop-filter: blur(12px);
+      background: var(--bg-parchment);
+      border: 3px solid var(--border);
+      padding: 16px 18px 20px;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
       display: none;
       z-index: 4;
     }
-    .shop-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    #shop h2 { margin: 0; font-size: 18px; color: #9bd4ff; font-weight: 700; }
-    #closeShop {
-      background: rgba(255,255,255,0.08);
-      color: #ddd;
-      border: none;
-      border-radius: 8px;
-      width: 28px;
-      height: 28px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    #closeShop:hover { background: rgba(255,255,255,0.18); color: #fff; }
 
-    .shop-section {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.035);
-      border: 1px solid rgba(255,255,255,0.07);
-    }
-    .shop-section h3 {
-      margin: 0 0 10px;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #ffe066;
-    }
-    #shop .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(90px, 1fr));
       gap: 10px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(0,0,0,0.24);
-      margin-bottom: 8px;
-    }
-    #shop .row:last-of-type { margin-bottom: 0; }
-    #shop .row span.label { font-size: 13px; color: #dce3f5; }
-    #shop .row span.value { color: #7ee787; font-weight: 700; font-size: 13px; }
-    #shop button.buy {
-      background: #ffe066;
-      color: #1a2238;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 12px;
-      white-space: nowrap;
-      transition: transform 0.1s ease, filter 0.15s ease;
-    }
-    #shop button.buy:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
-    #shop button.buy:disabled {
-      background: #42495c;
-      color: #939bb0;
-      cursor: not-allowed;
-    }
-    #shop .note {
-      font-size: 12px;
-      color: #9ba6c2;
-      margin-top: 8px;
-      line-height: 1.35;
+      margin-bottom: 16px;
     }
 
-    .brick-subcategories {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      padding-left: 12px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      border-left: 2px solid rgba(255, 212, 59, 0.35);
+    .tab-btn {
+      background: var(--bg-parchment);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 7px 8px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-align: center;
     }
-    .brick-subcat {
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.025);
-      border: 1px solid rgba(255,255,255,0.06);
-      margin-bottom: 10px;
+
+    .tab-btn:hover,
+    .tab-btn.active {
+      background: var(--panel-cream);
+      box-shadow: inset 0 -3px 0 var(--border);
     }
-    .brick-subcat:last-child { margin-bottom: 0; }
-    .brick-subcat h4 {
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .top-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .shop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-card {
+      background: transparent;
+      padding: 4px;
+    }
+
+    .col-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
       margin: 0 0 8px;
+    }
+
+    .sub-block {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px dashed rgba(23, 23, 23, 0.35);
+      display: none;
+    }
+
+    .sub-label {
+      text-align: center;
       font-size: 12px;
+      font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      color: #ffd43b;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .upgrade-box {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      margin-bottom: 8px;
+    }
+
+    .upgrade-info {
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .upgrade-info strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .action-btn {
+      width: 100%;
+      border: none;
+      padding: 6px 8px;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .action-btn.can-buy {
+      background: var(--green-buy);
+    }
+
+    .action-btn.can-buy:hover {
+      background: var(--green-hover);
+    }
+
+    .action-btn.no-buy {
+      background: var(--row-grey);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .action-btn.sold-out {
+      background: var(--sold-out);
+      color: var(--muted);
+      cursor: default;
+    }
+
+    .note-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+      margin-top: 4px;
+    }
+
+    /* Prestige Tab Layout (Second Reference Image) */
+    .prestige-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px 8px;
+    }
+
+    .prestige-next-hint {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .claim-panel {
+      width: min(320px, 100%);
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    .claim-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .claim-btn {
+      border: 2px solid var(--border);
+      background: var(--green-buy);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 24px;
+      cursor: pointer;
+    }
+
+    .claim-btn:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .claim-btn:disabled {
+      background: var(--sold-out);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .gold-counter-box {
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 4px;
+      margin-bottom: 18px;
+      min-width: 112px;
+    }
+
+    .gold-counter-inner {
+      border: 2px solid var(--border);
+      background: var(--gold-badge);
+      padding: 4px 14px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .prestige-upgrades-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .prestige-card {
+      width: 190px;
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+    }
+
+    .prestige-card-body {
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .prestige-card-body strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+
+    .prestige-subnote {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 4px 0 14px;
+    }
+
+    .close-box-btn {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 26px;
+      cursor: pointer;
+    }
+
+    .close-box-btn:hover {
+      background: var(--panel-cream);
     }
 
     #banner {
       position: fixed;
       left: 50%;
-      top: 68px;
+      top: 56px;
       transform: translateX(-50%);
-      background: rgba(15, 22, 42, 0.88);
-      border: 1px solid rgba(255, 224, 102, 0.35);
-      color: #fff;
-      padding: 9px 18px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 900;
       opacity: 0;
       transition: opacity 0.25s ease;
       pointer-events: none;
       z-index: 2;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
       white-space: nowrap;
     }
   </style>
@@ -204,90 +390,150 @@
 <body>
   <div id="hud">
     <div class="stat">💰 Money: <span id="money">$0</span></div>
+    <div class="stat">🪙 Gold: <span id="goldHud">0</span></div>
     <div class="stat">🌊 Wave: <span id="wave">1</span></div>
     <div class="stat">🔴 Balls left: <span id="balls">0</span></div>
     <div class="stat">❤️ HP Boost: <span id="hpScale">1.00x</span></div>
     <div class="stat">⚔ Click Damage: <span id="dmg">1</span></div>
-    <div class="stat">🧱 Basic Bricks: <span id="bricks">0</span>/10</div>
+    <div class="stat">🧱 Bricks: <span id="bricks">0</span>/10</div>
     <div class="stat">📈 Money Mult: <span id="mult">1.00x</span></div>
-    <button id="shopBtn">Shop</button>
+    <button class="hud-btn" id="openShopBtn">Shop</button>
+    <button class="hud-btn" id="openPrestigeBtn">Prestige</button>
   </div>
 
   <div id="banner"></div>
+  <div id="modalBackdrop"></div>
 
-  <div id="shopBackdrop"></div>
-
-  <div id="shop">
-    <div class="shop-header">
-      <h2>Upgrade Shop</h2>
-      <button id="closeShop" title="Close Shop">✕</button>
+  <!-- Centered Retro Modal -->
+  <div class="retro-modal" id="modalBox">
+    <div class="top-tabs">
+      <button class="tab-btn active" data-tab="upgrades">Upgrades</button>
+      <button class="tab-btn" data-tab="powerups">Power Ups</button>
+      <button class="tab-btn" data-tab="achievements">Achievements</button>
+      <button class="tab-btn" data-tab="prestige">Prestige</button>
+      <button class="tab-btn" data-tab="skills">Skills</button>
     </div>
 
-    <div class="shop-section">
-      <h3>⚔ Click Damage</h3>
-      <div class="row">
-        <span class="label">Current damage</span>
-        <span class="value" id="shopDmg">1</span>
-      </div>
-      <div class="row">
-        <span class="label">Upgrade +1 damage</span>
-        <button class="buy" id="buyDmg">Buy</button>
-      </div>
-      <div class="note" id="noteDmg"></div>
-    </div>
-
-    <div class="shop-section">
-      <h3>📈 1% Money Multiplier</h3>
-      <div class="row">
-        <span class="label">Current multiplier</span>
-        <span class="value" id="shopMult">1.00x</span>
-      </div>
-      <div class="row">
-        <span class="label">Upgrade +1% (compounding)</span>
-        <button class="buy" id="buyMult">Buy</button>
-      </div>
-      <div class="note" id="noteMult"></div>
-    </div>
-
-    <div class="shop-section">
-      <h3>🧱 Basic Bricks (Max 10)</h3>
-      <div class="row">
-        <span class="label">Owned Basic Bricks</span>
-        <span class="value" id="shopBrickCount">0 / 10</span>
-      </div>
-      <div class="row">
-        <span class="label">Buy Basic Brick</span>
-        <button class="buy" id="buyBrick">Buy</button>
-      </div>
-      <div class="note" id="noteBrick"></div>
-
-      <div class="brick-subcategories" id="brickSubcategories">
-        <div class="brick-subcat" id="brickRateSection">
-          <h4>🔥 Sub-Category: Fire Rate (Max 10)</h4>
-          <div class="row">
-            <span class="label">Seconds per shot</span>
-            <span class="value" id="shopRate">0.80s</span>
+    <!-- UPGRADES / SHOP TAB -->
+    <div id="tab-upgrades">
+      <div class="shop-grid">
+        <!-- Column 1: Click Damage -->
+        <div class="col-card">
+          <h3 class="col-title">Click Damage</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>Current Power</span>
+              <strong id="shopDmg">1</strong>
+            </div>
+            <button class="action-btn no-buy" id="buyDmg">Buy ($6)</button>
           </div>
-          <div class="row">
-            <span class="label">Upgrade (-0.05s)</span>
-            <button class="buy" id="buyRate">Buy</button>
-          </div>
-          <div class="note" id="noteRate"></div>
+          <div class="note-text" id="noteDmg">Adds +1 click damage per upgrade.</div>
         </div>
 
-        <div class="brick-subcat" id="brickDmgSection">
-          <h4>💥 Sub-Category: Bullet Damage</h4>
-          <div class="row">
-            <span class="label">Damage per bullet</span>
-            <span class="value" id="shopBrickDmg">1</span>
+        <!-- Column 2: Money Multiplier -->
+        <div class="col-card">
+          <h3 class="col-title">Money Mult</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>Multiplier (+1%)</span>
+              <strong id="shopMult">1.00x</strong>
+            </div>
+            <button class="action-btn no-buy" id="buyMult">Buy ($12)</button>
           </div>
-          <div class="row">
-            <span class="label">Upgrade +1 damage</span>
-            <button class="buy" id="buyBrickDmg">Buy</button>
+          <div class="note-text" id="noteMult">Compounds +1% money gain each level.</div>
+        </div>
+
+        <!-- Column 3: Basic Bricks + Sub-Categories -->
+        <div class="col-card">
+          <h3 class="col-title">Basic Brick (<span id="shopBrickCount">0/10</span>)</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>Far-Left Launcher</span>
+              <strong id="shopBrickOwned">0 Owned</strong>
+            </div>
+            <button class="action-btn no-buy" id="buyBrick">Buy ($45)</button>
           </div>
-          <div class="note" id="noteBrickDmg"></div>
+          <div class="note-text" id="noteBrick">Spawns on the far-left edge (Max 10).</div>
+
+          <div class="sub-block" id="brickSubcategories">
+            <div class="sub-label">Sub-Category: Fire Rate</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Shot Cooldown</span>
+                <strong id="shopRate">0.80s</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyRate">Buy ($35)</button>
+            </div>
+
+            <div class="sub-label">Sub-Category: Brick Power</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Shot Damage</span>
+                <strong id="shopBrickDmg">1</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyBrickDmg">Buy ($30)</button>
+            </div>
+          </div>
         </div>
       </div>
+
+      <div style="text-align:center; margin-top:16px;">
+        <button class="close-box-btn" id="closeModalUpgrades">Close</button>
+      </div>
+    </div>
+
+    <!-- PRESTIGE TAB (Second Reference Image) -->
+    <div id="tab-prestige" style="display:none;">
+      <div class="prestige-wrap">
+        <div class="prestige-next-hint" id="prestigeNextHint">
+          Golden Ball spawns every 3 waves • Next gold bonus in 5 Golden kills
+        </div>
+
+        <div class="claim-panel">
+          <div class="claim-title" id="claimGoldLabel">CLAIM 0 GOLD ON RESET</div>
+          <button class="claim-btn" id="claimPrestigeBtn" disabled>Claim</button>
+        </div>
+
+        <div class="gold-counter-box">
+          <div class="gold-counter-inner" id="prestigeGoldDisplay">0</div>
+        </div>
+
+        <div class="prestige-upgrades-row">
+          <div class="prestige-card">
+            <div class="prestige-card-body">
+              <strong>2x Damage</strong>
+              <span>Prestige Multiplier</span>
+              <div id="prestigeDmgLevel">Level 0 (1x)</div>
+            </div>
+            <button class="action-btn no-buy" id="buyPrestigeDmg">5 Gold</button>
+          </div>
+        </div>
+
+        <div class="prestige-subnote" id="prestigeResetInfo">
+          Prestiged resets money, wave, HP boost, click damage, money mult, and bricks to claim Gold.
+        </div>
+
+        <button class="close-box-btn" id="closeModalPrestige">Close</button>
+      </div>
+    </div>
+
+    <!-- SECONDARY TABS FOR COMPLETE NAVIGATION -->
+    <div id="tab-powerups" style="display:none; text-align:center; padding:12px;">
+      <p style="font-weight:700;">Golden Balls appear every 3rd wave with 300% HP and faster movement.</p>
+      <p style="font-weight:700;" id="powerupStatsText">Golden Balls Defeated: 0 • Current Gold Per Golden Kill: 1</p>
+      <button class="close-box-btn" id="closeModalPowerups">Close</button>
+    </div>
+
+    <div id="tab-achievements" style="display:none; text-align:center; padding:12px;">
+      <p style="font-weight:700;" id="achWaveText">Highest Wave Reached: 1</p>
+      <p style="font-weight:700;" id="achGoldText">Total Gold Earned: 0</p>
+      <button class="close-box-btn" id="closeModalAchievements">Close</button>
+    </div>
+
+    <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
+      <p style="font-weight:700;">Basic Bricks aim along the far-left rail using intercept velocity math.</p>
+      <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
+      <button class="close-box-btn" id="closeModalSkills">Close</button>
     </div>
   </div>
 
@@ -298,12 +544,13 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_wave_save_v1';
+    const SAVE_KEY = 'click_balls_retro_prestige_v1';
     const MAX_BRICKS = 10;
-    const BRICK_W = 84;
-    const BRICK_H = 44;
-    const BOTTOM_CLEARANCE = 96;
-    const BULLET_SPEED = 560;
+    const BRICK_W = 54;
+    const BRICK_H = 38;
+    const BOTTOM_CLEARANCE = 44;
+    const BULLET_SPEED = 620;
+    const PRESTIGE_DMG_COST = 5;
 
     function resize() {
       canvas.width = window.innerWidth;
@@ -312,37 +559,23 @@
     }
     window.addEventListener('resize', resize);
 
-    // ---------- State ----------
+    // ---------- Main Run State ----------
     let money = 0;
     let moneyRemainder = 0;
     let moneyMultLevel = 0;
-
     let damagePerClick = 1;
+
     let balls = [];
     let bullets = [];
 
-    // ----- Wave State -----
     let wave = 0;
+    let highestWave = 1;
     let waveActive = false;
     let nextWaveTimer = 0;
     const WAVE_COOLDOWN = 1.2;
-    let hpBoostMultiplier = 1.0; // Increases permanently after every completed wave
+    let hpBoostMultiplier = 1.0;
 
-    function ballCountForWave(w) {
-      return Math.min(48, 12 + w * 4);
-    }
-
-    function baseHpRangeForWave(w) {
-      const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.8));
-      const maxBase = Math.max(minBase + 1, Math.round(3 + w * 1.4));
-      return { minBase, maxBase };
-    }
-
-    function waveClearBonus(w) {
-      return Math.round(10 + w * 5);
-    }
-
-    // ----- Basic Bricks -----
+    // ---------- Basic Bricks (Far Left) ----------
     let bricks = [];
     let brickRate = 0.80;
     let brickRateUpgrades = 0;
@@ -350,7 +583,30 @@
     let brickDamage = 1;
     let brickDamageUpgrades = 0;
 
-    const colors = ['#ff5e5e','#ffb347','#4ecdc4','#9b5de5','#f15bb5','#00bbf9','#fee440'];
+    // ---------- Golden Ball & Prestige State ----------
+    let goldenKills = 0;
+    let pendingPrestigeGold = 0;
+    let gold = 0;
+    let totalGoldEarned = 0;
+    let prestigeDmgLevel = 0; // Each level doubles damage (2x per level)
+
+    const normalColors = ['#d9483b', '#e68a1e', '#2a8c82', '#7a49b8', '#c9428c', '#2574a9'];
+
+    function getPrestigeDamageMultiplier() {
+      return Math.pow(2, prestigeDmgLevel);
+    }
+
+    function getEffectiveClickDamage() {
+      return damagePerClick * getPrestigeDamageMultiplier();
+    }
+
+    function getEffectiveBrickDamage() {
+      return brickDamage * getPrestigeDamageMultiplier();
+    }
+
+    function getGoldRewardPerGoldenKill() {
+      return 1 + Math.floor(goldenKills / 5);
+    }
 
     // ---------- Save / Load ----------
     function saveGame() {
@@ -360,17 +616,23 @@
           moneyRemainder,
           moneyMultLevel,
           damagePerClick,
-          wave: Math.max(0, wave - 1), // Resume cleanly at the current wave
+          wave: Math.max(0, wave - 1),
+          highestWave,
           hpBoostMultiplier,
           brickCount: bricks.length,
           brickRate,
           brickRateUpgrades,
           brickDamage,
           brickDamageUpgrades,
+          goldenKills,
+          pendingPrestigeGold,
+          gold,
+          totalGoldEarned,
+          prestigeDmgLevel,
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (err) {
-        // Ignore storage quota or privacy-mode errors
+        // Ignore storage errors
       }
     }
 
@@ -378,33 +640,41 @@
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return false;
-        const data = JSON.parse(raw);
-        if (!data || typeof data !== 'object') return false;
+        const d = JSON.parse(raw);
+        if (!d || typeof d !== 'object') return false;
 
-        money = Number.isFinite(data.money) ? Math.max(0, Math.floor(data.money)) : 0;
-        moneyRemainder = Number.isFinite(data.moneyRemainder) ? Math.max(0, data.moneyRemainder) : 0;
-        moneyMultLevel = Number.isFinite(data.moneyMultLevel) ? Math.max(0, Math.floor(data.moneyMultLevel)) : 0;
-        damagePerClick = Number.isFinite(data.damagePerClick) ? Math.max(1, Math.floor(data.damagePerClick)) : 1;
-        wave = Number.isFinite(data.wave) ? Math.max(0, Math.floor(data.wave)) : 0;
-        hpBoostMultiplier = Number.isFinite(data.hpBoostMultiplier) ? Math.max(1, +data.hpBoostMultiplier) : 1.0;
+        money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
+        moneyRemainder = Number.isFinite(d.moneyRemainder) ? Math.max(0, d.moneyRemainder) : 0;
+        moneyMultLevel = Number.isFinite(d.moneyMultLevel) ? Math.max(0, Math.floor(d.moneyMultLevel)) : 0;
+        damagePerClick = Number.isFinite(d.damagePerClick) ? Math.max(1, Math.floor(d.damagePerClick)) : 1;
+        wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
+        highestWave = Number.isFinite(d.highestWave) ? Math.max(1, Math.floor(d.highestWave)) : 1;
+        hpBoostMultiplier = Number.isFinite(d.hpBoostMultiplier) ? Math.max(1, +d.hpBoostMultiplier) : 1.0;
 
-        brickRateUpgrades = Number.isFinite(data.brickRateUpgrades)
-          ? Math.max(0, Math.min(10, Math.floor(data.brickRateUpgrades)))
+        brickRateUpgrades = Number.isFinite(d.brickRateUpgrades)
+          ? Math.max(0, Math.min(10, Math.floor(d.brickRateUpgrades)))
           : 0;
         brickRate = Math.max(RATE_MIN, +(0.80 - brickRateUpgrades * 0.05).toFixed(2));
 
-        brickDamageUpgrades = Number.isFinite(data.brickDamageUpgrades)
-          ? Math.max(0, Math.floor(data.brickDamageUpgrades))
+        brickDamageUpgrades = Number.isFinite(d.brickDamageUpgrades)
+          ? Math.max(0, Math.floor(d.brickDamageUpgrades))
           : 0;
         brickDamage = 1 + brickDamageUpgrades;
 
-        const savedBricks = Number.isFinite(data.brickCount)
-          ? Math.max(0, Math.min(MAX_BRICKS, Math.floor(data.brickCount)))
+        const savedBricks = Number.isFinite(d.brickCount)
+          ? Math.max(0, Math.min(MAX_BRICKS, Math.floor(d.brickCount)))
           : 0;
         bricks = [];
         for (let i = 0; i < savedBricks; i++) {
           createBasicBrick();
         }
+
+        goldenKills = Number.isFinite(d.goldenKills) ? Math.max(0, Math.floor(d.goldenKills)) : 0;
+        pendingPrestigeGold = Number.isFinite(d.pendingPrestigeGold) ? Math.max(0, Math.floor(d.pendingPrestigeGold)) : 0;
+        gold = Number.isFinite(d.gold) ? Math.max(0, Math.floor(d.gold)) : 0;
+        totalGoldEarned = Number.isFinite(d.totalGoldEarned) ? Math.max(0, Math.floor(d.totalGoldEarned)) : gold;
+        prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
+
         return true;
       } catch (err) {
         return false;
@@ -416,13 +686,13 @@
       if (document.hidden) saveGame();
     });
 
-    // ---------- Banner Notification ----------
+    // ---------- Banner ----------
     const bannerEl = document.getElementById('banner');
     let bannerTimer = 0;
     function showBanner(text) {
       bannerEl.textContent = text;
       bannerEl.style.opacity = '1';
-      bannerTimer = 1.7;
+      bannerTimer = 1.85;
     }
 
     // ---------- Money & Multiplier ----------
@@ -439,19 +709,26 @@
       return whole;
     }
 
-    // ---------- Wave & Ball Spawning ----------
+    // ---------- Arena & Ball Spawning ----------
+    function getLeftBrickClearance() {
+      return bricks.length > 0 ? BRICK_W + 24 : 14;
+    }
+
     function getArenaBounds(r) {
-      const minX = Math.min(r + 12, canvas.width * 0.5);
-      const maxX = Math.max(minX + 10, canvas.width - r - 12);
-      const minY = Math.min(r + 72, canvas.height * 0.5);
+      const leftPad = getLeftBrickClearance();
+      const minX = Math.min(leftPad + r, canvas.width * 0.5);
+      const maxX = Math.max(minX + 10, canvas.width - r - 14);
+      const minY = Math.min(r + 64, canvas.height * 0.5);
       const maxY = Math.max(minY + 10, canvas.height - BOTTOM_CLEARANCE - r);
       return { minX, maxX, minY, maxY };
     }
 
-    function spawnBallForCurrentWave(minBase, maxBase) {
-      const maxR = Math.max(12, Math.min(24, (canvas.height - BOTTOM_CLEARANCE - 80) / 3));
+    function spawnBallForCurrentWave(minBase, maxBase, isGolden = false) {
+      const maxR = Math.max(13, Math.min(23, (canvas.height - BOTTOM_CLEARANCE - 74) / 3));
       const minR = Math.min(13, maxR);
-      const r = minR + Math.random() * Math.max(3, maxR - minR);
+      const r = isGolden
+        ? Math.min(26, maxR + 3)
+        : minR + Math.random() * Math.max(3, maxR - minR);
 
       const { minX, maxX, minY, maxY } = getArenaBounds(r);
 
@@ -464,7 +741,7 @@
         let overlaps = false;
         for (const b of balls) {
           if (b.dying) continue;
-          if (Math.hypot(b.x - candX, b.y - candY) < b.r + r + 3) {
+          if (Math.hypot(b.x - candX, b.y - candY) < b.r + r + 4) {
             overlaps = true;
             break;
           }
@@ -477,10 +754,12 @@
       }
 
       const rawHp = Math.floor(Math.random() * (maxBase - minBase + 1)) + minBase;
-      const hp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
+      const scaledHp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
+      const hp = isGolden ? Math.max(3, scaledHp * 3) : scaledHp;
 
       const angle = Math.random() * Math.PI * 2;
-      const speed = 55 + Math.random() * 85;
+      const baseSpeed = 58 + Math.random() * 82;
+      const speed = isGolden ? baseSpeed * 1.65 : baseSpeed;
 
       balls.push({
         x, y, r,
@@ -488,37 +767,55 @@
         vy: Math.sin(angle) * speed,
         maxHp: hp,
         clicksLeft: hp,
-        color: colors[Math.floor(Math.random() * colors.length)],
+        isGolden,
+        color: isGolden ? '#f5b800' : normalColors[Math.floor(Math.random() * normalColors.length)],
         popAnim: 0,
         dying: false,
       });
     }
 
+    function ballCountForWave(w) {
+      return Math.min(48, 12 + w * 4);
+    }
+
+    function baseHpRangeForWave(w) {
+      const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.8));
+      const maxBase = Math.max(minBase + 1, Math.round(3 + w * 1.4));
+      return { minBase, maxBase };
+    }
+
+    function waveClearBonus(w) {
+      return Math.round(10 + w * 5);
+    }
+
     function startWave() {
       wave += 1;
+      if (wave > highestWave) highestWave = wave;
       waveActive = true;
+
       const count = ballCountForWave(wave);
       const { minBase, maxBase } = baseHpRangeForWave(wave);
+      const spawnGolden = wave % 3 === 0;
 
       for (let i = 0; i < count; i++) {
-        spawnBallForCurrentWave(minBase, maxBase);
+        spawnBallForCurrentWave(minBase, maxBase, spawnGolden && i === 0);
       }
 
-      const sampleMin = Math.max(1, Math.round(minBase * hpBoostMultiplier));
-      const sampleMax = Math.max(sampleMin, Math.round(maxBase * hpBoostMultiplier));
-      showBanner('Wave ' + wave + ' — ' + count + ' balls (' + sampleMin + '–' + sampleMax + ' HP)');
+      if (spawnGolden) {
+        showBanner('Wave ' + wave + ' — GOLDEN BALL SPAWNED (300% HP + Faster!)');
+      } else {
+        showBanner('Wave ' + wave + ' — ' + count + ' balls');
+      }
       updateHud();
     }
 
     function completeWave() {
       waveActive = false;
-      const baseBonus = waveClearBonus(wave);
-      const earned = awardMoney(baseBonus);
-
+      const earned = awardMoney(waveClearBonus(wave));
       hpBoostMultiplier = +(hpBoostMultiplier * 1.15).toFixed(2);
       saveGame();
 
-      showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' & All HP boosted to ' + hpBoostMultiplier.toFixed(2) + 'x');
+      showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' • HP Boost ' + hpBoostMultiplier.toFixed(2) + 'x');
       nextWaveTimer = WAVE_COOLDOWN;
       updateHud();
     }
@@ -555,37 +852,48 @@
       if (b.clicksLeft <= 0) {
         const basePayout = Math.max(1, Math.floor(b.maxHp / 2));
         awardMoney(basePayout);
+
+        if (b.isGolden) {
+          const rewardGold = getGoldRewardPerGoldenKill();
+          goldenKills += 1;
+          pendingPrestigeGold += rewardGold;
+          saveGame();
+          showBanner('Golden Ball Defeated! +' + rewardGold + ' Gold queued for Prestige');
+        }
+
         b.dying = true;
         b.popAnim = 0;
       }
     }
 
-    // ---------- Player Input ----------
+    // ---------- Click Input ----------
     canvas.addEventListener('pointerdown', (e) => {
       const mx = e.clientX, my = e.clientY;
-
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         if (b.dying) continue;
         if (Math.hypot(b.x - mx, b.y - my) <= b.r + 3) {
-          applyDamageToBall(b, damagePerClick);
+          applyDamageToBall(b, getEffectiveClickDamage());
           break;
         }
       }
     });
 
-    // ---------- Basic Bricks & Predictive Aiming ----------
+    // ---------- Basic Bricks Stacked Along Far Left ----------
     function repositionBricks() {
       if (bricks.length === 0) return;
-      const gap = 8;
-      const step = BRICK_W + gap;
-      const totalWidth = bricks.length * step - gap;
-      const startX = (canvas.width - totalWidth) / 2 + BRICK_W / 2;
-      const y = canvas.height - BRICK_H / 2 - 24;
+      const gap = 6;
+      const step = BRICK_H + gap;
+      const topLimit = 62;
+      const bottomLimit = canvas.height - 20;
+      const availableHeight = Math.max(BRICK_H, bottomLimit - topLimit);
+      const totalStackHeight = bricks.length * step - gap;
+      const startY = topLimit + Math.max(0, (availableHeight - totalStackHeight) / 2) + BRICK_H / 2;
+      const x = 14 + BRICK_W / 2;
 
       for (let i = 0; i < bricks.length; i++) {
-        bricks[i].x = startX + i * step;
-        bricks[i].y = y;
+        bricks[i].x = x;
+        bricks[i].y = startY + i * step;
         bricks[i].width = BRICK_W;
         bricks[i].height = BRICK_H;
       }
@@ -594,12 +902,11 @@
     function createBasicBrick() {
       if (bricks.length >= MAX_BRICKS) return;
       bricks.push({
-        x: canvas.width / 2,
-        y: canvas.height - BRICK_H / 2 - 24,
+        x: 14 + BRICK_W / 2,
+        y: 120,
         width: BRICK_W,
         height: BRICK_H,
         nextShotAt: performance.now() + 200,
-        color: '#ffd43b',
       });
       repositionBricks();
     }
@@ -651,9 +958,10 @@
       }
 
       const { minX, maxX, minY, maxY } = getArenaBounds(target.r);
-      const predX = Math.max(minX, Math.min(maxX, target.x + vx * t));
-      const predY = Math.max(minY, Math.min(maxY, target.y + vy * t));
-      return { x: predX, y: predY };
+      return {
+        x: Math.max(minX, Math.min(maxX, target.x + vx * t)),
+        y: Math.max(minY, Math.min(maxY, target.y + vy * t)),
+      };
     }
 
     function spawnPredictiveBullet(fromX, fromY, target, dmg) {
@@ -661,47 +969,130 @@
       const dx = aim.x - fromX;
       const dy = aim.y - fromY;
       const dist = Math.hypot(dx, dy) || 1;
+      const angle = Math.atan2(dy, dx);
 
       bullets.push({
         x: fromX,
         y: fromY,
         vx: (dx / dist) * BULLET_SPEED,
         vy: (dy / dist) * BULLET_SPEED,
+        angle,
         dmg,
         life: 2.2,
       });
     }
 
-    // ---------- Shop ----------
-    const shopBtn = document.getElementById('shopBtn');
-    const closeShop = document.getElementById('closeShop');
-    const shopBackdrop = document.getElementById('shopBackdrop');
-    const shopEl  = document.getElementById('shop');
+    // ---------- Prestige Reset ----------
+    function performPrestigeClaim() {
+      if (pendingPrestigeGold <= 0) return;
+
+      gold += pendingPrestigeGold;
+      totalGoldEarned += pendingPrestigeGold;
+      pendingPrestigeGold = 0;
+
+      // Reset all main game progress
+      money = 0;
+      moneyRemainder = 0;
+      moneyMultLevel = 0;
+      damagePerClick = 1;
+      wave = 0;
+      waveActive = false;
+      nextWaveTimer = 0;
+      hpBoostMultiplier = 1.0;
+      bricks = [];
+      bullets = [];
+      balls = [];
+      brickRate = 0.80;
+      brickRateUpgrades = 0;
+      brickDamage = 1;
+      brickDamageUpgrades = 0;
+
+      saveGame();
+      startWave();
+      refreshModal();
+      updateHud();
+      showBanner('Prestige Complete! Gold claimed and progress reset.');
+    }
+
+    // ---------- Modal & Tab Controls ----------
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalBox = document.getElementById('modalBox');
+    const openShopBtn = document.getElementById('openShopBtn');
+    const openPrestigeBtn = document.getElementById('openPrestigeBtn');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+
+    const tabPanels = {
+      upgrades: document.getElementById('tab-upgrades'),
+      prestige: document.getElementById('tab-prestige'),
+      powerups: document.getElementById('tab-powerups'),
+      achievements: document.getElementById('tab-achievements'),
+      skills: document.getElementById('tab-skills'),
+    };
+
+    function setActiveTab(tabName) {
+      tabButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      Object.entries(tabPanels).forEach(([name, el]) => {
+        el.style.display = name === tabName ? 'block' : 'none';
+      });
+      refreshModal();
+    }
+
+    function openModal(tabName = 'upgrades') {
+      modalBackdrop.style.display = 'block';
+      modalBox.style.display = 'block';
+      setActiveTab(tabName);
+    }
+
+    function closeModal() {
+      modalBackdrop.style.display = 'none';
+      modalBox.style.display = 'none';
+    }
+
+    openShopBtn.addEventListener('click', () => openModal('upgrades'));
+    openPrestigeBtn.addEventListener('click', () => openModal('prestige'));
+    modalBackdrop.addEventListener('click', closeModal);
+
+    document.getElementById('closeModalUpgrades').addEventListener('click', closeModal);
+    document.getElementById('closeModalPrestige').addEventListener('click', closeModal);
+    document.getElementById('closeModalPowerups').addEventListener('click', closeModal);
+    document.getElementById('closeModalAchievements').addEventListener('click', closeModal);
+    document.getElementById('closeModalSkills').addEventListener('click', closeModal);
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    // ---------- Shop & Prestige Buttons ----------
     const shopDmg = document.getElementById('shopDmg');
-    const buyDmg  = document.getElementById('buyDmg');
+    const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
 
     const shopMult = document.getElementById('shopMult');
-    const buyMult  = document.getElementById('buyMult');
+    const buyMult = document.getElementById('buyMult');
     const noteMult = document.getElementById('noteMult');
 
     const shopBrickCount = document.getElementById('shopBrickCount');
-    const buyBrick       = document.getElementById('buyBrick');
-    const noteBrick      = document.getElementById('noteBrick');
+    const shopBrickOwned = document.getElementById('shopBrickOwned');
+    const buyBrick = document.getElementById('buyBrick');
+    const noteBrick = document.getElementById('noteBrick');
 
     const brickSubcategories = document.getElementById('brickSubcategories');
+    const shopRate = document.getElementById('shopRate');
+    const buyRate = document.getElementById('buyRate');
+    const shopBrickDmg = document.getElementById('shopBrickDmg');
+    const buyBrickDmg = document.getElementById('buyBrickDmg');
 
-    const shopRate       = document.getElementById('shopRate');
-    const buyRate        = document.getElementById('buyRate');
-    const noteRate       = document.getElementById('noteRate');
-
-    const shopBrickDmg   = document.getElementById('shopBrickDmg');
-    const buyBrickDmg    = document.getElementById('buyBrickDmg');
-    const noteBrickDmg   = document.getElementById('noteBrickDmg');
+    const prestigeNextHint = document.getElementById('prestigeNextHint');
+    const claimGoldLabel = document.getElementById('claimGoldLabel');
+    const claimPrestigeBtn = document.getElementById('claimPrestigeBtn');
+    const prestigeGoldDisplay = document.getElementById('prestigeGoldDisplay');
+    const prestigeDmgLevelEl = document.getElementById('prestigeDmgLevel');
+    const buyPrestigeDmg = document.getElementById('buyPrestigeDmg');
 
     function clickUpgradeCost() {
-      const level = damagePerClick - 1;
-      return Math.round(6 * Math.pow(1.45, level));
+      return Math.round(6 * Math.pow(1.45, damagePerClick - 1));
     }
 
     function moneyMultCost() {
@@ -720,68 +1111,81 @@
       return Math.round(30 * Math.pow(1.75, brickDamageUpgrades));
     }
 
-    function setShopOpen(isOpen) {
-      shopEl.style.display = isOpen ? 'block' : 'none';
-      shopBackdrop.style.display = isOpen ? 'block' : 'none';
-      if (isOpen) refreshShop();
+    function styleActionButton(btn, canBuy, label) {
+      btn.textContent = label;
+      btn.disabled = !canBuy;
+      btn.classList.remove('can-buy', 'no-buy', 'sold-out');
+      btn.classList.add(canBuy ? 'can-buy' : 'no-buy');
     }
 
-    shopBtn.addEventListener('click', () => {
-      const nextOpen = shopEl.style.display !== 'block';
-      setShopOpen(nextOpen);
-    });
-
-    closeShop.addEventListener('click', () => setShopOpen(false));
-    shopBackdrop.addEventListener('click', () => setShopOpen(false));
-
-    function refreshShop() {
+    function refreshModal() {
       const hasBricks = bricks.length > 0;
       brickSubcategories.style.display = hasBricks ? 'block' : 'none';
 
-      shopDmg.textContent = damagePerClick;
+      shopDmg.textContent = getEffectiveClickDamage();
       shopMult.textContent = getMoneyMultiplier().toFixed(2) + 'x (+' + moneyMultLevel + '%)';
-      shopBrickCount.textContent = bricks.length + ' / ' + MAX_BRICKS;
+      shopBrickCount.textContent = bricks.length + '/' + MAX_BRICKS;
+      shopBrickOwned.textContent = bricks.length + ' Owned';
       shopRate.textContent = brickRate.toFixed(2) + 's';
-      shopBrickDmg.textContent = brickDamage;
+      shopBrickDmg.textContent = getEffectiveBrickDamage();
 
       const c1 = clickUpgradeCost();
-      buyDmg.disabled = money < c1;
-      buyDmg.textContent = 'Buy ($' + c1 + ')';
-      noteDmg.textContent = 'Next +1 click damage costs $' + c1 + ' (Balance: $' + money + ').';
+      styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
+      noteDmg.textContent = 'Base +1 click damage • Prestige mult: ' + getPrestigeDamageMultiplier() + 'x';
 
       const cMult = moneyMultCost();
-      buyMult.disabled = money < cMult;
-      buyMult.textContent = 'Buy ($' + cMult + ')';
-      noteMult.textContent = 'Adds +1% money gain per upgrade (Lvl ' + moneyMultLevel + ').';
+      styleActionButton(buyMult, money >= cMult, 'Buy ($' + cMult + ')');
+      noteMult.textContent = 'Adds +1% compounding money gain per level.';
 
       if (bricks.length >= MAX_BRICKS) {
+        buyBrick.textContent = 'Sold Out';
         buyBrick.disabled = true;
-        buyBrick.textContent = 'MAX';
-        noteBrick.textContent = 'Maximum of ' + MAX_BRICKS + ' Basic Bricks reached.';
+        buyBrick.className = 'action-btn sold-out';
+        noteBrick.textContent = 'Max 10 far-left Basic Bricks placed.';
       } else {
         const c2 = brickPurchaseCost();
-        buyBrick.disabled = money < c2;
-        buyBrick.textContent = 'Buy ($' + c2 + ')';
-        noteBrick.textContent = 'Next Basic Brick costs $' + c2 + ' (' + bricks.length + '/' + MAX_BRICKS + ' owned).';
+        styleActionButton(buyBrick, money >= c2, 'Buy ($' + c2 + ')');
+        noteBrick.textContent = 'Places a Basic Brick on the far-left edge.';
       }
 
       if (hasBricks) {
         if (brickRateUpgrades >= 10) {
+          buyRate.textContent = 'Sold Out';
           buyRate.disabled = true;
-          buyRate.textContent = 'MAX';
-          noteRate.textContent = 'Max fire rate reached (0.30s per shot).';
+          buyRate.className = 'action-btn sold-out';
         } else {
           const c3 = brickRateCost();
-          buyRate.disabled = money < c3;
-          buyRate.textContent = 'Buy ($' + c3 + ')';
-          noteRate.textContent = 'Next -0.05s costs $' + c3 + ' (' + brickRateUpgrades + '/10 upgrades).';
+          styleActionButton(buyRate, money >= c3, 'Buy ($' + c3 + ')');
         }
 
         const c4 = brickDamageCost();
-        buyBrickDmg.disabled = money < c4;
-        buyBrickDmg.textContent = 'Buy ($' + c4 + ')';
-        noteBrickDmg.textContent = 'Next +1 bullet damage costs $' + c4 + ' (' + brickDamageUpgrades + ' upgrades).';
+        styleActionButton(buyBrickDmg, money >= c4, 'Buy ($' + c4 + ')');
       }
+
+      // Prestige Tab Updates
+      const killsIntoTier = goldenKills % 5;
+      const killsUntilNextTier = 5 - killsIntoTier;
+      const currentGoldPerKill = getGoldRewardPerGoldenKill();
+
+      prestigeNextHint.textContent =
+        'Golden Ball every 3 waves (300% HP & Faster) • +' +
+        killsUntilNextTier +
+        ' Golden kill(s) until next +1 Gold tier (Currently +' +
+        currentGoldPerKill +
+        ' Gold/kill)';
+
+      claimGoldLabel.textContent = 'CLAIM ' + pendingPrestigeGold + ' GOLD ON RESET';
+      claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
+      prestigeGoldDisplay.textContent = String(gold);
+      prestigeDmgLevelEl.textContent = 'Level ' + prestigeDmgLevel + ' (' + getPrestigeDamageMultiplier() + 'x)';
+      styleActionButton(buyPrestigeDmg, gold >= PRESTIGE_DMG_COST, '2x DMG • ' + PRESTIGE_DMG_COST + ' GOLD');
+
+      // Secondary Tabs
+      document.getElementById('powerupStatsText').textContent =
+        'Golden Balls Defeated: ' + goldenKills + ' • Current Gold Per Golden Kill: ' + currentGoldPerKill;
+      document.getElementById('achWaveText').textContent = 'Highest Wave Reached: ' + highestWave;
+      document.getElementById('achGoldText').textContent = 'Total Gold Earned: ' + totalGoldEarned;
+      document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
     }
 
     buyDmg.addEventListener('click', () => {
@@ -790,7 +1194,8 @@
       money -= cost;
       damagePerClick += 1;
       saveGame();
-      refreshShop(); updateHud();
+      refreshModal();
+      updateHud();
     });
 
     buyMult.addEventListener('click', () => {
@@ -799,7 +1204,8 @@
       money -= cost;
       moneyMultLevel += 1;
       saveGame();
-      refreshShop(); updateHud();
+      refreshModal();
+      updateHud();
     });
 
     buyBrick.addEventListener('click', () => {
@@ -809,7 +1215,8 @@
       money -= cost;
       createBasicBrick();
       saveGame();
-      refreshShop(); updateHud();
+      refreshModal();
+      updateHud();
     });
 
     buyRate.addEventListener('click', () => {
@@ -820,7 +1227,8 @@
       brickRateUpgrades++;
       brickRate = Math.max(RATE_MIN, +(brickRate - 0.05).toFixed(2));
       saveGame();
-      refreshShop(); updateHud();
+      refreshModal();
+      updateHud();
     });
 
     buyBrickDmg.addEventListener('click', () => {
@@ -830,7 +1238,19 @@
       brickDamageUpgrades++;
       brickDamage += 1;
       saveGame();
-      refreshShop(); updateHud();
+      refreshModal();
+      updateHud();
+    });
+
+    claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
+
+    buyPrestigeDmg.addEventListener('click', () => {
+      if (gold < PRESTIGE_DMG_COST) return;
+      gold -= PRESTIGE_DMG_COST;
+      prestigeDmgLevel += 1;
+      saveGame();
+      refreshModal();
+      updateHud();
     });
 
     // ---------- HUD ----------
@@ -842,20 +1262,21 @@
 
     function updateHud() {
       document.getElementById('money').textContent = '$' + money;
+      document.getElementById('goldHud').textContent = gold + (pendingPrestigeGold > 0 ? ' (+' + pendingPrestigeGold + ')' : '');
       document.getElementById('wave').textContent = Math.max(1, wave);
       document.getElementById('balls').textContent = activeBallCount();
       document.getElementById('hpScale').textContent = hpBoostMultiplier.toFixed(2) + 'x';
-      document.getElementById('dmg').textContent = damagePerClick;
+      document.getElementById('dmg').textContent = getEffectiveClickDamage();
       document.getElementById('bricks').textContent = bricks.length;
       document.getElementById('mult').textContent = getMoneyMultiplier().toFixed(2) + 'x';
-      if (shopEl.style.display === 'block') refreshShop();
+      if (modalBox.style.display === 'block') refreshModal();
     }
 
     // ---------- Main Loop ----------
-    const restoredSave = loadGame();
+    const restored = loadGame();
     resize();
-    if (restoredSave) {
-      showBanner('Save loaded — Wave ' + Math.max(1, wave + 1) + ' ($' + money + ')');
+    if (restored) {
+      showBanner('Save Restored — Wave ' + Math.max(1, wave + 1) + ' • Gold: ' + gold);
     }
 
     let lastTime = performance.now();
@@ -891,7 +1312,12 @@
         if (now >= br.nextShotAt) {
           const target = pickTarget(br);
           if (target) {
-            spawnPredictiveBullet(br.x, br.y - br.height / 2 - 12, target, brickDamage);
+            spawnPredictiveBullet(
+              br.x + br.width / 2 + 6,
+              br.y,
+              target,
+              getEffectiveBrickDamage()
+            );
           }
           br.nextShotAt = now + brickRate * 1000;
         }
@@ -905,8 +1331,8 @@
 
         if (
           p.life <= 0 ||
-          p.x < -20 || p.x > canvas.width + 20 ||
-          p.y < -20 || p.y > canvas.height + 20
+          p.x < -30 || p.x > canvas.width + 30 ||
+          p.y < -30 || p.y > canvas.height + 30
         ) {
           bullets.splice(i, 1);
           continue;
@@ -932,60 +1358,68 @@
       // ---------- Render ----------
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Draw Basic Bricks stacked on the far left
       for (const br of bricks) {
         const bx = br.x - br.width / 2;
         const by = br.y - br.height / 2;
 
         ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.38)';
-        ctx.fillRect(bx + 3, by + 5, br.width, br.height);
+        ctx.fillStyle = 'rgba(23, 23, 23, 0.25)';
+        ctx.fillRect(bx + 2, by + 3, br.width, br.height);
 
-        ctx.fillStyle = br.color;
+        ctx.fillStyle = '#f2be00';
         ctx.fillRect(bx, by, br.width, br.height);
 
-        ctx.fillStyle = 'rgba(255,255,255,0.4)';
-        ctx.fillRect(bx, by, br.width, 5);
-
-        ctx.strokeStyle = 'rgba(120, 82, 0, 0.55)';
+        ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
         ctx.strokeRect(bx, by, br.width, br.height);
 
-        ctx.strokeStyle = 'rgba(120, 82, 0, 0.35)';
-        ctx.lineWidth = 1.5;
+        // Right-facing barrel nozzle
+        ctx.fillStyle = '#363636';
+        ctx.fillRect(bx + br.width, br.y - 5, 9, 10);
+        ctx.strokeRect(bx + br.width, br.y - 5, 9, 10);
+
+        // Brick seam
         ctx.beginPath();
         ctx.moveTo(bx + br.width * 0.5, by);
         ctx.lineTo(bx + br.width * 0.5, by + br.height);
-        ctx.moveTo(bx, by + br.height * 0.5);
-        ctx.lineTo(bx + br.width, by + br.height * 0.5);
         ctx.stroke();
 
-        ctx.fillStyle = '#2b2f3a';
-        ctx.fillRect(br.x - 7, by - 13, 14, 13);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        ctx.font = 'bold 10px system-ui';
+        ctx.fillStyle = '#171717';
+        ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillText('BASIC BRICK', br.x, br.y + br.height / 2 + 12);
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BRICK', br.x, br.y + br.height * 0.26);
         ctx.restore();
       }
 
+      // Draw Crisp Bolt / Dart Shot Design
       for (const p of bullets) {
         ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+
+        ctx.fillStyle = '#171717';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 224, 102, 0.28)';
+        ctx.moveTo(9, 0);
+        ctx.lineTo(-6, -4.5);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-6, 4.5);
+        ctx.closePath();
         ctx.fill();
 
+        ctx.fillStyle = '#ffe066';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff9db';
+        ctx.moveTo(6.5, 0);
+        ctx.lineTo(-4, -2.5);
+        ctx.lineTo(-2.5, 0);
+        ctx.lineTo(-4, 2.5);
+        ctx.closePath();
         ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = '#f59f00';
-        ctx.stroke();
         ctx.restore();
       }
 
+      // Draw Normal & Golden Balls
       for (const b of balls) {
         let r = b.r;
         let alpha = 1;
@@ -997,25 +1431,23 @@
         ctx.save();
         ctx.globalAlpha = alpha;
 
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, r * 1.4, 0, Math.PI * 2);
-        ctx.fillStyle = b.color + '22';
-        ctx.fill();
+        if (b.isGolden) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(242, 190, 0, 0.35)';
+          ctx.fill();
+        }
 
         ctx.beginPath();
         ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
-        const grad = ctx.createRadialGradient(b.x - r*0.3, b.y - r*0.3, r*0.1, b.x, b.y, r);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.6, b.color);
-        grad.addColorStop(1, b.color);
-        ctx.fillStyle = grad;
+        ctx.fillStyle = b.color;
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+        ctx.lineWidth = b.isGolden ? 3 : 2;
+        ctx.strokeStyle = '#171717';
         ctx.stroke();
 
-        ctx.font = 'bold ' + Math.max(12, Math.round(r * 0.85)) + 'px system-ui';
-        ctx.fillStyle = 'rgba(0,0,0,0.85)';
+        ctx.font = 'bold ' + Math.max(11, Math.round(r * 0.8)) + 'px system-ui';
+        ctx.fillStyle = b.isGolden ? '#171717' : '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(Math.max(0, b.clicksLeft), b.x, b.y);
