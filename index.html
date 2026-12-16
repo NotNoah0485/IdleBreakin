@@ -1,14 +1,4 @@
-Gemini
-New chat
-Search chats
-AgentNew
-Library
-Images
-Scheduled
-Customize
-Noah Jansen
-index
-Export
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -706,7 +696,7 @@ Export
         <div class="prestige-upgrades-row">
           <div class="prestige-card">
             <div class="prestige-card-body">
-              <strong>Wave Money Bonus (10 Levels)</strong>
+              <strong>Wave Money Bonus</strong>
               <span id="prestigeWaveMoneyBonusText">+0% Wave Bonus</span>
               <div id="prestigeWaveMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
@@ -715,7 +705,7 @@ Export
 
           <div class="prestige-card">
             <div class="prestige-card-body">
-              <strong>Money Bonus (10 Levels)</strong>
+              <strong>Money Bonus</strong>
               <span id="prestigeAllMoneyBonusText">+0% All Money</span>
               <div id="prestigeAllMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
@@ -733,9 +723,9 @@ Export
 
           <div class="prestige-card">
             <div class="prestige-card-body">
-              <strong>Firerate Speed (10 Levels)</strong>
+              <strong>Firerate Speed</strong>
               <span id="prestigeFirerateText">100% Cooldown (1.00x Speed)</span>
-              <div id="prestigeFirerateLevel">Level 0/10</div>
+              <div id="prestigeFirerateLevel">Level 0</div>
             </div>
             <button class="action-btn no-buy" id="buyPrestigeFirerate">5 Gold</button>
           </div>
@@ -810,7 +800,7 @@ Export
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v8';
+    const SAVE_KEY = 'click_balls_retro_prestige_v9';
     const CHEAT_CODE_BILLION = '0485';
     const CHEAT_CODE_TEN_MILLION_GOLD = '311';
     const MAX_TOTAL_BRICKS = 12;
@@ -824,19 +814,14 @@ Export
     const PLASMA_RANGE_UPGRADES_MAX = 5;
     const SNIPER_RATE_UPGRADES_MAX = 8;
 
-    const PRESTIGE_WAVE_MONEY_MAX_LEVEL = 10;
-    const PRESTIGE_ALL_MONEY_MAX_LEVEL = 10;
-    const PRESTIGE_FIRERATE_MAX_LEVEL = 10;
+    // Uncapped Prestige Doubling Helpers
+    function getWaveMoneyBonusForLevel(lvl) {
+      return lvl <= 0 ? 0 : 50 * Math.pow(2, lvl - 1);
+    }
 
-    // Wave Money Bonus: +50%, +100%, +200%, +400%, +800%, +1600%, +3200%, +6400%, +12800%, +25600%
-    const PRESTIGE_WAVE_MONEY_BONUS_STEPS = [
-      0, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600
-    ];
-
-    // All Money Bonus: +20%, +40%, +80%, +160%, +320%, +640%, +1280%, +2560%, +5120%, +10240%
-    const PRESTIGE_ALL_MONEY_BONUS_STEPS = [
-      0, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120, 10240
-    ];
+    function getAllMoneyBonusForLevel(lvl) {
+      return lvl <= 0 ? 0 : 20 * Math.pow(2, lvl - 1);
+    }
 
     function resize() {
       canvas.width = window.innerWidth;
@@ -908,8 +893,7 @@ Export
     }
 
     function getPrestigeWaveMoneyBonusPercent() {
-      const idx = Math.max(0, Math.min(PRESTIGE_WAVE_MONEY_MAX_LEVEL, prestigeWaveMoneyLevel));
-      return PRESTIGE_WAVE_MONEY_BONUS_STEPS[idx];
+      return getWaveMoneyBonusForLevel(Math.max(0, prestigeWaveMoneyLevel));
     }
 
     function getWaveMoneyMultiplier() {
@@ -917,8 +901,7 @@ Export
     }
 
     function getPrestigeAllMoneyBonusPercent() {
-      const idx = Math.max(0, Math.min(PRESTIGE_ALL_MONEY_MAX_LEVEL, prestigeAllMoneyLevel));
-      return PRESTIGE_ALL_MONEY_BONUS_STEPS[idx];
+      return getAllMoneyBonusForLevel(Math.max(0, prestigeAllMoneyLevel));
     }
 
     function getAllMoneyMultiplier() {
@@ -926,7 +909,7 @@ Export
     }
 
     function getPrestigeFirerateMultiplier() {
-      return Math.max(0.50, +(1 - prestigeFirerateLevel * 0.05).toFixed(2));
+      return Math.pow(0.95, Math.max(0, prestigeFirerateLevel));
     }
 
     function getEffectiveBasicRate() {
@@ -1074,16 +1057,10 @@ Export
         pendingPrestigeGold = Number.isFinite(d.pendingPrestigeGold) ? Math.max(0, Math.floor(d.pendingPrestigeGold)) : 0;
         gold = Number.isFinite(d.gold) ? Math.max(0, Math.floor(d.gold)) : 0;
         totalGoldEarned = Number.isFinite(d.totalGoldEarned) ? Math.max(0, Math.floor(d.totalGoldEarned)) : gold;
-        prestigeWaveMoneyLevel = Number.isFinite(d.prestigeWaveMoneyLevel)
-          ? Math.max(0, Math.min(PRESTIGE_WAVE_MONEY_MAX_LEVEL, Math.floor(d.prestigeWaveMoneyLevel)))
-          : 0;
-        prestigeAllMoneyLevel = Number.isFinite(d.prestigeAllMoneyLevel)
-          ? Math.max(0, Math.min(PRESTIGE_ALL_MONEY_MAX_LEVEL, Math.floor(d.prestigeAllMoneyLevel)))
-          : 0;
+        prestigeWaveMoneyLevel = Number.isFinite(d.prestigeWaveMoneyLevel) ? Math.max(0, Math.floor(d.prestigeWaveMoneyLevel)) : 0;
+        prestigeAllMoneyLevel = Number.isFinite(d.prestigeAllMoneyLevel) ? Math.max(0, Math.floor(d.prestigeAllMoneyLevel)) : 0;
         prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
-        prestigeFirerateLevel = Number.isFinite(d.prestigeFirerateLevel)
-          ? Math.max(0, Math.min(PRESTIGE_FIRERATE_MAX_LEVEL, Math.floor(d.prestigeFirerateLevel)))
-          : 0;
+        prestigeFirerateLevel = Number.isFinite(d.prestigeFirerateLevel) ? Math.max(0, Math.floor(d.prestigeFirerateLevel)) : 0;
 
         return true;
       } catch (err) {
@@ -1210,6 +1187,13 @@ Export
 
       for (let i = 0; i < count; i++) {
         spawnBallForCurrentWave(minHp, maxHp, spawnGolden && i === 0);
+      }
+
+      const now = performance.now();
+      for (const br of bricks) {
+        if (br.nextShotAt > now + 60) {
+          br.nextShotAt = now + 40;
+        }
       }
 
       if (spawnGolden) {
@@ -1714,6 +1698,12 @@ Export
       return Math.max(1, Math.round(52 * Math.pow(1.52, sniperDamageUpgrades)));
     }
 
+    function formatCompactNumber(n) {
+      if (!Number.isFinite(n)) return 'Infinity';
+      if (Math.abs(n) < 1e6) return Math.round(n).toLocaleString();
+      return n.toExponential(2).replace('+', '');
+    }
+
     function styleActionButton(btn, canBuy, label) {
       btn.textContent = label;
       btn.disabled = !canBuy;
@@ -1874,59 +1864,52 @@ Export
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
       prestigeGoldDisplay.textContent = String(gold);
 
-      // Wave Money Bonus
+      // Wave Money Bonus (Uncapped)
       const waveBonusPct = getPrestigeWaveMoneyBonusPercent();
-      prestigeWaveMoneyBonusText.textContent = '+' + waveBonusPct + '% Wave Bonus';
+      prestigeWaveMoneyBonusText.textContent = '+' + formatCompactNumber(waveBonusPct) + '% Wave Bonus';
       prestigeWaveMoneyLevelEl.textContent =
-        'Level ' + prestigeWaveMoneyLevel + '/' + PRESTIGE_WAVE_MONEY_MAX_LEVEL + ' (' + getWaveMoneyMultiplier().toFixed(2) + 'x)';
+        'Level ' + prestigeWaveMoneyLevel + ' (' + formatCompactNumber(getWaveMoneyMultiplier()) + 'x)';
+      const wmCost = prestigeWaveMoneyCost();
+      const nextWaveBonus = getWaveMoneyBonusForLevel(prestigeWaveMoneyLevel + 1);
+      styleActionButton(
+        buyPrestigeWaveMoney,
+        gold >= wmCost,
+        '+' + formatCompactNumber(nextWaveBonus) + '% • ' + formatCompactNumber(wmCost) + ' GOLD'
+      );
 
-      if (prestigeWaveMoneyLevel >= PRESTIGE_WAVE_MONEY_MAX_LEVEL) {
-        buyPrestigeWaveMoney.textContent = 'Sold Out';
-        buyPrestigeWaveMoney.disabled = true;
-        buyPrestigeWaveMoney.className = 'action-btn sold-out';
-      } else {
-        const wmCost = prestigeWaveMoneyCost();
-        const nextWaveBonus = PRESTIGE_WAVE_MONEY_BONUS_STEPS[prestigeWaveMoneyLevel + 1];
-        styleActionButton(buyPrestigeWaveMoney, gold >= wmCost, '+' + nextWaveBonus + '% • ' + wmCost + ' GOLD');
-      }
-
-      // All Money Bonus
+      // All Money Bonus (Uncapped)
       const allBonusPct = getPrestigeAllMoneyBonusPercent();
-      prestigeAllMoneyBonusText.textContent = '+' + allBonusPct + '% All Money';
+      prestigeAllMoneyBonusText.textContent = '+' + formatCompactNumber(allBonusPct) + '% All Money';
       prestigeAllMoneyLevelEl.textContent =
-        'Level ' + prestigeAllMoneyLevel + '/' + PRESTIGE_ALL_MONEY_MAX_LEVEL + ' (' + getAllMoneyMultiplier().toFixed(2) + 'x)';
+        'Level ' + prestigeAllMoneyLevel + ' (' + formatCompactNumber(getAllMoneyMultiplier()) + 'x)';
+      const amCost = prestigeAllMoneyCost();
+      const nextAllBonus = getAllMoneyBonusForLevel(prestigeAllMoneyLevel + 1);
+      styleActionButton(
+        buyPrestigeAllMoney,
+        gold >= amCost,
+        '+' + formatCompactNumber(nextAllBonus) + '% • ' + formatCompactNumber(amCost) + ' GOLD'
+      );
 
-      if (prestigeAllMoneyLevel >= PRESTIGE_ALL_MONEY_MAX_LEVEL) {
-        buyPrestigeAllMoney.textContent = 'Sold Out';
-        buyPrestigeAllMoney.disabled = true;
-        buyPrestigeAllMoney.className = 'action-btn sold-out';
-      } else {
-        const amCost = prestigeAllMoneyCost();
-        const nextAllBonus = PRESTIGE_ALL_MONEY_BONUS_STEPS[prestigeAllMoneyLevel + 1];
-        styleActionButton(buyPrestigeAllMoney, gold >= amCost, '+' + nextAllBonus + '% • ' + amCost + ' GOLD');
-      }
-
-      // 2x Damage
+      // 2x Damage (Uncapped)
       const dCost = prestigeDamageCost();
-      prestigeDmgLevelEl.textContent = 'Level ' + prestigeDmgLevel + ' (' + getPrestigeDamageMultiplier() + 'x)';
-      styleActionButton(buyPrestigeDmg, gold >= dCost, dCost + ' GOLD');
+      prestigeDmgLevelEl.textContent =
+        'Level ' + prestigeDmgLevel + ' (' + formatCompactNumber(getPrestigeDamageMultiplier()) + 'x)';
+      styleActionButton(buyPrestigeDmg, gold >= dCost, formatCompactNumber(dCost) + ' GOLD');
 
-      // Firerate Speed
+      // Firerate Speed (Uncapped)
       const frMult = getPrestigeFirerateMultiplier();
-      const cdPct = Math.round(frMult * 100);
+      const cdPct = (frMult * 100).toFixed(frMult < 0.1 ? 2 : 1).replace(/\.0$/, '');
       const speedMult = (1 / frMult).toFixed(2);
       prestigeFirerateText.textContent = cdPct + '% Cooldown (' + speedMult + 'x Speed)';
-      prestigeFirerateLevelEl.textContent = 'Level ' + prestigeFirerateLevel + '/' + PRESTIGE_FIRERATE_MAX_LEVEL;
-
-      if (prestigeFirerateLevel >= PRESTIGE_FIRERATE_MAX_LEVEL) {
-        buyPrestigeFirerate.textContent = 'Sold Out (50%)';
-        buyPrestigeFirerate.disabled = true;
-        buyPrestigeFirerate.className = 'action-btn sold-out';
-      } else {
-        const frCost = prestigeFirerateCost();
-        const nextCdPct = Math.round((1 - (prestigeFirerateLevel + 1) * 0.05) * 100);
-        styleActionButton(buyPrestigeFirerate, gold >= frCost, nextCdPct + '% CD • ' + frCost + ' GOLD');
-      }
+      prestigeFirerateLevelEl.textContent = 'Level ' + prestigeFirerateLevel;
+      const frCost = prestigeFirerateCost();
+      const nextFrMult = Math.pow(0.95, prestigeFirerateLevel + 1);
+      const nextCdPct = (nextFrMult * 100).toFixed(nextFrMult < 0.1 ? 2 : 1).replace(/\.0$/, '');
+      styleActionButton(
+        buyPrestigeFirerate,
+        gold >= frCost,
+        nextCdPct + '% CD • ' + formatCompactNumber(frCost) + ' GOLD'
+      );
 
       document.getElementById('powerupStatsText').textContent =
         'Golden Balls Defeated: ' + goldenKills + ' • Current Gold Per Golden Kill: ' + currentGoldPerKill;
@@ -2094,7 +2077,6 @@ Export
     claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
 
     buyPrestigeWaveMoney.addEventListener('click', () => {
-      if (prestigeWaveMoneyLevel >= PRESTIGE_WAVE_MONEY_MAX_LEVEL) return;
       const cost = prestigeWaveMoneyCost();
       if (gold < cost) return;
       gold -= cost;
@@ -2105,7 +2087,6 @@ Export
     });
 
     buyPrestigeAllMoney.addEventListener('click', () => {
-      if (prestigeAllMoneyLevel >= PRESTIGE_ALL_MONEY_MAX_LEVEL) return;
       const cost = prestigeAllMoneyCost();
       if (gold < cost) return;
       gold -= cost;
@@ -2126,7 +2107,6 @@ Export
     });
 
     buyPrestigeFirerate.addEventListener('click', () => {
-      if (prestigeFirerateLevel >= PRESTIGE_FIRERATE_MAX_LEVEL) return;
       const cost = prestigeFirerateCost();
       if (gold < cost) return;
       gold -= cost;
@@ -2162,15 +2142,18 @@ Export
 
       updateBalls(dt);
 
+      let livingBalls = 0;
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         if (b.dying) {
-          b.popAnim += dt * 2.5;
+          b.popAnim += dt * 6.0;
           if (b.popAnim >= 1) balls.splice(i, 1);
+        } else {
+          livingBalls++;
         }
       }
 
-      if (waveActive && balls.length === 0) {
+      if (waveActive && livingBalls === 0) {
         completeWave();
       }
 
