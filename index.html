@@ -366,7 +366,7 @@
     }
 
     .prestige-card {
-      width: 196px;
+      width: 210px;
       border: 2px solid var(--border);
       background: var(--row-grey);
     }
@@ -602,7 +602,7 @@
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Splash Radius</span>
-                <strong id="shopPlasmaRange">Tier 3</strong>
+                <strong id="shopPlasmaRange">Range 3</strong>
               </div>
               <button class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
             </div>
@@ -695,9 +695,9 @@
         <div class="prestige-upgrades-row">
           <div class="prestige-card">
             <div class="prestige-card-body">
-              <strong>1.2x Money</strong>
-              <span>Prestige Cash Boost</span>
-              <div id="prestigeMoneyLevel">Level 0 (1.00x)</div>
+              <strong>Money Bonus (Max 10)</strong>
+              <span id="prestigeMoneyBonusText">+0% Money</span>
+              <div id="prestigeMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
             <button class="action-btn no-buy" id="buyPrestigeMoney">3 Gold</button>
           </div>
@@ -781,7 +781,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v5';
+    const SAVE_KEY = 'click_balls_retro_prestige_v6';
     const CHEAT_CODE_HUNDRED_MILLION = '0485';
     const CHEAT_CODE_TEN_THOUSAND_GOLD = '311';
     const MAX_TOTAL_BRICKS = 12;
@@ -792,8 +792,14 @@
     const PLASMA_SPEED = 490;
     const SNIPER_SPEED = 860;
     const PLASMA_FIRE_RATE = 1.50;
-    const PLASMA_RANGE_UPGRADES_MAX = 5; // Range tiers 3..8
-    const SNIPER_RATE_UPGRADES_MAX = 8; // 1.20s -> 0.40s (-0.10s each)
+    const PLASMA_RANGE_UPGRADES_MAX = 5;
+    const SNIPER_RATE_UPGRADES_MAX = 8;
+    const PRESTIGE_MONEY_MAX_LEVEL = 10;
+
+    // 10 upgrades: +50%, +100%, +200%, +400%, +800%, +1600%, +3200%, +6400%, +12800%, +25600%
+    const PRESTIGE_MONEY_BONUS_STEPS = [
+      0, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600
+    ];
 
     function resize() {
       canvas.width = window.innerWidth;
@@ -814,33 +820,27 @@
     let wave = 0;
     let highestWave = 1;
     let waveActive = false;
-    let nextWaveTimer = 0;
-    const WAVE_COOLDOWN = 1.2;
     let hpBoostMultiplier = 1.0;
 
     // ---------- Bricks (Basic + Plasma + Sniper, Max 12 Combined) ----------
     let bricks = [];
 
-    // Basic Brick stats
     let basicRate = 0.80;
     let basicRateUpgrades = 0;
     const BASIC_RATE_MIN = 0.30;
     let basicDamage = 1;
     let basicDamageUpgrades = 0;
 
-    // Plasma Brick stats
-    let plasmaRangeUpgrades = 0; // 0 => 3, up to 5 => 8
+    let plasmaRangeUpgrades = 0;
     let plasmaDamage = 3;
     let plasmaDamageUpgrades = 0;
 
-    // Sniper Brick stats
     let sniperRate = 1.20;
     let sniperRateUpgrades = 0;
     const SNIPER_RATE_MIN = 0.40;
     let sniperDamage = 4;
     let sniperDamageUpgrades = 0;
 
-    // Double-click delete arming timers
     let deleteBasicArmedUntil = 0;
     let deletePlasmaArmedUntil = 0;
     let deleteSniperArmedUntil = 0;
@@ -869,8 +869,13 @@
       return 24 + getPlasmaRangeTier() * 8.5;
     }
 
+    function getPrestigeMoneyBonusPercent() {
+      const idx = Math.max(0, Math.min(PRESTIGE_MONEY_MAX_LEVEL, prestigeMoneyLevel));
+      return PRESTIGE_MONEY_BONUS_STEPS[idx];
+    }
+
     function getMoneyMultiplier() {
-      return Math.pow(1.2, prestigeMoneyLevel);
+      return 1 + getPrestigeMoneyBonusPercent() / 100;
     }
 
     function getPrestigeDamageMultiplier() {
@@ -998,7 +1003,9 @@
         pendingPrestigeGold = Number.isFinite(d.pendingPrestigeGold) ? Math.max(0, Math.floor(d.pendingPrestigeGold)) : 0;
         gold = Number.isFinite(d.gold) ? Math.max(0, Math.floor(d.gold)) : 0;
         totalGoldEarned = Number.isFinite(d.totalGoldEarned) ? Math.max(0, Math.floor(d.totalGoldEarned)) : gold;
-        prestigeMoneyLevel = Number.isFinite(d.prestigeMoneyLevel) ? Math.max(0, Math.floor(d.prestigeMoneyLevel)) : 0;
+        prestigeMoneyLevel = Number.isFinite(d.prestigeMoneyLevel)
+          ? Math.max(0, Math.min(PRESTIGE_MONEY_MAX_LEVEL, Math.floor(d.prestigeMoneyLevel)))
+          : 0;
         prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
 
         return true;
@@ -1018,7 +1025,7 @@
     function showBanner(text) {
       bannerEl.textContent = text;
       bannerEl.style.opacity = '1';
-      bannerTimer = 1.85;
+      bannerTimer = 1.65;
     }
 
     // ---------- Money ----------
@@ -1070,6 +1077,7 @@
         }
       }
 
+      // Starting health range: 1-3 on Wave 1, scaling gently across waves
       const rawHp = Math.floor(Math.random() * (maxBase - minBase + 1)) + minBase;
       const scaledHp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
       const hp = isGolden ? Math.max(3, scaledHp * 3) : scaledHp;
@@ -1097,8 +1105,9 @@
     }
 
     function baseHpRangeForWave(w) {
-      const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.8));
-      const maxBase = Math.max(minBase + 1, Math.round(3 + w * 1.4));
+      // Wave 1 starts with 1-3 health; increases gradually with wave index
+      const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.25));
+      const maxBase = Math.max(3, Math.round(3 + (w - 1) * 0.45));
       return { minBase, maxBase };
     }
 
@@ -1130,12 +1139,12 @@
     function completeWave() {
       waveActive = false;
       const earned = awardMoney(waveClearBonus(wave));
-      hpBoostMultiplier = +(hpBoostMultiplier * 1.15).toFixed(2);
+      // Mild HP scaling (~20-25x by wave 30, well under 200)
+      hpBoostMultiplier = +(hpBoostMultiplier * 1.04 + 0.12).toFixed(2);
       saveGame();
 
-      showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' • HP Boost ' + hpBoostMultiplier.toFixed(2) + 'x');
-      nextWaveTimer = WAVE_COOLDOWN;
-      updateHud();
+      showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' • HP Mult ' + hpBoostMultiplier.toFixed(2) + 'x');
+      startWave();
     }
 
     function updateBalls(dt) {
@@ -1264,12 +1273,11 @@
       return false;
     }
 
-    function pickTarget(brick, excludeIds = null) {
+    function pickTarget(brick) {
       let best = null;
       let bestDist = Infinity;
       for (const b of balls) {
         if (b.dying) continue;
-        if (excludeIds && excludeIds.has(b.id)) continue;
         const d = Math.hypot(b.x - brick.x, b.y - brick.y);
         if (d < bestDist) {
           bestDist = d;
@@ -1330,7 +1338,6 @@
 
       brick.aimAngle = angle;
 
-      // Moved snout slightly further away from brick edge
       const snoutDist = brick.height * 0.5 + 11;
       const startX = brick.x + Math.cos(angle) * snoutDist;
       const startY = brick.y + Math.sin(angle) * snoutDist;
@@ -1349,7 +1356,7 @@
         angle,
         dmg,
         splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : 0,
-        bouncesLeft: isSniper ? 2 : 0, // Initial hit + up to 2 bounces = 3 total hits
+        bouncesLeft: isSniper ? 2 : 0,
         hitBallIds: new Set(),
         life: 2.6,
       });
@@ -1376,7 +1383,6 @@
         p.vy = (dy / dist) * p.speed;
         p.angle = Math.atan2(dy, dx);
       } else {
-        // Bounce outward if no other unhit ball is available
         const bounceAngle = p.angle + (Math.random() * 0.9 - 0.45) + Math.PI * 0.65;
         p.vx = Math.cos(bounceAngle) * p.speed;
         p.vy = Math.sin(bounceAngle) * p.speed;
@@ -1398,7 +1404,6 @@
       damagePerClick = 1;
       wave = 0;
       waveActive = false;
-      nextWaveTimer = 0;
       hpBoostMultiplier = 1.0;
       bricks = [];
       bullets = [];
@@ -1572,6 +1577,7 @@
     const claimGoldLabel = document.getElementById('claimGoldLabel');
     const claimPrestigeBtn = document.getElementById('claimPrestigeBtn');
     const prestigeGoldDisplay = document.getElementById('prestigeGoldDisplay');
+    const prestigeMoneyBonusText = document.getElementById('prestigeMoneyBonusText');
     const prestigeMoneyLevelEl = document.getElementById('prestigeMoneyLevel');
     const buyPrestigeMoney = document.getElementById('buyPrestigeMoney');
     const prestigeDmgLevelEl = document.getElementById('prestigeDmgLevel');
@@ -1605,7 +1611,6 @@
       return Math.max(1, Math.round(48 * Math.pow(1.52, plasmaDamageUpgrades)));
     }
 
-    // Sniper Brick: fire rate more expensive than Plasma; damage about as expensive as Plasma
     function sniperBrickCost() {
       return Math.max(1, Math.round(120 * Math.pow(1.80, countBricksByType('sniper'))));
     }
@@ -1780,9 +1785,20 @@
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
       prestigeGoldDisplay.textContent = String(gold);
 
-      const mCost = prestigeMoneyCost();
-      prestigeMoneyLevelEl.textContent = 'Level ' + prestigeMoneyLevel + ' (' + getMoneyMultiplier().toFixed(2) + 'x)';
-      styleActionButton(buyPrestigeMoney, gold >= mCost, mCost + ' GOLD');
+      const bonusPct = getPrestigeMoneyBonusPercent();
+      prestigeMoneyBonusText.textContent = '+' + bonusPct + '% Money';
+      prestigeMoneyLevelEl.textContent =
+        'Level ' + prestigeMoneyLevel + '/' + PRESTIGE_MONEY_MAX_LEVEL + ' (' + getMoneyMultiplier().toFixed(2) + 'x)';
+
+      if (prestigeMoneyLevel >= PRESTIGE_MONEY_MAX_LEVEL) {
+        buyPrestigeMoney.textContent = 'Sold Out';
+        buyPrestigeMoney.disabled = true;
+        buyPrestigeMoney.className = 'action-btn sold-out';
+      } else {
+        const mCost = prestigeMoneyCost();
+        const nextBonus = PRESTIGE_MONEY_BONUS_STEPS[prestigeMoneyLevel + 1];
+        styleActionButton(buyPrestigeMoney, gold >= mCost, '+' + nextBonus + '% • ' + mCost + ' GOLD');
+      }
 
       const dCost = prestigeDamageCost();
       prestigeDmgLevelEl.textContent = 'Level ' + prestigeDmgLevel + ' (' + getPrestigeDamageMultiplier() + 'x)';
@@ -1954,6 +1970,7 @@
     claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
 
     buyPrestigeMoney.addEventListener('click', () => {
+      if (prestigeMoneyLevel >= PRESTIGE_MONEY_MAX_LEVEL) return;
       const cost = prestigeMoneyCost();
       if (gold < cost) return;
       gold -= cost;
@@ -1994,12 +2011,7 @@
       lastTime = now;
 
       if (!waveActive) {
-        if (wave === 0) {
-          startWave();
-        } else {
-          nextWaveTimer -= dt;
-          if (nextWaveTimer <= 0) startWave();
-        }
+        startWave();
       }
 
       updateBalls(dt);
@@ -2016,7 +2028,6 @@
         completeWave();
       }
 
-      // Bricks aim & fire
       for (const br of bricks) {
         const target = pickTarget(br);
         if (target) {
@@ -2036,7 +2047,6 @@
         }
       }
 
-      // Projectiles & hits
       for (let i = bullets.length - 1; i >= 0; i--) {
         const p = bullets[i];
         p.x += p.vx * dt;
@@ -2087,7 +2097,6 @@
         }
       }
 
-      // Splash visual rings
       for (let i = splashEffects.length - 1; i >= 0; i--) {
         splashEffects[i].age += dt;
         if (splashEffects[i].age >= splashEffects[i].duration) {
@@ -2103,7 +2112,6 @@
       // ---------- Render ----------
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw Bricks along bottom
       for (const br of bricks) {
         const isPlasma = br.type === 'plasma';
         const isSniper = br.type === 'sniper';
@@ -2114,7 +2122,6 @@
         ctx.fillStyle = 'rgba(23, 23, 23, 0.25)';
         ctx.fillRect(bx + 2, by + 3, br.width, br.height);
 
-        // Rotating snout positioned slightly away from brick body
         ctx.save();
         ctx.translate(br.x, br.y);
         ctx.rotate(br.aimAngle);
@@ -2125,7 +2132,6 @@
         ctx.strokeRect(br.height * 0.5 + 3, -4.5, 13, 9);
         ctx.restore();
 
-        // Brick body
         if (isSniper) {
           ctx.fillStyle = '#ffffff';
         } else if (isPlasma) {
@@ -2146,7 +2152,6 @@
         ctx.lineTo(bx + br.width, by + br.height * 0.5);
         ctx.stroke();
 
-        // Text under bricks (black for Basic, Plasma, and Sniper)
         ctx.fillStyle = '#171717';
         ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
@@ -2155,7 +2160,6 @@
         ctx.restore();
       }
 
-      // Draw Splash Rings
       for (const s of splashEffects) {
         const progress = s.age / s.duration;
         const rad = s.maxRadius * (0.3 + 0.7 * progress);
@@ -2171,7 +2175,6 @@
         ctx.restore();
       }
 
-      // Draw Projectiles
       for (const p of bullets) {
         ctx.save();
         if (p.type === 'plasma') {
@@ -2233,7 +2236,6 @@
         ctx.restore();
       }
 
-      // Draw Normal & Golden Balls
       for (const b of balls) {
         let r = b.r;
         let alpha = 1;
