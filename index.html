@@ -56,21 +56,31 @@
     }
     #shopBtn:hover { background: #6b93ff; transform: translateY(-1px); }
 
-    #shop {
+    #shopBackdrop {
       position: fixed;
-      right: 14px;
-      top: 64px;
-      width: 365px;
-      max-height: 76vh;
-      overflow-y: auto;
-      background: rgba(16, 22, 40, 0.96);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
-      backdrop-filter: blur(10px);
+      inset: 0;
+      background: rgba(5, 8, 18, 0.55);
+      backdrop-filter: blur(3px);
       display: none;
       z-index: 3;
+    }
+
+    #shop {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(410px, calc(100vw - 28px));
+      max-height: 82vh;
+      overflow-y: auto;
+      background: rgba(16, 22, 40, 0.98);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.75);
+      backdrop-filter: blur(12px);
+      display: none;
+      z-index: 4;
     }
     .shop-header {
       display: flex;
@@ -145,8 +155,29 @@
       margin-top: 8px;
       line-height: 1.35;
     }
-    .brick-upgrade-group {
+
+    .brick-subcategories {
       display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      padding-left: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-left: 2px solid rgba(255, 212, 59, 0.35);
+    }
+    .brick-subcat {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 10px;
+    }
+    .brick-subcat:last-child { margin-bottom: 0; }
+    .brick-subcat h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #ffd43b;
     }
 
     #banner {
@@ -183,6 +214,8 @@
   </div>
 
   <div id="banner"></div>
+
+  <div id="shopBackdrop"></div>
 
   <div id="shop">
     <div class="shop-header">
@@ -227,32 +260,34 @@
         <button class="buy" id="buyBrick">Buy</button>
       </div>
       <div class="note" id="noteBrick"></div>
-    </div>
 
-    <div class="shop-section brick-upgrade-group" id="brickRateSection">
-      <h3>🔥 Basic Brick Fire Rate (Max 10)</h3>
-      <div class="row">
-        <span class="label">Seconds per shot</span>
-        <span class="value" id="shopRate">0.80s</span>
-      </div>
-      <div class="row">
-        <span class="label">Upgrade (-0.05s)</span>
-        <button class="buy" id="buyRate">Buy</button>
-      </div>
-      <div class="note" id="noteRate"></div>
-    </div>
+      <div class="brick-subcategories" id="brickSubcategories">
+        <div class="brick-subcat" id="brickRateSection">
+          <h4>🔥 Sub-Category: Fire Rate (Max 10)</h4>
+          <div class="row">
+            <span class="label">Seconds per shot</span>
+            <span class="value" id="shopRate">0.80s</span>
+          </div>
+          <div class="row">
+            <span class="label">Upgrade (-0.05s)</span>
+            <button class="buy" id="buyRate">Buy</button>
+          </div>
+          <div class="note" id="noteRate"></div>
+        </div>
 
-    <div class="shop-section brick-upgrade-group" id="brickDmgSection">
-      <h3>💥 Basic Brick Damage</h3>
-      <div class="row">
-        <span class="label">Damage per bullet</span>
-        <span class="value" id="shopBrickDmg">1</span>
+        <div class="brick-subcat" id="brickDmgSection">
+          <h4>💥 Sub-Category: Bullet Damage</h4>
+          <div class="row">
+            <span class="label">Damage per bullet</span>
+            <span class="value" id="shopBrickDmg">1</span>
+          </div>
+          <div class="row">
+            <span class="label">Upgrade +1 damage</span>
+            <button class="buy" id="buyBrickDmg">Buy</button>
+          </div>
+          <div class="note" id="noteBrickDmg"></div>
+        </div>
       </div>
-      <div class="row">
-        <span class="label">Upgrade +1 damage</span>
-        <button class="buy" id="buyBrickDmg">Buy</button>
-      </div>
-      <div class="note" id="noteBrickDmg"></div>
     </div>
   </div>
 
@@ -263,6 +298,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
+    const SAVE_KEY = 'click_balls_wave_save_v1';
     const MAX_BRICKS = 10;
     const BRICK_W = 84;
     const BRICK_H = 44;
@@ -316,6 +352,70 @@
 
     const colors = ['#ff5e5e','#ffb347','#4ecdc4','#9b5de5','#f15bb5','#00bbf9','#fee440'];
 
+    // ---------- Save / Load ----------
+    function saveGame() {
+      try {
+        const data = {
+          money,
+          moneyRemainder,
+          moneyMultLevel,
+          damagePerClick,
+          wave: Math.max(0, wave - 1), // Resume cleanly at the current wave
+          hpBoostMultiplier,
+          brickCount: bricks.length,
+          brickRate,
+          brickRateUpgrades,
+          brickDamage,
+          brickDamageUpgrades,
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      } catch (err) {
+        // Ignore storage quota or privacy-mode errors
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return false;
+
+        money = Number.isFinite(data.money) ? Math.max(0, Math.floor(data.money)) : 0;
+        moneyRemainder = Number.isFinite(data.moneyRemainder) ? Math.max(0, data.moneyRemainder) : 0;
+        moneyMultLevel = Number.isFinite(data.moneyMultLevel) ? Math.max(0, Math.floor(data.moneyMultLevel)) : 0;
+        damagePerClick = Number.isFinite(data.damagePerClick) ? Math.max(1, Math.floor(data.damagePerClick)) : 1;
+        wave = Number.isFinite(data.wave) ? Math.max(0, Math.floor(data.wave)) : 0;
+        hpBoostMultiplier = Number.isFinite(data.hpBoostMultiplier) ? Math.max(1, +data.hpBoostMultiplier) : 1.0;
+
+        brickRateUpgrades = Number.isFinite(data.brickRateUpgrades)
+          ? Math.max(0, Math.min(10, Math.floor(data.brickRateUpgrades)))
+          : 0;
+        brickRate = Math.max(RATE_MIN, +(0.80 - brickRateUpgrades * 0.05).toFixed(2));
+
+        brickDamageUpgrades = Number.isFinite(data.brickDamageUpgrades)
+          ? Math.max(0, Math.floor(data.brickDamageUpgrades))
+          : 0;
+        brickDamage = 1 + brickDamageUpgrades;
+
+        const savedBricks = Number.isFinite(data.brickCount)
+          ? Math.max(0, Math.min(MAX_BRICKS, Math.floor(data.brickCount)))
+          : 0;
+        bricks = [];
+        for (let i = 0; i < savedBricks; i++) {
+          createBasicBrick();
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    window.addEventListener('pagehide', saveGame);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveGame();
+    });
+
     // ---------- Banner Notification ----------
     const bannerEl = document.getElementById('banner');
     let bannerTimer = 0;
@@ -349,7 +449,6 @@
     }
 
     function spawnBallForCurrentWave(minBase, maxBase) {
-      // Smaller balls so large wave counts fit cleanly and roam
       const maxR = Math.max(12, Math.min(24, (canvas.height - BOTTOM_CLEARANCE - 80) / 3));
       const minR = Math.min(13, maxR);
       const r = minR + Math.random() * Math.max(3, maxR - minR);
@@ -377,11 +476,9 @@
         }
       }
 
-      // Varied HP per ball within the wave, scaled by permanent wave HP boost
       const rawHp = Math.floor(Math.random() * (maxBase - minBase + 1)) + minBase;
       const hp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
 
-      // Moving velocity in px/sec
       const angle = Math.random() * Math.PI * 2;
       const speed = 55 + Math.random() * 85;
 
@@ -418,8 +515,8 @@
       const baseBonus = waveClearBonus(wave);
       const earned = awardMoney(baseBonus);
 
-      // Permanently increase all ball HP scaling after completing a wave
       hpBoostMultiplier = +(hpBoostMultiplier * 1.15).toFixed(2);
+      saveGame();
 
       showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' & All HP boosted to ' + hpBoostMultiplier.toFixed(2) + 'x');
       nextWaveTimer = WAVE_COOLDOWN;
@@ -521,7 +618,6 @@
       return best;
     }
 
-    // Solve intercept time t for: |p_target + v_target * t - p_origin| = speed * t
     function computeInterceptPoint(fromX, fromY, target, speed) {
       const rx = target.x - fromX;
       const ry = target.y - fromY;
@@ -554,7 +650,6 @@
         return { x: target.x, y: target.y };
       }
 
-      // Clamp predicted point inside arena bounds so shots don't waste time off-wall
       const { minX, maxX, minY, maxY } = getArenaBounds(target.r);
       const predX = Math.max(minX, Math.min(maxX, target.x + vx * t));
       const predY = Math.max(minY, Math.min(maxY, target.y + vy * t));
@@ -580,6 +675,7 @@
     // ---------- Shop ----------
     const shopBtn = document.getElementById('shopBtn');
     const closeShop = document.getElementById('closeShop');
+    const shopBackdrop = document.getElementById('shopBackdrop');
     const shopEl  = document.getElementById('shop');
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg  = document.getElementById('buyDmg');
@@ -593,8 +689,7 @@
     const buyBrick       = document.getElementById('buyBrick');
     const noteBrick      = document.getElementById('noteBrick');
 
-    const brickRateSection = document.getElementById('brickRateSection');
-    const brickDmgSection  = document.getElementById('brickDmgSection');
+    const brickSubcategories = document.getElementById('brickSubcategories');
 
     const shopRate       = document.getElementById('shopRate');
     const buyRate        = document.getElementById('buyRate');
@@ -625,19 +720,23 @@
       return Math.round(30 * Math.pow(1.75, brickDamageUpgrades));
     }
 
+    function setShopOpen(isOpen) {
+      shopEl.style.display = isOpen ? 'block' : 'none';
+      shopBackdrop.style.display = isOpen ? 'block' : 'none';
+      if (isOpen) refreshShop();
+    }
+
     shopBtn.addEventListener('click', () => {
-      shopEl.style.display = shopEl.style.display === 'block' ? 'none' : 'block';
-      refreshShop();
+      const nextOpen = shopEl.style.display !== 'block';
+      setShopOpen(nextOpen);
     });
 
-    closeShop.addEventListener('click', () => {
-      shopEl.style.display = 'none';
-    });
+    closeShop.addEventListener('click', () => setShopOpen(false));
+    shopBackdrop.addEventListener('click', () => setShopOpen(false));
 
     function refreshShop() {
       const hasBricks = bricks.length > 0;
-      brickRateSection.style.display = hasBricks ? 'block' : 'none';
-      brickDmgSection.style.display = hasBricks ? 'block' : 'none';
+      brickSubcategories.style.display = hasBricks ? 'block' : 'none';
 
       shopDmg.textContent = damagePerClick;
       shopMult.textContent = getMoneyMultiplier().toFixed(2) + 'x (+' + moneyMultLevel + '%)';
@@ -690,6 +789,7 @@
       if (money < cost) return;
       money -= cost;
       damagePerClick += 1;
+      saveGame();
       refreshShop(); updateHud();
     });
 
@@ -698,6 +798,7 @@
       if (money < cost) return;
       money -= cost;
       moneyMultLevel += 1;
+      saveGame();
       refreshShop(); updateHud();
     });
 
@@ -707,6 +808,7 @@
       if (money < cost) return;
       money -= cost;
       createBasicBrick();
+      saveGame();
       refreshShop(); updateHud();
     });
 
@@ -717,6 +819,7 @@
       money -= cost;
       brickRateUpgrades++;
       brickRate = Math.max(RATE_MIN, +(brickRate - 0.05).toFixed(2));
+      saveGame();
       refreshShop(); updateHud();
     });
 
@@ -726,6 +829,7 @@
       money -= cost;
       brickDamageUpgrades++;
       brickDamage += 1;
+      saveGame();
       refreshShop(); updateHud();
     });
 
@@ -748,14 +852,18 @@
     }
 
     // ---------- Main Loop ----------
+    const restoredSave = loadGame();
     resize();
+    if (restoredSave) {
+      showBanner('Save loaded — Wave ' + Math.max(1, wave + 1) + ' ($' + money + ')');
+    }
+
     let lastTime = performance.now();
 
     function loop(now) {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      // Wave scheduling
       if (!waveActive) {
         if (wave === 0) {
           startWave();
@@ -765,10 +873,8 @@
         }
       }
 
-      // Move balls
       updateBalls(dt);
 
-      // Ball popping animation
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         if (b.dying) {
@@ -777,12 +883,10 @@
         }
       }
 
-      // Wave completion check
       if (waveActive && balls.length === 0) {
         completeWave();
       }
 
-      // Basic Bricks fire predictive bullets
       for (const br of bricks) {
         if (now >= br.nextShotAt) {
           const target = pickTarget(br);
@@ -793,7 +897,6 @@
         }
       }
 
-      // Update bullets & check ball hits
       for (let i = bullets.length - 1; i >= 0; i--) {
         const p = bullets[i];
         p.x += p.vx * dt;
@@ -821,7 +924,6 @@
         }
       }
 
-      // Banner fade
       if (bannerTimer > 0) {
         bannerTimer -= dt;
         if (bannerTimer <= 0) bannerEl.style.opacity = '0';
@@ -830,7 +932,6 @@
       // ---------- Render ----------
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw Basic Bricks along bottom
       for (const br of bricks) {
         const bx = br.x - br.width / 2;
         const by = br.y - br.height / 2;
@@ -868,7 +969,6 @@
         ctx.restore();
       }
 
-      // Draw bullets
       for (const p of bullets) {
         ctx.save();
         ctx.beginPath();
@@ -886,7 +986,6 @@
         ctx.restore();
       }
 
-      // Draw balls
       for (const b of balls) {
         let r = b.r;
         let alpha = 1;
