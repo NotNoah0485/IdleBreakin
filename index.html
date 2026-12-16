@@ -366,7 +366,7 @@
     }
 
     .prestige-card {
-      width: 210px;
+      width: 215px;
       border: 2px solid var(--border);
       background: var(--row-grey);
     }
@@ -695,7 +695,7 @@
         <div class="prestige-upgrades-row">
           <div class="prestige-card">
             <div class="prestige-card-body">
-              <strong>Money Bonus (Max 10)</strong>
+              <strong>Money Bonus (10 Levels)</strong>
               <span id="prestigeMoneyBonusText">+0% Money</span>
               <div id="prestigeMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
@@ -781,7 +781,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v6';
+    const SAVE_KEY = 'click_balls_retro_prestige_v7';
     const CHEAT_CODE_HUNDRED_MILLION = '0485';
     const CHEAT_CODE_TEN_THOUSAND_GOLD = '311';
     const MAX_TOTAL_BRICKS = 12;
@@ -1077,7 +1077,6 @@
         }
       }
 
-      // Starting health range: 1-3 on Wave 1, scaling gently across waves
       const rawHp = Math.floor(Math.random() * (maxBase - minBase + 1)) + minBase;
       const scaledHp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
       const hp = isGolden ? Math.max(3, scaledHp * 3) : scaledHp;
@@ -1105,7 +1104,7 @@
     }
 
     function baseHpRangeForWave(w) {
-      // Wave 1 starts with 1-3 health; increases gradually with wave index
+      // Starting ball health is 1-3 on Wave 1 and rises gently
       const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.25));
       const maxBase = Math.max(3, Math.round(3 + (w - 1) * 0.45));
       return { minBase, maxBase };
@@ -1139,7 +1138,6 @@
     function completeWave() {
       waveActive = false;
       const earned = awardMoney(waveClearBonus(wave));
-      // Mild HP scaling (~20-25x by wave 30, well under 200)
       hpBoostMultiplier = +(hpBoostMultiplier * 1.04 + 0.12).toFixed(2);
       saveGame();
 
@@ -1659,7 +1657,6 @@
 
       shopDmg.textContent = String(getEffectiveClickDamage());
 
-      // Basic Brick
       if (atBrickCap) {
         buyBasicBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyBasicBrick.disabled = true;
@@ -1694,7 +1691,6 @@
         deleteBasicBtn.classList.remove('armed');
       }
 
-      // Plasma Brick
       if (atBrickCap) {
         buyPlasmaBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyPlasmaBrick.disabled = true;
@@ -1729,7 +1725,6 @@
         deletePlasmaBtn.classList.remove('armed');
       }
 
-      // Sniper Brick
       if (atBrickCap) {
         buySniperBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buySniperBrick.disabled = true;
@@ -1764,12 +1759,10 @@
         deleteSniperBtn.classList.remove('armed');
       }
 
-      // Click Damage
       const c1 = clickUpgradeCost();
       styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
       noteDmg.textContent = 'Base +1 click damage • Prestige mult: ' + getPrestigeDamageMultiplier() + 'x';
 
-      // Prestige Tab Updates
       const killsIntoTier = goldenKills % 5;
       const killsUntilNextTier = 5 - killsIntoTier;
       const currentGoldPerKill = getGoldRewardPerGoldenKill();
