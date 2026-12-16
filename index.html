@@ -1,3 +1,14 @@
+Gemini
+New chat
+Search chats
+AgentNew
+Library
+Images
+Scheduled
+Customize
+Noah Jansen
+index
+Export
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -359,14 +370,14 @@
     .prestige-upgrades-row {
       display: flex;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
       width: 100%;
       margin-bottom: 14px;
     }
 
     .prestige-card {
-      width: 215px;
+      width: 222px;
       border: 2px solid var(--border);
       background: var(--row-grey);
     }
@@ -695,11 +706,20 @@
         <div class="prestige-upgrades-row">
           <div class="prestige-card">
             <div class="prestige-card-body">
-              <strong>Money Bonus (10 Levels)</strong>
-              <span id="prestigeMoneyBonusText">+0% Money</span>
-              <div id="prestigeMoneyLevel">Level 0/10 (1.00x)</div>
+              <strong>Wave Money Bonus (10 Levels)</strong>
+              <span id="prestigeWaveMoneyBonusText">+0% Wave Bonus</span>
+              <div id="prestigeWaveMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeMoney">3 Gold</button>
+            <button class="action-btn no-buy" id="buyPrestigeWaveMoney">3 Gold</button>
+          </div>
+
+          <div class="prestige-card">
+            <div class="prestige-card-body">
+              <strong>Money Bonus (10 Levels)</strong>
+              <span id="prestigeAllMoneyBonusText">+0% All Money</span>
+              <div id="prestigeAllMoneyLevel">Level 0/10 (1.00x)</div>
+            </div>
+            <button class="action-btn no-buy" id="buyPrestigeAllMoney">5 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -710,10 +730,19 @@
             </div>
             <button class="action-btn no-buy" id="buyPrestigeDmg">5 Gold</button>
           </div>
+
+          <div class="prestige-card">
+            <div class="prestige-card-body">
+              <strong>Firerate Speed (10 Levels)</strong>
+              <span id="prestigeFirerateText">100% Cooldown (1.00x Speed)</span>
+              <div id="prestigeFirerateLevel">Level 0/10</div>
+            </div>
+            <button class="action-btn no-buy" id="buyPrestigeFirerate">5 Gold</button>
+          </div>
         </div>
 
         <div class="prestige-subnote" id="prestigeResetInfo">
-          Prestige resets money, wave, HP boost, click damage, and bricks to claim Gold.
+          Prestige resets money, wave, click damage, and bricks to claim Gold.
         </div>
 
         <button class="close-box-btn" id="closeShopPrestige">Close</button>
@@ -781,9 +810,9 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v7';
-    const CHEAT_CODE_HUNDRED_MILLION = '0485';
-    const CHEAT_CODE_TEN_THOUSAND_GOLD = '311';
+    const SAVE_KEY = 'click_balls_retro_prestige_v8';
+    const CHEAT_CODE_BILLION = '0485';
+    const CHEAT_CODE_TEN_MILLION_GOLD = '311';
     const MAX_TOTAL_BRICKS = 12;
     const BRICK_W = 74;
     const BRICK_H = 42;
@@ -794,11 +823,19 @@
     const PLASMA_FIRE_RATE = 1.50;
     const PLASMA_RANGE_UPGRADES_MAX = 5;
     const SNIPER_RATE_UPGRADES_MAX = 8;
-    const PRESTIGE_MONEY_MAX_LEVEL = 10;
 
-    // 10 upgrades: +50%, +100%, +200%, +400%, +800%, +1600%, +3200%, +6400%, +12800%, +25600%
-    const PRESTIGE_MONEY_BONUS_STEPS = [
+    const PRESTIGE_WAVE_MONEY_MAX_LEVEL = 10;
+    const PRESTIGE_ALL_MONEY_MAX_LEVEL = 10;
+    const PRESTIGE_FIRERATE_MAX_LEVEL = 10;
+
+    // Wave Money Bonus: +50%, +100%, +200%, +400%, +800%, +1600%, +3200%, +6400%, +12800%, +25600%
+    const PRESTIGE_WAVE_MONEY_BONUS_STEPS = [
       0, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600
+    ];
+
+    // All Money Bonus: +20%, +40%, +80%, +160%, +320%, +640%, +1280%, +2560%, +5120%, +10240%
+    const PRESTIGE_ALL_MONEY_BONUS_STEPS = [
+      0, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120, 10240
     ];
 
     function resize() {
@@ -820,7 +857,6 @@
     let wave = 0;
     let highestWave = 1;
     let waveActive = false;
-    let hpBoostMultiplier = 1.0;
 
     // ---------- Bricks (Basic + Plasma + Sniper, Max 12 Combined) ----------
     let bricks = [];
@@ -850,8 +886,10 @@
     let pendingPrestigeGold = 0;
     let gold = 0;
     let totalGoldEarned = 0;
-    let prestigeMoneyLevel = 0;
+    let prestigeWaveMoneyLevel = 0;
+    let prestigeAllMoneyLevel = 0;
     let prestigeDmgLevel = 0;
+    let prestigeFirerateLevel = 0;
 
     const normalColors = ['#d9483b', '#e68a1e', '#2a8c82', '#7a49b8', '#c9428c', '#2574a9'];
 
@@ -869,13 +907,38 @@
       return 24 + getPlasmaRangeTier() * 8.5;
     }
 
-    function getPrestigeMoneyBonusPercent() {
-      const idx = Math.max(0, Math.min(PRESTIGE_MONEY_MAX_LEVEL, prestigeMoneyLevel));
-      return PRESTIGE_MONEY_BONUS_STEPS[idx];
+    function getPrestigeWaveMoneyBonusPercent() {
+      const idx = Math.max(0, Math.min(PRESTIGE_WAVE_MONEY_MAX_LEVEL, prestigeWaveMoneyLevel));
+      return PRESTIGE_WAVE_MONEY_BONUS_STEPS[idx];
     }
 
-    function getMoneyMultiplier() {
-      return 1 + getPrestigeMoneyBonusPercent() / 100;
+    function getWaveMoneyMultiplier() {
+      return 1 + getPrestigeWaveMoneyBonusPercent() / 100;
+    }
+
+    function getPrestigeAllMoneyBonusPercent() {
+      const idx = Math.max(0, Math.min(PRESTIGE_ALL_MONEY_MAX_LEVEL, prestigeAllMoneyLevel));
+      return PRESTIGE_ALL_MONEY_BONUS_STEPS[idx];
+    }
+
+    function getAllMoneyMultiplier() {
+      return 1 + getPrestigeAllMoneyBonusPercent() / 100;
+    }
+
+    function getPrestigeFirerateMultiplier() {
+      return Math.max(0.50, +(1 - prestigeFirerateLevel * 0.05).toFixed(2));
+    }
+
+    function getEffectiveBasicRate() {
+      return basicRate * getPrestigeFirerateMultiplier();
+    }
+
+    function getEffectivePlasmaRate() {
+      return PLASMA_FIRE_RATE * getPrestigeFirerateMultiplier();
+    }
+
+    function getEffectiveSniperRate() {
+      return sniperRate * getPrestigeFirerateMultiplier();
     }
 
     function getPrestigeDamageMultiplier() {
@@ -902,12 +965,20 @@
       return 1 + Math.floor(goldenKills / 5);
     }
 
-    function prestigeMoneyCost() {
-      return 3 * Math.pow(2, prestigeMoneyLevel);
+    function prestigeWaveMoneyCost() {
+      return 3 * Math.pow(2, prestigeWaveMoneyLevel);
+    }
+
+    function prestigeAllMoneyCost() {
+      return 5 * Math.pow(2, prestigeAllMoneyLevel);
     }
 
     function prestigeDamageCost() {
       return 5 * Math.pow(2, prestigeDmgLevel);
+    }
+
+    function prestigeFirerateCost() {
+      return 5 * Math.pow(2, prestigeFirerateLevel);
     }
 
     // ---------- Save / Load ----------
@@ -920,7 +991,6 @@
           damagePerClick,
           wave: Math.max(0, wave - 1),
           highestWave,
-          hpBoostMultiplier,
           brickTypes,
           basicRate,
           basicRateUpgrades,
@@ -937,8 +1007,10 @@
           pendingPrestigeGold,
           gold,
           totalGoldEarned,
-          prestigeMoneyLevel,
+          prestigeWaveMoneyLevel,
+          prestigeAllMoneyLevel,
           prestigeDmgLevel,
+          prestigeFirerateLevel,
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (err) {
@@ -958,7 +1030,6 @@
         damagePerClick = Number.isFinite(d.damagePerClick) ? Math.max(1, Math.floor(d.damagePerClick)) : 1;
         wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
         highestWave = Number.isFinite(d.highestWave) ? Math.max(1, Math.floor(d.highestWave)) : 1;
-        hpBoostMultiplier = Number.isFinite(d.hpBoostMultiplier) ? Math.max(1, +d.hpBoostMultiplier) : 1.0;
 
         basicRateUpgrades = Number.isFinite(d.basicRateUpgrades)
           ? Math.max(0, Math.min(10, Math.floor(d.basicRateUpgrades)))
@@ -1003,10 +1074,16 @@
         pendingPrestigeGold = Number.isFinite(d.pendingPrestigeGold) ? Math.max(0, Math.floor(d.pendingPrestigeGold)) : 0;
         gold = Number.isFinite(d.gold) ? Math.max(0, Math.floor(d.gold)) : 0;
         totalGoldEarned = Number.isFinite(d.totalGoldEarned) ? Math.max(0, Math.floor(d.totalGoldEarned)) : gold;
-        prestigeMoneyLevel = Number.isFinite(d.prestigeMoneyLevel)
-          ? Math.max(0, Math.min(PRESTIGE_MONEY_MAX_LEVEL, Math.floor(d.prestigeMoneyLevel)))
+        prestigeWaveMoneyLevel = Number.isFinite(d.prestigeWaveMoneyLevel)
+          ? Math.max(0, Math.min(PRESTIGE_WAVE_MONEY_MAX_LEVEL, Math.floor(d.prestigeWaveMoneyLevel)))
+          : 0;
+        prestigeAllMoneyLevel = Number.isFinite(d.prestigeAllMoneyLevel)
+          ? Math.max(0, Math.min(PRESTIGE_ALL_MONEY_MAX_LEVEL, Math.floor(d.prestigeAllMoneyLevel)))
           : 0;
         prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
+        prestigeFirerateLevel = Number.isFinite(d.prestigeFirerateLevel)
+          ? Math.max(0, Math.min(PRESTIGE_FIRERATE_MAX_LEVEL, Math.floor(d.prestigeFirerateLevel)))
+          : 0;
 
         return true;
       } catch (err) {
@@ -1029,9 +1106,10 @@
     }
 
     // ---------- Money ----------
-    function awardMoney(baseAmount) {
+    function awardMoney(baseAmount, isWaveBonus = false) {
       if (baseAmount <= 0) return 0;
-      const exact = baseAmount * getMoneyMultiplier() + moneyRemainder;
+      const waveMult = isWaveBonus ? getWaveMoneyMultiplier() : 1;
+      const exact = baseAmount * getAllMoneyMultiplier() * waveMult + moneyRemainder;
       const whole = Math.floor(exact);
       moneyRemainder = exact - whole;
       money += whole;
@@ -1047,7 +1125,7 @@
       return { minX, maxX, minY, maxY };
     }
 
-    function spawnBallForCurrentWave(minBase, maxBase, isGolden = false) {
+    function spawnBallForCurrentWave(minHp, maxHp, isGolden = false) {
       const maxR = Math.max(16, Math.min(28, (canvas.height - BOTTOM_CLEARANCE - 74) / 2.8));
       const minR = Math.min(16, maxR);
       const r = isGolden
@@ -1077,9 +1155,9 @@
         }
       }
 
-      const rawHp = Math.floor(Math.random() * (maxBase - minBase + 1)) + minBase;
-      const scaledHp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
-      const hp = isGolden ? Math.max(3, scaledHp * 3) : scaledHp;
+      const rawHp = Math.floor(Math.random() * (maxHp - minHp + 1)) + minHp;
+      const baseHp = Math.max(1, rawHp);
+      const hp = isGolden ? Math.max(3, baseHp * 3) : baseHp;
 
       const angle = Math.random() * Math.PI * 2;
       const baseSpeed = 58 + Math.random() * 82;
@@ -1103,11 +1181,18 @@
       return Math.min(48, 12 + w * 4);
     }
 
-    function baseHpRangeForWave(w) {
-      // Starting ball health is 1-3 on Wave 1 and rises gently
-      const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.25));
-      const maxBase = Math.max(3, Math.round(3 + (w - 1) * 0.45));
-      return { minBase, maxBase };
+    function hpRangeForWave(w) {
+      // Linear progression: Wave 1 = 1-3, Wave 50 = 50-80
+      // Every 50 completed waves applies a 1.5x exponential milestone multiplier
+      const milestones = Math.floor((w - 1) / 50);
+      const milestoneMult = Math.pow(1.5, milestones);
+
+      const linearMin = 1 + (w - 1) * (49 / 49); // 1 at w=1, 50 at w=50
+      const linearMax = 3 + (w - 1) * (77 / 49); // 3 at w=1, 80 at w=50
+
+      const minHp = Math.max(1, Math.round(linearMin * milestoneMult));
+      const maxHp = Math.max(minHp, Math.round(linearMax * milestoneMult));
+      return { minHp, maxHp, milestoneMult };
     }
 
     function waveClearBonus(w) {
@@ -1120,28 +1205,27 @@
       waveActive = true;
 
       const count = ballCountForWave(wave);
-      const { minBase, maxBase } = baseHpRangeForWave(wave);
+      const { minHp, maxHp } = hpRangeForWave(wave);
       const spawnGolden = wave % 3 === 0;
 
       for (let i = 0; i < count; i++) {
-        spawnBallForCurrentWave(minBase, maxBase, spawnGolden && i === 0);
+        spawnBallForCurrentWave(minHp, maxHp, spawnGolden && i === 0);
       }
 
       if (spawnGolden) {
         showBanner('Wave ' + wave + ' — GOLDEN BALL SPAWNED (300% HP + Faster!)');
       } else {
-        showBanner('Wave ' + wave + ' — ' + count + ' balls');
+        showBanner('Wave ' + wave + ' — ' + count + ' balls (HP ' + minHp + '–' + maxHp + ')');
       }
       updateHud();
     }
 
     function completeWave() {
       waveActive = false;
-      const earned = awardMoney(waveClearBonus(wave));
-      hpBoostMultiplier = +(hpBoostMultiplier * 1.04 + 0.12).toFixed(2);
+      const earned = awardMoney(waveClearBonus(wave), true);
       saveGame();
 
-      showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' • HP Mult ' + hpBoostMultiplier.toFixed(2) + 'x');
+      showBanner('Wave ' + wave + ' Cleared! +$' + earned);
       startWave();
     }
 
@@ -1176,7 +1260,7 @@
       b.clicksLeft -= amount;
       if (b.clicksLeft <= 0) {
         const basePayout = Math.max(1, Math.floor(b.maxHp / 2));
-        awardMoney(basePayout);
+        awardMoney(basePayout, false);
 
         if (b.isGolden) {
           const rewardGold = getGoldRewardPerGoldenKill();
@@ -1402,7 +1486,6 @@
       damagePerClick = 1;
       wave = 0;
       waveActive = false;
-      hpBoostMultiplier = 1.0;
       bricks = [];
       bullets = [];
       splashEffects = [];
@@ -1499,23 +1582,23 @@
 
     function redeemCheatCode() {
       const code = cheatCodeInput.value.trim();
-      if (code === CHEAT_CODE_HUNDRED_MILLION) {
-        money += 100000000;
+      if (code === CHEAT_CODE_BILLION) {
+        money += 1000000000;
         saveGame();
         updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: +$100,000,000 added!';
+        cheatStatus.textContent = 'Cheat redeemed: +$1,000,000,000 added!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 0485 Redeemed: +$100,000,000');
-      } else if (code === CHEAT_CODE_TEN_THOUSAND_GOLD) {
-        gold += 10000;
-        totalGoldEarned += 10000;
+        showBanner('Cheat Code 0485 Redeemed: +$1,000,000,000');
+      } else if (code === CHEAT_CODE_TEN_MILLION_GOLD) {
+        gold += 10000000;
+        totalGoldEarned += 10000000;
         saveGame();
         updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: +10,000 Gold added!';
+        cheatStatus.textContent = 'Cheat redeemed: +10,000,000 Gold added!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 311 Redeemed: +10,000 Gold');
+        showBanner('Cheat Code 311 Redeemed: +10,000,000 Gold');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
@@ -1575,11 +1658,21 @@
     const claimGoldLabel = document.getElementById('claimGoldLabel');
     const claimPrestigeBtn = document.getElementById('claimPrestigeBtn');
     const prestigeGoldDisplay = document.getElementById('prestigeGoldDisplay');
-    const prestigeMoneyBonusText = document.getElementById('prestigeMoneyBonusText');
-    const prestigeMoneyLevelEl = document.getElementById('prestigeMoneyLevel');
-    const buyPrestigeMoney = document.getElementById('buyPrestigeMoney');
+
+    const prestigeWaveMoneyBonusText = document.getElementById('prestigeWaveMoneyBonusText');
+    const prestigeWaveMoneyLevelEl = document.getElementById('prestigeWaveMoneyLevel');
+    const buyPrestigeWaveMoney = document.getElementById('buyPrestigeWaveMoney');
+
+    const prestigeAllMoneyBonusText = document.getElementById('prestigeAllMoneyBonusText');
+    const prestigeAllMoneyLevelEl = document.getElementById('prestigeAllMoneyLevel');
+    const buyPrestigeAllMoney = document.getElementById('buyPrestigeAllMoney');
+
     const prestigeDmgLevelEl = document.getElementById('prestigeDmgLevel');
     const buyPrestigeDmg = document.getElementById('buyPrestigeDmg');
+
+    const prestigeFirerateText = document.getElementById('prestigeFirerateText');
+    const prestigeFirerateLevelEl = document.getElementById('prestigeFirerateLevel');
+    const buyPrestigeFirerate = document.getElementById('buyPrestigeFirerate');
 
     function clickUpgradeCost() {
       return Math.round(6 * Math.pow(1.45, damagePerClick - 1));
@@ -1642,17 +1735,19 @@
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
-      shopBasicRate.textContent = basicRate.toFixed(2) + 's';
+      shopBasicRate.textContent = getEffectiveBasicRate().toFixed(2) + 's';
       shopBasicDmg.textContent = String(getEffectiveBasicDamage());
 
       shopPlasmaCount.textContent = String(plasmaCount);
       shopPlasmaOwned.textContent = plasmaCount + ' Owned';
       shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier();
       shopPlasmaDmg.textContent = String(getEffectivePlasmaDamage());
+      notePlasmaBrick.textContent =
+        'Fires every ' + getEffectivePlasmaRate().toFixed(2) + 's with splash damage.';
 
       shopSniperCount.textContent = String(sniperCount);
       shopSniperOwned.textContent = sniperCount + ' Owned';
-      shopSniperRate.textContent = sniperRate.toFixed(2) + 's';
+      shopSniperRate.textContent = getEffectiveSniperRate().toFixed(2) + 's';
       shopSniperDmg.textContent = String(getEffectiveSniperDamage());
 
       shopDmg.textContent = String(getEffectiveClickDamage());
@@ -1699,7 +1794,8 @@
       } else {
         const cp = plasmaBrickCost();
         styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + cp + ')');
-        notePlasmaBrick.textContent = '1.50s cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        notePlasmaBrick.textContent =
+          getEffectivePlasmaRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (plasmaCount > 0) {
@@ -1738,7 +1834,7 @@
 
       if (sniperCount > 0) {
         if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) {
-          buySniperRate.textContent = 'Max (0.40s)';
+          buySniperRate.textContent = 'Max (Base 0.40s)';
           buySniperRate.disabled = true;
           buySniperRate.className = 'action-btn sold-out';
         } else {
@@ -1778,24 +1874,59 @@
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
       prestigeGoldDisplay.textContent = String(gold);
 
-      const bonusPct = getPrestigeMoneyBonusPercent();
-      prestigeMoneyBonusText.textContent = '+' + bonusPct + '% Money';
-      prestigeMoneyLevelEl.textContent =
-        'Level ' + prestigeMoneyLevel + '/' + PRESTIGE_MONEY_MAX_LEVEL + ' (' + getMoneyMultiplier().toFixed(2) + 'x)';
+      // Wave Money Bonus
+      const waveBonusPct = getPrestigeWaveMoneyBonusPercent();
+      prestigeWaveMoneyBonusText.textContent = '+' + waveBonusPct + '% Wave Bonus';
+      prestigeWaveMoneyLevelEl.textContent =
+        'Level ' + prestigeWaveMoneyLevel + '/' + PRESTIGE_WAVE_MONEY_MAX_LEVEL + ' (' + getWaveMoneyMultiplier().toFixed(2) + 'x)';
 
-      if (prestigeMoneyLevel >= PRESTIGE_MONEY_MAX_LEVEL) {
-        buyPrestigeMoney.textContent = 'Sold Out';
-        buyPrestigeMoney.disabled = true;
-        buyPrestigeMoney.className = 'action-btn sold-out';
+      if (prestigeWaveMoneyLevel >= PRESTIGE_WAVE_MONEY_MAX_LEVEL) {
+        buyPrestigeWaveMoney.textContent = 'Sold Out';
+        buyPrestigeWaveMoney.disabled = true;
+        buyPrestigeWaveMoney.className = 'action-btn sold-out';
       } else {
-        const mCost = prestigeMoneyCost();
-        const nextBonus = PRESTIGE_MONEY_BONUS_STEPS[prestigeMoneyLevel + 1];
-        styleActionButton(buyPrestigeMoney, gold >= mCost, '+' + nextBonus + '% • ' + mCost + ' GOLD');
+        const wmCost = prestigeWaveMoneyCost();
+        const nextWaveBonus = PRESTIGE_WAVE_MONEY_BONUS_STEPS[prestigeWaveMoneyLevel + 1];
+        styleActionButton(buyPrestigeWaveMoney, gold >= wmCost, '+' + nextWaveBonus + '% • ' + wmCost + ' GOLD');
       }
 
+      // All Money Bonus
+      const allBonusPct = getPrestigeAllMoneyBonusPercent();
+      prestigeAllMoneyBonusText.textContent = '+' + allBonusPct + '% All Money';
+      prestigeAllMoneyLevelEl.textContent =
+        'Level ' + prestigeAllMoneyLevel + '/' + PRESTIGE_ALL_MONEY_MAX_LEVEL + ' (' + getAllMoneyMultiplier().toFixed(2) + 'x)';
+
+      if (prestigeAllMoneyLevel >= PRESTIGE_ALL_MONEY_MAX_LEVEL) {
+        buyPrestigeAllMoney.textContent = 'Sold Out';
+        buyPrestigeAllMoney.disabled = true;
+        buyPrestigeAllMoney.className = 'action-btn sold-out';
+      } else {
+        const amCost = prestigeAllMoneyCost();
+        const nextAllBonus = PRESTIGE_ALL_MONEY_BONUS_STEPS[prestigeAllMoneyLevel + 1];
+        styleActionButton(buyPrestigeAllMoney, gold >= amCost, '+' + nextAllBonus + '% • ' + amCost + ' GOLD');
+      }
+
+      // 2x Damage
       const dCost = prestigeDamageCost();
       prestigeDmgLevelEl.textContent = 'Level ' + prestigeDmgLevel + ' (' + getPrestigeDamageMultiplier() + 'x)';
       styleActionButton(buyPrestigeDmg, gold >= dCost, dCost + ' GOLD');
+
+      // Firerate Speed
+      const frMult = getPrestigeFirerateMultiplier();
+      const cdPct = Math.round(frMult * 100);
+      const speedMult = (1 / frMult).toFixed(2);
+      prestigeFirerateText.textContent = cdPct + '% Cooldown (' + speedMult + 'x Speed)';
+      prestigeFirerateLevelEl.textContent = 'Level ' + prestigeFirerateLevel + '/' + PRESTIGE_FIRERATE_MAX_LEVEL;
+
+      if (prestigeFirerateLevel >= PRESTIGE_FIRERATE_MAX_LEVEL) {
+        buyPrestigeFirerate.textContent = 'Sold Out (50%)';
+        buyPrestigeFirerate.disabled = true;
+        buyPrestigeFirerate.className = 'action-btn sold-out';
+      } else {
+        const frCost = prestigeFirerateCost();
+        const nextCdPct = Math.round((1 - (prestigeFirerateLevel + 1) * 0.05) * 100);
+        styleActionButton(buyPrestigeFirerate, gold >= frCost, nextCdPct + '% CD • ' + frCost + ' GOLD');
+      }
 
       document.getElementById('powerupStatsText').textContent =
         'Golden Balls Defeated: ' + goldenKills + ' • Current Gold Per Golden Kill: ' + currentGoldPerKill;
@@ -1962,12 +2093,23 @@
 
     claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
 
-    buyPrestigeMoney.addEventListener('click', () => {
-      if (prestigeMoneyLevel >= PRESTIGE_MONEY_MAX_LEVEL) return;
-      const cost = prestigeMoneyCost();
+    buyPrestigeWaveMoney.addEventListener('click', () => {
+      if (prestigeWaveMoneyLevel >= PRESTIGE_WAVE_MONEY_MAX_LEVEL) return;
+      const cost = prestigeWaveMoneyCost();
       if (gold < cost) return;
       gold -= cost;
-      prestigeMoneyLevel += 1;
+      prestigeWaveMoneyLevel += 1;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyPrestigeAllMoney.addEventListener('click', () => {
+      if (prestigeAllMoneyLevel >= PRESTIGE_ALL_MONEY_MAX_LEVEL) return;
+      const cost = prestigeAllMoneyCost();
+      if (gold < cost) return;
+      gold -= cost;
+      prestigeAllMoneyLevel += 1;
       saveGame();
       refreshShopModal();
       updateHud();
@@ -1978,6 +2120,17 @@
       if (gold < cost) return;
       gold -= cost;
       prestigeDmgLevel += 1;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyPrestigeFirerate.addEventListener('click', () => {
+      if (prestigeFirerateLevel >= PRESTIGE_FIRERATE_MAX_LEVEL) return;
+      const cost = prestigeFirerateCost();
+      if (gold < cost) return;
+      gold -= cost;
+      prestigeFirerateLevel += 1;
       saveGame();
       refreshShopModal();
       updateHud();
@@ -2033,9 +2186,9 @@
           if (target) {
             spawnProjectileFromBrick(br, target);
           }
-          let cooldown = basicRate;
-          if (br.type === 'plasma') cooldown = PLASMA_FIRE_RATE;
-          if (br.type === 'sniper') cooldown = sniperRate;
+          let cooldown = getEffectiveBasicRate();
+          if (br.type === 'plasma') cooldown = getEffectivePlasmaRate();
+          if (br.type === 'sniper') cooldown = getEffectiveSniperRate();
           br.nextShotAt = now + cooldown * 1000;
         }
       }
