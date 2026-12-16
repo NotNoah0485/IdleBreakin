@@ -681,7 +681,7 @@
     <div id="tab-prestige" style="display:none;">
       <div class="prestige-wrap">
         <div class="prestige-next-hint" id="prestigeNextHint">
-          Golden Ball spawns every 3 waves • Next gold bonus in 5 Golden kills
+          Golden Ball spawns every 10 waves • +1 Gold per 100 waves
         </div>
 
         <div class="claim-panel">
@@ -700,7 +700,7 @@
               <span id="prestigeWaveMoneyBonusText">+0% Wave Bonus</span>
               <div id="prestigeWaveMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeWaveMoney">3 Gold</button>
+            <button class="action-btn no-buy" id="buyPrestigeWaveMoney">5 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -709,7 +709,7 @@
               <span id="prestigeAllMoneyBonusText">+0% All Money</span>
               <div id="prestigeAllMoneyLevel">Level 0/10 (1.00x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeAllMoney">5 Gold</button>
+            <button class="action-btn no-buy" id="buyPrestigeAllMoney">8 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -718,7 +718,7 @@
               <span>Prestige Power Boost</span>
               <div id="prestigeDmgLevel">Level 0 (1x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeDmg">5 Gold</button>
+            <button class="action-btn no-buy" id="buyPrestigeDmg">8 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -741,7 +741,7 @@
 
     <!-- SECONDARY TABS -->
     <div id="tab-powerups" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Golden Balls appear every 3rd wave with 300% HP and faster movement.</p>
+      <p style="font-weight:700;">Golden Balls appear every 10th wave with 10x HP and faster movement.</p>
       <p style="font-weight:700;" id="powerupStatsText">Golden Balls Defeated: 0 • Current Gold Per Golden Kill: 1</p>
       <button class="close-box-btn" id="closeShopPowerups">Close</button>
     </div>
@@ -800,10 +800,10 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v9';
+    const SAVE_KEY = 'click_balls_retro_prestige_v10';
     const CHEAT_CODE_BILLION = '0485';
     const CHEAT_CODE_TEN_MILLION_GOLD = '311';
-    const MAX_TOTAL_BRICKS = 12;
+    const MAX_TOTAL_BRICKS = 20;
     const BRICK_W = 74;
     const BRICK_H = 42;
     const BOTTOM_CLEARANCE = 96;
@@ -945,19 +945,19 @@
     }
 
     function getGoldRewardPerGoldenKill() {
-      return 1 + Math.floor(goldenKills / 5);
+      return 1 + Math.floor(Math.max(0, wave) / 100);
     }
 
     function prestigeWaveMoneyCost() {
-      return 3 * Math.pow(2, prestigeWaveMoneyLevel);
+      return 5 * Math.pow(2, prestigeWaveMoneyLevel);
     }
 
     function prestigeAllMoneyCost() {
-      return 5 * Math.pow(2, prestigeAllMoneyLevel);
+      return 8 * Math.pow(2, prestigeAllMoneyLevel);
     }
 
     function prestigeDamageCost() {
-      return 5 * Math.pow(2, prestigeDmgLevel);
+      return 8 * Math.pow(2, prestigeDmgLevel);
     }
 
     function prestigeFirerateCost() {
@@ -1134,7 +1134,7 @@
 
       const rawHp = Math.floor(Math.random() * (maxHp - minHp + 1)) + minHp;
       const baseHp = Math.max(1, rawHp);
-      const hp = isGolden ? Math.max(3, baseHp * 3) : baseHp;
+      const hp = isGolden ? Math.max(10, baseHp * 10) : baseHp;
 
       const angle = Math.random() * Math.PI * 2;
       const baseSpeed = 58 + Math.random() * 82;
@@ -1183,7 +1183,7 @@
 
       const count = ballCountForWave(wave);
       const { minHp, maxHp } = hpRangeForWave(wave);
-      const spawnGolden = wave % 3 === 0;
+      const spawnGolden = wave % 10 === 0;
 
       for (let i = 0; i < count; i++) {
         spawnBallForCurrentWave(minHp, maxHp, spawnGolden && i === 0);
@@ -1197,7 +1197,7 @@
       }
 
       if (spawnGolden) {
-        showBanner('Wave ' + wave + ' — GOLDEN BALL SPAWNED (300% HP + Faster!)');
+        showBanner('Wave ' + wave + ' — GOLDEN BALL SPAWNED (10x HP + Faster!)');
       } else {
         showBanner('Wave ' + wave + ' — ' + count + ' balls (HP ' + minHp + '–' + maxHp + ')');
       }
@@ -1849,16 +1849,18 @@
       styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
       noteDmg.textContent = 'Base +1 click damage • Prestige mult: ' + getPrestigeDamageMultiplier() + 'x';
 
-      const killsIntoTier = goldenKills % 5;
-      const killsUntilNextTier = 5 - killsIntoTier;
       const currentGoldPerKill = getGoldRewardPerGoldenKill();
+      const nextMilestoneWave = (Math.floor(Math.max(0, wave) / 100) + 1) * 100;
+      const wavesUntilNextTier = Math.max(0, nextMilestoneWave - Math.max(1, wave));
 
       prestigeNextHint.textContent =
-        'Golden Ball every 3 waves (300% HP & Faster) • +' +
-        killsUntilNextTier +
-        ' Golden kill(s) until next +1 Gold tier (Currently +' +
+        'Golden Ball every 10 waves (10x HP & Faster) • Currently +' +
         currentGoldPerKill +
-        ' Gold/kill)';
+        ' Gold/kill (+1 Gold every 100 waves; next tier at Wave ' +
+        nextMilestoneWave +
+        ' in ' +
+        wavesUntilNextTier +
+        ' wave(s))';
 
       claimGoldLabel.textContent = 'CLAIM ' + pendingPrestigeGold + ' GOLD ON RESET';
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
