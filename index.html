@@ -104,7 +104,7 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(1040px, calc(100vw - 24px));
+      width: min(1220px, calc(100vw - 24px));
       max-height: 88vh;
       overflow-y: auto;
       background: var(--bg-parchment);
@@ -143,7 +143,7 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(185px, 1fr));
+      grid-template-columns: repeat(5, minmax(175px, 1fr));
       gap: 14px;
       align-items: start;
     }
@@ -608,7 +608,7 @@
               <button class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Brick Power (+2)</div>
+            <div class="sub-label">Sub-Category: Brick Power (+3)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Splash Damage</span>
@@ -644,7 +644,7 @@
               <button class="action-btn no-buy" id="buySniperRate">Buy ($135)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Sniper Power (+3)</div>
+            <div class="sub-label">Sub-Category: Sniper Power (+5)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Ricochet Damage</span>
@@ -658,7 +658,43 @@
           </div>
         </div>
 
-        <!-- Column 4: Click Damage -->
+        <!-- Column 4: Scatter Brick + Sub-Categories -->
+        <div class="col-card">
+          <h3 class="col-title">Scatter Brick (<span id="shopScatterCount">0</span>)</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>Cluster Shot Brick</span>
+              <strong id="shopScatterOwned">0 Owned</strong>
+            </div>
+            <button class="action-btn no-buy" id="buyScatterBrick">Buy ($165)</button>
+          </div>
+          <div class="note-text" id="noteScatterBrick">Fires a spread of cluster pellets every 1.15s.</div>
+
+          <div class="sub-block" id="scatterSubcategories">
+            <div class="sub-label">Sub-Category: Cluster Count</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Pellets Per Shot</span>
+                <strong id="shopScatterCluster">2 Pellets</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyScatterCluster">Buy ($140)</button>
+            </div>
+
+            <div class="sub-label">Sub-Category: Scatter Power (+2)</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Pellet Damage</span>
+                <strong id="shopScatterDmg">2</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyScatterDmg">Buy ($58)</button>
+            </div>
+
+            <button class="delete-btn" id="deleteScatterBtn">Double-Click: Delete x1</button>
+            <div class="note-text" id="deleteScatterHint">Double-click to remove 1 Scatter Brick.</div>
+          </div>
+        </div>
+
+        <!-- Column 5: Click Damage -->
         <div class="col-card">
           <h3 class="col-title">Click Damage</h3>
           <div class="upgrade-box">
@@ -753,7 +789,7 @@
     </div>
 
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Basic aims with rotating snout; Plasma splashes; Sniper ricochets up to 3 hits.</p>
+      <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires orange-and-black clusters.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
@@ -800,7 +836,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v10';
+    const SAVE_KEY = 'click_balls_retro_prestige_v11';
     const CHEAT_CODE_BILLION = '0485';
     const CHEAT_CODE_TEN_MILLION_GOLD = '311';
     const MAX_TOTAL_BRICKS = 20;
@@ -813,6 +849,10 @@
     const PLASMA_FIRE_RATE = 1.50;
     const PLASMA_RANGE_UPGRADES_MAX = 5;
     const SNIPER_RATE_UPGRADES_MAX = 8;
+    const SCATTER_SPEED = 560;
+    const SCATTER_FIRE_RATE = 1.15;
+    const SCATTER_CLUSTER_BASE = 2;
+    const SCATTER_CLUSTER_UPGRADES_MAX = 8;
 
     // Uncapped Prestige Doubling Helpers
     function getWaveMoneyBonusForLevel(lvl) {
@@ -862,9 +902,14 @@
     let sniperDamage = 4;
     let sniperDamageUpgrades = 0;
 
+    let scatterClusterUpgrades = 0;
+    let scatterDamage = 2;
+    let scatterDamageUpgrades = 0;
+
     let deleteBasicArmedUntil = 0;
     let deletePlasmaArmedUntil = 0;
     let deleteSniperArmedUntil = 0;
+    let deleteScatterArmedUntil = 0;
 
     // ---------- Golden Ball & Prestige State ----------
     let goldenKills = 0;
@@ -924,6 +969,14 @@
       return sniperRate * getPrestigeFirerateMultiplier();
     }
 
+    function getScatterClusterCount() {
+      return SCATTER_CLUSTER_BASE + scatterClusterUpgrades;
+    }
+
+    function getEffectiveScatterRate() {
+      return SCATTER_FIRE_RATE * getPrestigeFirerateMultiplier();
+    }
+
     function getPrestigeDamageMultiplier() {
       return Math.pow(2, prestigeDmgLevel);
     }
@@ -942,6 +995,10 @@
 
     function getEffectiveSniperDamage() {
       return sniperDamage * getPrestigeDamageMultiplier();
+    }
+
+    function getEffectiveScatterDamage() {
+      return scatterDamage * getPrestigeDamageMultiplier();
     }
 
     function getGoldRewardPerGoldenKill() {
@@ -986,6 +1043,9 @@
           sniperRateUpgrades,
           sniperDamage,
           sniperDamageUpgrades,
+          scatterClusterUpgrades,
+          scatterDamage,
+          scatterDamageUpgrades,
           goldenKills,
           pendingPrestigeGold,
           gold,
@@ -1031,7 +1091,7 @@
         plasmaDamageUpgrades = Number.isFinite(d.plasmaDamageUpgrades)
           ? Math.max(0, Math.floor(d.plasmaDamageUpgrades))
           : 0;
-        plasmaDamage = 3 + plasmaDamageUpgrades * 2;
+        plasmaDamage = 3 + plasmaDamageUpgrades * 3;
 
         sniperRateUpgrades = Number.isFinite(d.sniperRateUpgrades)
           ? Math.max(0, Math.min(SNIPER_RATE_UPGRADES_MAX, Math.floor(d.sniperRateUpgrades)))
@@ -1041,13 +1101,22 @@
         sniperDamageUpgrades = Number.isFinite(d.sniperDamageUpgrades)
           ? Math.max(0, Math.floor(d.sniperDamageUpgrades))
           : 0;
-        sniperDamage = 4 + sniperDamageUpgrades * 3;
+        sniperDamage = 4 + sniperDamageUpgrades * 5;
+
+        scatterClusterUpgrades = Number.isFinite(d.scatterClusterUpgrades)
+          ? Math.max(0, Math.min(SCATTER_CLUSTER_UPGRADES_MAX, Math.floor(d.scatterClusterUpgrades)))
+          : 0;
+
+        scatterDamageUpgrades = Number.isFinite(d.scatterDamageUpgrades)
+          ? Math.max(0, Math.floor(d.scatterDamageUpgrades))
+          : 0;
+        scatterDamage = 2 + scatterDamageUpgrades * 2;
 
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
             if (bricks.length >= MAX_TOTAL_BRICKS) break;
-            if (t === 'basic' || t === 'plasma' || t === 'sniper') {
+            if (t === 'basic' || t === 'plasma' || t === 'sniper' || t === 'scatter') {
               createBrick(t);
             }
           }
@@ -1395,18 +1464,45 @@
     function spawnProjectileFromBrick(brick, target) {
       const isPlasma = brick.type === 'plasma';
       const isSniper = brick.type === 'sniper';
-      const speed = isSniper ? SNIPER_SPEED : (isPlasma ? PLASMA_SPEED : BULLET_SPEED);
+      const isScatter = brick.type === 'scatter';
+      const speed = isSniper ? SNIPER_SPEED : (isPlasma ? PLASMA_SPEED : (isScatter ? SCATTER_SPEED : BULLET_SPEED));
       const aim = computeInterceptPoint(brick.x, brick.y, target, speed);
       const dx = aim.x - brick.x;
       const dy = aim.y - brick.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const angle = Math.atan2(dy, dx);
+      const baseAngle = Math.atan2(dy, dx);
 
-      brick.aimAngle = angle;
+      brick.aimAngle = baseAngle;
 
       const snoutDist = brick.height * 0.5 + 11;
-      const startX = brick.x + Math.cos(angle) * snoutDist;
-      const startY = brick.y + Math.sin(angle) * snoutDist;
+      const startX = brick.x + Math.cos(baseAngle) * snoutDist;
+      const startY = brick.y + Math.sin(baseAngle) * snoutDist;
+
+      if (isScatter) {
+        const count = getScatterClusterCount();
+        const dmg = getEffectiveScatterDamage();
+        const totalSpread = Math.min(0.62, 0.14 + (count - 2) * 0.045);
+        for (let k = 0; k < count; k++) {
+          const frac = count === 1 ? 0 : (k / (count - 1)) - 0.5;
+          const jitter = (Math.random() - 0.5) * 0.03;
+          const shotAngle = baseAngle + frac * totalSpread + jitter;
+          const pelletSpeed = speed * (0.94 + Math.random() * 0.12);
+          bullets.push({
+            type: 'scatter',
+            x: startX,
+            y: startY,
+            vx: Math.cos(shotAngle) * pelletSpeed,
+            vy: Math.sin(shotAngle) * pelletSpeed,
+            speed: pelletSpeed,
+            angle: shotAngle,
+            dmg,
+            splashRadius: 0,
+            bouncesLeft: 0,
+            hitBallIds: new Set(),
+            life: 2.2,
+          });
+        }
+        return;
+      }
 
       let dmg = getEffectiveBasicDamage();
       if (isPlasma) dmg = getEffectivePlasmaDamage();
@@ -1416,10 +1512,10 @@
         type: brick.type,
         x: startX,
         y: startY,
-        vx: (dx / dist) * speed,
-        vy: (dy / dist) * speed,
+        vx: Math.cos(baseAngle) * speed,
+        vy: Math.sin(baseAngle) * speed,
         speed,
-        angle,
+        angle: baseAngle,
         dmg,
         splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : 0,
         bouncesLeft: isSniper ? 2 : 0,
@@ -1486,6 +1582,9 @@
       sniperRateUpgrades = 0;
       sniperDamage = 4;
       sniperDamageUpgrades = 0;
+      scatterClusterUpgrades = 0;
+      scatterDamage = 2;
+      scatterDamageUpgrades = 0;
 
       saveGame();
       startWave();
@@ -1517,6 +1616,7 @@
       deleteBasicArmedUntil = 0;
       deletePlasmaArmedUntil = 0;
       deleteSniperArmedUntil = 0;
+      deleteScatterArmedUntil = 0;
     }
 
     function setShopTab(tabName) {
@@ -1634,6 +1734,19 @@
     const deleteSniperBtn = document.getElementById('deleteSniperBtn');
     const deleteSniperHint = document.getElementById('deleteSniperHint');
 
+    const shopScatterCount = document.getElementById('shopScatterCount');
+    const shopScatterOwned = document.getElementById('shopScatterOwned');
+    const buyScatterBrick = document.getElementById('buyScatterBrick');
+    const noteScatterBrick = document.getElementById('noteScatterBrick');
+
+    const scatterSubcategories = document.getElementById('scatterSubcategories');
+    const shopScatterCluster = document.getElementById('shopScatterCluster');
+    const buyScatterCluster = document.getElementById('buyScatterCluster');
+    const shopScatterDmg = document.getElementById('shopScatterDmg');
+    const buyScatterDmg = document.getElementById('buyScatterDmg');
+    const deleteScatterBtn = document.getElementById('deleteScatterBtn');
+    const deleteScatterHint = document.getElementById('deleteScatterHint');
+
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
@@ -1671,7 +1784,7 @@
     }
 
     function basicDamageCost() {
-      return Math.max(1, Math.round(23 * Math.pow(1.375, basicDamageUpgrades)));
+      return Math.max(1, Math.round(17 * Math.pow(1.26, basicDamageUpgrades)));
     }
 
     function plasmaBrickCost() {
@@ -1698,6 +1811,18 @@
       return Math.max(1, Math.round(52 * Math.pow(1.52, sniperDamageUpgrades)));
     }
 
+    function scatterBrickCost() {
+      return Math.max(1, Math.round(165 * Math.pow(1.82, countBricksByType('scatter'))));
+    }
+
+    function scatterClusterCost() {
+      return Math.max(1, Math.round(140 * Math.pow(1.90, scatterClusterUpgrades)));
+    }
+
+    function scatterDamageCost() {
+      return Math.max(1, Math.round(58 * Math.pow(1.50, scatterDamageUpgrades)));
+    }
+
     function formatCompactNumber(n) {
       if (!Number.isFinite(n)) return 'Infinity';
       if (Math.abs(n) < 1e6) return Math.round(n).toLocaleString();
@@ -1716,12 +1841,14 @@
       const basicCount = countBricksByType('basic');
       const plasmaCount = countBricksByType('plasma');
       const sniperCount = countBricksByType('sniper');
+      const scatterCount = countBricksByType('scatter');
       const totalBricks = bricks.length;
       const atBrickCap = totalBricks >= MAX_TOTAL_BRICKS;
 
       basicSubcategories.style.display = basicCount > 0 ? 'block' : 'none';
       plasmaSubcategories.style.display = plasmaCount > 0 ? 'block' : 'none';
       sniperSubcategories.style.display = sniperCount > 0 ? 'block' : 'none';
+      scatterSubcategories.style.display = scatterCount > 0 ? 'block' : 'none';
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
@@ -1843,6 +1970,46 @@
       } else {
         deleteSniperBtn.disabled = true;
         deleteSniperBtn.classList.remove('armed');
+      }
+
+      shopScatterCount.textContent = String(scatterCount);
+      shopScatterOwned.textContent = scatterCount + ' Owned';
+      shopScatterCluster.textContent = getScatterClusterCount() + ' Pellets';
+      shopScatterDmg.textContent = String(getEffectiveScatterDamage());
+
+      if (atBrickCap) {
+        buyScatterBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
+        buyScatterBrick.disabled = true;
+        buyScatterBrick.className = 'action-btn sold-out';
+        noteScatterBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+      } else {
+        const scb = scatterBrickCost();
+        styleActionButton(buyScatterBrick, money >= scb, 'Buy ($' + scb + ')');
+        noteScatterBrick.textContent =
+          getEffectiveScatterRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+      }
+
+      if (scatterCount > 0) {
+        if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) {
+          buyScatterCluster.textContent = 'Max (10 Pellets)';
+          buyScatterCluster.disabled = true;
+          buyScatterCluster.className = 'action-btn sold-out';
+        } else {
+          const scc = scatterClusterCost();
+          styleActionButton(buyScatterCluster, money >= scc, 'Buy ($' + scc + ')');
+        }
+
+        const scd = scatterDamageCost();
+        styleActionButton(buyScatterDmg, money >= scd, 'Buy ($' + scd + ')');
+
+        deleteScatterBtn.disabled = false;
+        const scatterArmed = now < deleteScatterArmedUntil;
+        deleteScatterBtn.classList.toggle('armed', scatterArmed);
+        deleteScatterBtn.textContent = scatterArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
+        deleteScatterHint.textContent = scatterArmed ? 'Click once more to delete 1 Scatter Brick.' : 'Double-click to remove 1 Scatter Brick.';
+      } else {
+        deleteScatterBtn.disabled = true;
+        deleteScatterBtn.classList.remove('armed');
       }
 
       const c1 = clickUpgradeCost();
@@ -1996,7 +2163,7 @@
       if (money < cost) return;
       money -= cost;
       plasmaDamageUpgrades++;
-      plasmaDamage += 2;
+      plasmaDamage += 3;
       saveGame();
       refreshShopModal();
       updateHud();
@@ -2045,7 +2212,7 @@
       if (money < cost) return;
       money -= cost;
       sniperDamageUpgrades++;
-      sniperDamage += 3;
+      sniperDamage += 5;
       saveGame();
       refreshShopModal();
       updateHud();
@@ -2062,6 +2229,54 @@
         updateHud();
       } else {
         deleteSniperArmedUntil = now + 1400;
+        refreshShopModal();
+      }
+    });
+
+    buyScatterBrick.addEventListener('click', () => {
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      const cost = scatterBrickCost();
+      if (money < cost) return;
+      money -= cost;
+      createBrick('scatter');
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyScatterCluster.addEventListener('click', () => {
+      if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) return;
+      const cost = scatterClusterCost();
+      if (money < cost) return;
+      money -= cost;
+      scatterClusterUpgrades += 1;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyScatterDmg.addEventListener('click', () => {
+      const cost = scatterDamageCost();
+      if (money < cost) return;
+      money -= cost;
+      scatterDamageUpgrades += 1;
+      scatterDamage += 2;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    deleteScatterBtn.addEventListener('click', () => {
+      if (countBricksByType('scatter') <= 0) return;
+      const now = performance.now();
+      if (now < deleteScatterArmedUntil) {
+        deleteScatterArmedUntil = 0;
+        deleteOneBrickOfType('scatter');
+        saveGame();
+        refreshShopModal();
+        updateHud();
+      } else {
+        deleteScatterArmedUntil = now + 1400;
         refreshShopModal();
       }
     });
@@ -2162,7 +2377,9 @@
       for (const br of bricks) {
         const target = pickTarget(br);
         if (target) {
-          const speed = br.type === 'sniper' ? SNIPER_SPEED : (br.type === 'plasma' ? PLASMA_SPEED : BULLET_SPEED);
+          const speed = br.type === 'sniper'
+            ? SNIPER_SPEED
+            : (br.type === 'plasma' ? PLASMA_SPEED : (br.type === 'scatter' ? SCATTER_SPEED : BULLET_SPEED));
           const aim = computeInterceptPoint(br.x, br.y, target, speed);
           br.aimAngle = Math.atan2(aim.y - br.y, aim.x - br.x);
         }
@@ -2174,6 +2391,7 @@
           let cooldown = getEffectiveBasicRate();
           if (br.type === 'plasma') cooldown = getEffectivePlasmaRate();
           if (br.type === 'sniper') cooldown = getEffectiveSniperRate();
+          if (br.type === 'scatter') cooldown = getEffectiveScatterRate();
           br.nextShotAt = now + cooldown * 1000;
         }
       }
@@ -2246,6 +2464,7 @@
       for (const br of bricks) {
         const isPlasma = br.type === 'plasma';
         const isSniper = br.type === 'sniper';
+        const isScatter = br.type === 'scatter';
         const bx = br.x - br.width / 2;
         const by = br.y - br.height / 2;
 
@@ -2256,14 +2475,16 @@
         ctx.save();
         ctx.translate(br.x, br.y);
         ctx.rotate(br.aimAngle);
-        ctx.fillStyle = isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626');
+        ctx.fillStyle = isScatter ? '#ff6a00' : (isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626'));
         ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
         ctx.fillRect(br.height * 0.5 + 3, -4.5, 13, 9);
         ctx.strokeRect(br.height * 0.5 + 3, -4.5, 13, 9);
         ctx.restore();
 
-        if (isSniper) {
+        if (isScatter) {
+          ctx.fillStyle = '#ff6a00';
+        } else if (isSniper) {
           ctx.fillStyle = '#ffffff';
         } else if (isPlasma) {
           ctx.fillStyle = '#9b6dff';
@@ -2271,6 +2492,13 @@
           ctx.fillStyle = '#f2be00';
         }
         ctx.fillRect(bx, by, br.width, br.height);
+
+        if (isScatter) {
+          // Black corner accents on orange Scatter Brick
+          ctx.fillStyle = '#171717';
+          ctx.fillRect(bx, by, br.width * 0.28, br.height * 0.32);
+          ctx.fillRect(bx + br.width * 0.72, by + br.height * 0.68, br.width * 0.28, br.height * 0.32);
+        }
 
         ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
@@ -2286,7 +2514,7 @@
         ctx.fillStyle = '#171717';
         ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
-        const label = isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC');
+        const label = isScatter ? 'SCATTER' : (isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC'));
         ctx.fillText(label, br.x, br.y + br.height / 2 + 12);
         ctx.restore();
       }
@@ -2341,6 +2569,20 @@
           ctx.lineTo(-2.5, 0);
           ctx.lineTo(-4, 2.2);
           ctx.closePath();
+          ctx.fill();
+        } else if (p.type === 'scatter') {
+          // Orange and black cluster pellet
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ff6a00';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = '#171717';
           ctx.fill();
         } else {
           ctx.translate(p.x, p.y);
