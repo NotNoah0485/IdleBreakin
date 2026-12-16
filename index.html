@@ -103,7 +103,7 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(940px, calc(100vw - 24px));
+      width: min(1040px, calc(100vw - 24px));
       max-height: 88vh;
       overflow-y: auto;
       background: var(--bg-parchment);
@@ -142,15 +142,21 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(200px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(4, minmax(185px, 1fr));
+      gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 880px) {
       .top-tabs {
         grid-template-columns: repeat(2, 1fr);
       }
+      .shop-grid {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
       .shop-grid {
         grid-template-columns: 1fr;
       }
@@ -543,7 +549,7 @@
     <!-- UPGRADES / SHOP TAB -->
     <div id="tab-upgrades">
       <div class="shop-grid">
-        <!-- Far Left Column: Basic Brick + Sub-Categories -->
+        <!-- Column 1: Basic Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">Basic Brick (<span id="shopBasicCount">0</span>)</h3>
           <div class="upgrade-box">
@@ -579,7 +585,7 @@
           </div>
         </div>
 
-        <!-- Middle Column: Plasma Brick + Sub-Categories -->
+        <!-- Column 2: Plasma Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">Plasma Brick (<span id="shopPlasmaCount">0</span>)</h3>
           <div class="upgrade-box">
@@ -589,14 +595,14 @@
             </div>
             <button class="action-btn no-buy" id="buyPlasmaBrick">Buy ($75)</button>
           </div>
-          <div class="note-text" id="notePlasmaBrick">Fires every 1.20s with splash damage.</div>
+          <div class="note-text" id="notePlasmaBrick">Fires every 1.50s with splash damage.</div>
 
           <div class="sub-block" id="plasmaSubcategories">
             <div class="sub-label">Sub-Category: Splash Range</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Splash Radius</span>
-                <strong id="shopPlasmaRange">38px</strong>
+                <strong id="shopPlasmaRange">Tier 3</strong>
               </div>
               <button class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
             </div>
@@ -615,7 +621,43 @@
           </div>
         </div>
 
-        <!-- Right Column: Click Damage -->
+        <!-- Column 3: Sniper Brick + Sub-Categories -->
+        <div class="col-card">
+          <h3 class="col-title">Sniper Brick (<span id="shopSniperCount">0</span>)</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>3-Hit Ricochet Brick</span>
+              <strong id="shopSniperOwned">0 Owned</strong>
+            </div>
+            <button class="action-btn no-buy" id="buySniperBrick">Buy ($120)</button>
+          </div>
+          <div class="note-text" id="noteSniperBrick">Bounces up to 2 times (3 hits/shot).</div>
+
+          <div class="sub-block" id="sniperSubcategories">
+            <div class="sub-label">Sub-Category: Fire Rate</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Shot Cooldown</span>
+                <strong id="shopSniperRate">1.20s</strong>
+              </div>
+              <button class="action-btn no-buy" id="buySniperRate">Buy ($135)</button>
+            </div>
+
+            <div class="sub-label">Sub-Category: Sniper Power (+3)</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Ricochet Damage</span>
+                <strong id="shopSniperDmg">4</strong>
+              </div>
+              <button class="action-btn no-buy" id="buySniperDmg">Buy ($52)</button>
+            </div>
+
+            <button class="delete-btn" id="deleteSniperBtn">Double-Click: Delete x1</button>
+            <div class="note-text" id="deleteSniperHint">Double-click to remove 1 Sniper Brick.</div>
+          </div>
+        </div>
+
+        <!-- Column 4: Click Damage -->
         <div class="col-card">
           <h3 class="col-title">Click Damage</h3>
           <div class="upgrade-box">
@@ -692,7 +734,7 @@
     </div>
 
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Basic Bricks aim with a rotating snout; Plasma Bricks detonate splash rings.</p>
+      <p style="font-weight:700;">Basic aims with rotating snout; Plasma splashes; Sniper ricochets up to 3 hits.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
@@ -739,16 +781,19 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v4';
+    const SAVE_KEY = 'click_balls_retro_prestige_v5';
     const CHEAT_CODE_HUNDRED_MILLION = '0485';
+    const CHEAT_CODE_TEN_THOUSAND_GOLD = '311';
     const MAX_TOTAL_BRICKS = 12;
     const BRICK_W = 74;
     const BRICK_H = 42;
     const BOTTOM_CLEARANCE = 96;
     const BULLET_SPEED = 620;
     const PLASMA_SPEED = 490;
-    const PLASMA_FIRE_RATE = 1.20;
-    const PLASMA_RANGE_UPGRADES_MAX = 5; // 3 -> 8 upgrades (range steps 3..8)
+    const SNIPER_SPEED = 860;
+    const PLASMA_FIRE_RATE = 1.50;
+    const PLASMA_RANGE_UPGRADES_MAX = 5; // Range tiers 3..8
+    const SNIPER_RATE_UPGRADES_MAX = 8; // 1.20s -> 0.40s (-0.10s each)
 
     function resize() {
       canvas.width = window.innerWidth;
@@ -773,7 +818,7 @@
     const WAVE_COOLDOWN = 1.2;
     let hpBoostMultiplier = 1.0;
 
-    // ---------- Bricks (Basic + Plasma, Max 12 Combined) ----------
+    // ---------- Bricks (Basic + Plasma + Sniper, Max 12 Combined) ----------
     let bricks = [];
 
     // Basic Brick stats
@@ -784,13 +829,21 @@
     let basicDamageUpgrades = 0;
 
     // Plasma Brick stats
-    let plasmaRangeUpgrades = 0; // 0 => 3 (42px), up to 5 => 8 (92px)
+    let plasmaRangeUpgrades = 0; // 0 => 3, up to 5 => 8
     let plasmaDamage = 3;
     let plasmaDamageUpgrades = 0;
+
+    // Sniper Brick stats
+    let sniperRate = 1.20;
+    let sniperRateUpgrades = 0;
+    const SNIPER_RATE_MIN = 0.40;
+    let sniperDamage = 4;
+    let sniperDamageUpgrades = 0;
 
     // Double-click delete arming timers
     let deleteBasicArmedUntil = 0;
     let deletePlasmaArmedUntil = 0;
+    let deleteSniperArmedUntil = 0;
 
     // ---------- Golden Ball & Prestige State ----------
     let goldenKills = 0;
@@ -836,6 +889,10 @@
       return plasmaDamage * getPrestigeDamageMultiplier();
     }
 
+    function getEffectiveSniperDamage() {
+      return sniperDamage * getPrestigeDamageMultiplier();
+    }
+
     function getGoldRewardPerGoldenKill() {
       return 1 + Math.floor(goldenKills / 5);
     }
@@ -867,6 +924,10 @@
           plasmaRangeUpgrades,
           plasmaDamage,
           plasmaDamageUpgrades,
+          sniperRate,
+          sniperRateUpgrades,
+          sniperDamage,
+          sniperDamageUpgrades,
           goldenKills,
           pendingPrestigeGold,
           gold,
@@ -913,11 +974,21 @@
           : 0;
         plasmaDamage = 3 + plasmaDamageUpgrades * 2;
 
+        sniperRateUpgrades = Number.isFinite(d.sniperRateUpgrades)
+          ? Math.max(0, Math.min(SNIPER_RATE_UPGRADES_MAX, Math.floor(d.sniperRateUpgrades)))
+          : 0;
+        sniperRate = Math.max(SNIPER_RATE_MIN, +(1.20 - sniperRateUpgrades * 0.10).toFixed(2));
+
+        sniperDamageUpgrades = Number.isFinite(d.sniperDamageUpgrades)
+          ? Math.max(0, Math.floor(d.sniperDamageUpgrades))
+          : 0;
+        sniperDamage = 4 + sniperDamageUpgrades * 3;
+
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
             if (bricks.length >= MAX_TOTAL_BRICKS) break;
-            if (t === 'basic' || t === 'plasma') {
+            if (t === 'basic' || t === 'plasma' || t === 'sniper') {
               createBrick(t);
             }
           }
@@ -1008,6 +1079,7 @@
       const speed = isGolden ? baseSpeed * 1.65 : baseSpeed;
 
       balls.push({
+        id: Math.random().toString(36).slice(2, 9),
         x, y, r,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
@@ -1192,11 +1264,12 @@
       return false;
     }
 
-    function pickTarget(brick) {
+    function pickTarget(brick, excludeIds = null) {
       let best = null;
       let bestDist = Infinity;
       for (const b of balls) {
         if (b.dying) continue;
+        if (excludeIds && excludeIds.has(b.id)) continue;
         const d = Math.hypot(b.x - brick.x, b.y - brick.y);
         if (d < bestDist) {
           bestDist = d;
@@ -1247,7 +1320,8 @@
 
     function spawnProjectileFromBrick(brick, target) {
       const isPlasma = brick.type === 'plasma';
-      const speed = isPlasma ? PLASMA_SPEED : BULLET_SPEED;
+      const isSniper = brick.type === 'sniper';
+      const speed = isSniper ? SNIPER_SPEED : (isPlasma ? PLASMA_SPEED : BULLET_SPEED);
       const aim = computeInterceptPoint(brick.x, brick.y, target, speed);
       const dx = aim.x - brick.x;
       const dy = aim.y - brick.y;
@@ -1256,9 +1330,14 @@
 
       brick.aimAngle = angle;
 
-      const snoutDist = brick.height * 0.5 + 8;
+      // Moved snout slightly further away from brick edge
+      const snoutDist = brick.height * 0.5 + 11;
       const startX = brick.x + Math.cos(angle) * snoutDist;
       const startY = brick.y + Math.sin(angle) * snoutDist;
+
+      let dmg = getEffectiveBasicDamage();
+      if (isPlasma) dmg = getEffectivePlasmaDamage();
+      if (isSniper) dmg = getEffectiveSniperDamage();
 
       bullets.push({
         type: brick.type,
@@ -1266,11 +1345,44 @@
         y: startY,
         vx: (dx / dist) * speed,
         vy: (dy / dist) * speed,
+        speed,
         angle,
-        dmg: isPlasma ? getEffectivePlasmaDamage() : getEffectiveBasicDamage(),
+        dmg,
         splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : 0,
-        life: 2.3,
+        bouncesLeft: isSniper ? 2 : 0, // Initial hit + up to 2 bounces = 3 total hits
+        hitBallIds: new Set(),
+        life: 2.6,
       });
+    }
+
+    function redirectSniperBullet(p, hitBall) {
+      let nextTarget = null;
+      let bestDist = Infinity;
+      for (const b of balls) {
+        if (b.dying || p.hitBallIds.has(b.id) || b.id === hitBall.id) continue;
+        const d = Math.hypot(b.x - p.x, b.y - p.y);
+        if (d < bestDist) {
+          bestDist = d;
+          nextTarget = b;
+        }
+      }
+
+      if (nextTarget) {
+        const aim = computeInterceptPoint(p.x, p.y, nextTarget, p.speed);
+        const dx = aim.x - p.x;
+        const dy = aim.y - p.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        p.vx = (dx / dist) * p.speed;
+        p.vy = (dy / dist) * p.speed;
+        p.angle = Math.atan2(dy, dx);
+      } else {
+        // Bounce outward if no other unhit ball is available
+        const bounceAngle = p.angle + (Math.random() * 0.9 - 0.45) + Math.PI * 0.65;
+        p.vx = Math.cos(bounceAngle) * p.speed;
+        p.vy = Math.sin(bounceAngle) * p.speed;
+        p.angle = bounceAngle;
+      }
+      p.life = Math.max(p.life, 1.4);
     }
 
     // ---------- Prestige Reset ----------
@@ -1300,6 +1412,10 @@
       plasmaRangeUpgrades = 0;
       plasmaDamage = 3;
       plasmaDamageUpgrades = 0;
+      sniperRate = 1.20;
+      sniperRateUpgrades = 0;
+      sniperDamage = 4;
+      sniperDamageUpgrades = 0;
 
       saveGame();
       startWave();
@@ -1330,6 +1446,7 @@
       settingsModal.style.display = 'none';
       deleteBasicArmedUntil = 0;
       deletePlasmaArmedUntil = 0;
+      deleteSniperArmedUntil = 0;
     }
 
     function setShopTab(tabName) {
@@ -1387,6 +1504,15 @@
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
         showBanner('Cheat Code 0485 Redeemed: +$100,000,000');
+      } else if (code === CHEAT_CODE_TEN_THOUSAND_GOLD) {
+        gold += 10000;
+        totalGoldEarned += 10000;
+        saveGame();
+        updateHud();
+        cheatStatus.textContent = 'Cheat redeemed: +10,000 Gold added!';
+        cheatStatus.classList.remove('error');
+        cheatCodeInput.value = '';
+        showBanner('Cheat Code 311 Redeemed: +10,000 Gold');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
@@ -1398,7 +1524,7 @@
       if (e.key === 'Enter') redeemCheatCode();
     });
 
-    // ---------- Shop & Prestige Controls (Rebalanced Costs) ----------
+    // ---------- Shop & Prestige Controls ----------
     const shopBasicCount = document.getElementById('shopBasicCount');
     const shopBasicOwned = document.getElementById('shopBasicOwned');
     const buyBasicBrick = document.getElementById('buyBasicBrick');
@@ -1425,6 +1551,19 @@
     const deletePlasmaBtn = document.getElementById('deletePlasmaBtn');
     const deletePlasmaHint = document.getElementById('deletePlasmaHint');
 
+    const shopSniperCount = document.getElementById('shopSniperCount');
+    const shopSniperOwned = document.getElementById('shopSniperOwned');
+    const buySniperBrick = document.getElementById('buySniperBrick');
+    const noteSniperBrick = document.getElementById('noteSniperBrick');
+
+    const sniperSubcategories = document.getElementById('sniperSubcategories');
+    const shopSniperRate = document.getElementById('shopSniperRate');
+    const buySniperRate = document.getElementById('buySniperRate');
+    const shopSniperDmg = document.getElementById('shopSniperDmg');
+    const buySniperDmg = document.getElementById('buySniperDmg');
+    const deleteSniperBtn = document.getElementById('deleteSniperBtn');
+    const deleteSniperHint = document.getElementById('deleteSniperHint');
+
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
@@ -1442,7 +1581,6 @@
       return Math.round(6 * Math.pow(1.45, damagePerClick - 1));
     }
 
-    // ~25% cheaper than before
     function basicBrickCost() {
       return Math.max(1, Math.round(34 * Math.pow(1.62, countBricksByType('basic'))));
     }
@@ -1451,12 +1589,10 @@
       return Math.max(1, Math.round(26 * Math.pow(1.68, basicRateUpgrades)));
     }
 
-    // Growth rate of damage cost lowered by ~50% (from 1.75 down to ~1.375)
     function basicDamageCost() {
       return Math.max(1, Math.round(23 * Math.pow(1.375, basicDamageUpgrades)));
     }
 
-    // Plasma Brick: slightly more expensive than Basic Brick upgrades, splash range 3..8
     function plasmaBrickCost() {
       return Math.max(1, Math.round(75 * Math.pow(1.75, countBricksByType('plasma'))));
     }
@@ -1467,6 +1603,19 @@
 
     function plasmaDamageCost() {
       return Math.max(1, Math.round(48 * Math.pow(1.52, plasmaDamageUpgrades)));
+    }
+
+    // Sniper Brick: fire rate more expensive than Plasma; damage about as expensive as Plasma
+    function sniperBrickCost() {
+      return Math.max(1, Math.round(120 * Math.pow(1.80, countBricksByType('sniper'))));
+    }
+
+    function sniperRateCost() {
+      return Math.max(1, Math.round(135 * Math.pow(2.05, sniperRateUpgrades)));
+    }
+
+    function sniperDamageCost() {
+      return Math.max(1, Math.round(52 * Math.pow(1.52, sniperDamageUpgrades)));
     }
 
     function styleActionButton(btn, canBuy, label) {
@@ -1480,11 +1629,13 @@
       const now = performance.now();
       const basicCount = countBricksByType('basic');
       const plasmaCount = countBricksByType('plasma');
+      const sniperCount = countBricksByType('sniper');
       const totalBricks = bricks.length;
       const atBrickCap = totalBricks >= MAX_TOTAL_BRICKS;
 
       basicSubcategories.style.display = basicCount > 0 ? 'block' : 'none';
       plasmaSubcategories.style.display = plasmaCount > 0 ? 'block' : 'none';
+      sniperSubcategories.style.display = sniperCount > 0 ? 'block' : 'none';
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
@@ -1493,11 +1644,17 @@
 
       shopPlasmaCount.textContent = String(plasmaCount);
       shopPlasmaOwned.textContent = plasmaCount + ' Owned';
-      shopPlasmaRange.textContent = 'Tier ' + getPlasmaRangeTier() + ' (' + Math.round(getPlasmaSplashRadiusPx()) + 'px)';
+      shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier();
       shopPlasmaDmg.textContent = String(getEffectivePlasmaDamage());
+
+      shopSniperCount.textContent = String(sniperCount);
+      shopSniperOwned.textContent = sniperCount + ' Owned';
+      shopSniperRate.textContent = sniperRate.toFixed(2) + 's';
+      shopSniperDmg.textContent = String(getEffectiveSniperDamage());
 
       shopDmg.textContent = String(getEffectiveClickDamage());
 
+      // Basic Brick
       if (atBrickCap) {
         buyBasicBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyBasicBrick.disabled = true;
@@ -1532,6 +1689,7 @@
         deleteBasicBtn.classList.remove('armed');
       }
 
+      // Plasma Brick
       if (atBrickCap) {
         buyPlasmaBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyPlasmaBrick.disabled = true;
@@ -1540,7 +1698,7 @@
       } else {
         const cp = plasmaBrickCost();
         styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + cp + ')');
-        notePlasmaBrick.textContent = '1.20s cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        notePlasmaBrick.textContent = '1.50s cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (plasmaCount > 0) {
@@ -1566,6 +1724,42 @@
         deletePlasmaBtn.classList.remove('armed');
       }
 
+      // Sniper Brick
+      if (atBrickCap) {
+        buySniperBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
+        buySniperBrick.disabled = true;
+        buySniperBrick.className = 'action-btn sold-out';
+        noteSniperBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+      } else {
+        const cs = sniperBrickCost();
+        styleActionButton(buySniperBrick, money >= cs, 'Buy ($' + cs + ')');
+        noteSniperBrick.textContent = 'Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+      }
+
+      if (sniperCount > 0) {
+        if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) {
+          buySniperRate.textContent = 'Max (0.40s)';
+          buySniperRate.disabled = true;
+          buySniperRate.className = 'action-btn sold-out';
+        } else {
+          const sr = sniperRateCost();
+          styleActionButton(buySniperRate, money >= sr, 'Buy ($' + sr + ')');
+        }
+
+        const sd = sniperDamageCost();
+        styleActionButton(buySniperDmg, money >= sd, 'Buy ($' + sd + ')');
+
+        deleteSniperBtn.disabled = false;
+        const sniperArmed = now < deleteSniperArmedUntil;
+        deleteSniperBtn.classList.toggle('armed', sniperArmed);
+        deleteSniperBtn.textContent = sniperArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
+        deleteSniperHint.textContent = sniperArmed ? 'Click once more to delete 1 Sniper Brick.' : 'Double-click to remove 1 Sniper Brick.';
+      } else {
+        deleteSniperBtn.disabled = true;
+        deleteSniperBtn.classList.remove('armed');
+      }
+
+      // Click Damage
       const c1 = clickUpgradeCost();
       styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
       noteDmg.textContent = 'Base +1 click damage • Prestige mult: ' + getPrestigeDamageMultiplier() + 'x';
@@ -1698,6 +1892,55 @@
       }
     });
 
+    buySniperBrick.addEventListener('click', () => {
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      const cost = sniperBrickCost();
+      if (money < cost) return;
+      money -= cost;
+      createBrick('sniper');
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buySniperRate.addEventListener('click', () => {
+      if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) return;
+      const cost = sniperRateCost();
+      if (money < cost) return;
+      money -= cost;
+      sniperRateUpgrades++;
+      sniperRate = Math.max(SNIPER_RATE_MIN, +(1.20 - sniperRateUpgrades * 0.10).toFixed(2));
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buySniperDmg.addEventListener('click', () => {
+      const cost = sniperDamageCost();
+      if (money < cost) return;
+      money -= cost;
+      sniperDamageUpgrades++;
+      sniperDamage += 3;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    deleteSniperBtn.addEventListener('click', () => {
+      if (countBricksByType('sniper') <= 0) return;
+      const now = performance.now();
+      if (now < deleteSniperArmedUntil) {
+        deleteSniperArmedUntil = 0;
+        deleteOneBrickOfType('sniper');
+        saveGame();
+        refreshShopModal();
+        updateHud();
+      } else {
+        deleteSniperArmedUntil = now + 1400;
+        refreshShopModal();
+      }
+    });
+
     buyDmg.addEventListener('click', () => {
       const cost = clickUpgradeCost();
       if (money < cost) return;
@@ -1777,7 +2020,7 @@
       for (const br of bricks) {
         const target = pickTarget(br);
         if (target) {
-          const speed = br.type === 'plasma' ? PLASMA_SPEED : BULLET_SPEED;
+          const speed = br.type === 'sniper' ? SNIPER_SPEED : (br.type === 'plasma' ? PLASMA_SPEED : BULLET_SPEED);
           const aim = computeInterceptPoint(br.x, br.y, target, speed);
           br.aimAngle = Math.atan2(aim.y - br.y, aim.x - br.x);
         }
@@ -1786,7 +2029,9 @@
           if (target) {
             spawnProjectileFromBrick(br, target);
           }
-          const cooldown = br.type === 'plasma' ? PLASMA_FIRE_RATE : basicRate;
+          let cooldown = basicRate;
+          if (br.type === 'plasma') cooldown = PLASMA_FIRE_RATE;
+          if (br.type === 'sniper') cooldown = sniperRate;
           br.nextShotAt = now + cooldown * 1000;
         }
       }
@@ -1800,26 +2045,45 @@
 
         if (
           p.life <= 0 ||
-          p.x < -40 || p.x > canvas.width + 40 ||
-          p.y < -40 || p.y > canvas.height + 40
+          p.x < -50 || p.x > canvas.width + 50 ||
+          p.y < -50 || p.y > canvas.height + 50
         ) {
           bullets.splice(i, 1);
           continue;
         }
 
+        let consumed = false;
         for (let j = balls.length - 1; j >= 0; j--) {
           const b = balls[j];
           if (b.dying) continue;
+          if (p.type === 'sniper' && p.hitBallIds.has(b.id)) continue;
+
           const dx = b.x - p.x, dy = b.y - p.y;
           if (dx * dx + dy * dy <= (b.r + 5) * (b.r + 5)) {
             if (p.type === 'plasma') {
               applyPlasmaSplash(p.x, p.y, p.splashRadius, p.dmg);
+              consumed = true;
+              break;
+            } else if (p.type === 'sniper') {
+              p.hitBallIds.add(b.id);
+              applyDamageToBall(b, p.dmg);
+              if (p.bouncesLeft > 0) {
+                p.bouncesLeft -= 1;
+                redirectSniperBullet(p, b);
+              } else {
+                consumed = true;
+              }
+              break;
             } else {
               applyDamageToBall(b, p.dmg);
+              consumed = true;
+              break;
             }
-            bullets.splice(i, 1);
-            break;
           }
+        }
+
+        if (consumed) {
+          bullets.splice(i, 1);
         }
       }
 
@@ -1842,6 +2106,7 @@
       // Draw Bricks along bottom
       for (const br of bricks) {
         const isPlasma = br.type === 'plasma';
+        const isSniper = br.type === 'sniper';
         const bx = br.x - br.width / 2;
         const by = br.y - br.height / 2;
 
@@ -1849,19 +2114,25 @@
         ctx.fillStyle = 'rgba(23, 23, 23, 0.25)';
         ctx.fillRect(bx + 2, by + 3, br.width, br.height);
 
-        // Rotating snout for Basic Brick (and aim barrel for Plasma Brick)
+        // Rotating snout positioned slightly away from brick body
         ctx.save();
         ctx.translate(br.x, br.y);
         ctx.rotate(br.aimAngle);
-        ctx.fillStyle = isPlasma ? '#3b2459' : '#262626';
+        ctx.fillStyle = isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626');
         ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
-        ctx.fillRect(br.height * 0.35, -5, 13, 10);
-        ctx.strokeRect(br.height * 0.35, -5, 13, 10);
+        ctx.fillRect(br.height * 0.5 + 3, -4.5, 13, 9);
+        ctx.strokeRect(br.height * 0.5 + 3, -4.5, 13, 9);
         ctx.restore();
 
         // Brick body
-        ctx.fillStyle = isPlasma ? '#9b6dff' : '#f2be00';
+        if (isSniper) {
+          ctx.fillStyle = '#ffffff';
+        } else if (isPlasma) {
+          ctx.fillStyle = '#9b6dff';
+        } else {
+          ctx.fillStyle = '#f2be00';
+        }
         ctx.fillRect(bx, by, br.width, br.height);
 
         ctx.strokeStyle = '#171717';
@@ -1875,10 +2146,12 @@
         ctx.lineTo(bx + br.width, by + br.height * 0.5);
         ctx.stroke();
 
-        ctx.fillStyle = isPlasma ? '#ffffff' : '#171717';
+        // Text under bricks (black for Basic, Plasma, and Sniper)
+        ctx.fillStyle = '#171717';
         ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillText(isPlasma ? 'PLASMA' : 'BASIC', br.x, br.y + br.height / 2 + 12);
+        const label = isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC');
+        ctx.fillText(label, br.x, br.y + br.height / 2 + 12);
         ctx.restore();
       }
 
@@ -1914,6 +2187,27 @@
           ctx.lineWidth = 2;
           ctx.strokeStyle = '#171717';
           ctx.stroke();
+        } else if (p.type === 'sniper') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+
+          ctx.fillStyle = '#171717';
+          ctx.beginPath();
+          ctx.moveTo(11, 0);
+          ctx.lineTo(-7, -4.5);
+          ctx.lineTo(-4.5, 0);
+          ctx.lineTo(-7, 4.5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(7.5, 0);
+          ctx.lineTo(-4, -2.2);
+          ctx.lineTo(-2.5, 0);
+          ctx.lineTo(-4, 2.2);
+          ctx.closePath();
+          ctx.fill();
         } else {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
