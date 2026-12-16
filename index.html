@@ -104,7 +104,7 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(1220px, calc(100vw - 24px));
+      width: min(1420px, calc(100vw - 24px));
       max-height: 88vh;
       overflow-y: auto;
       background: var(--bg-parchment);
@@ -143,7 +143,7 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(175px, 1fr));
+      grid-template-columns: repeat(6, minmax(165px, 1fr));
       gap: 14px;
       align-items: start;
     }
@@ -694,7 +694,43 @@
           </div>
         </div>
 
-        <!-- Column 5: Click Damage -->
+        <!-- Column 5: Cannon Brick + Sub-Categories -->
+        <div class="col-card">
+          <h3 class="col-title">Cannon Brick (<span id="shopCannonCount">0</span>)</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>Bouncing Cannon Brick</span>
+              <strong id="shopCannonOwned">0 Owned</strong>
+            </div>
+            <button class="action-btn no-buy" id="buyCannonBrick">Buy ($220)</button>
+          </div>
+          <div class="note-text" id="noteCannonBrick">Fires bouncing 3s projectiles every 2.50s.</div>
+
+          <div class="sub-block" id="cannonSubcategories">
+            <div class="sub-label">Sub-Category: Projectile Speed</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Cannon Speed</span>
+                <strong id="shopCannonSpeed">1.00x</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyCannonSpeed">Buy ($150)</button>
+            </div>
+
+            <div class="sub-label">Sub-Category: Cannon Power (+10)</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Cannon Damage</span>
+                <strong id="shopCannonDmg">10</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyCannonDmg">Buy ($95)</button>
+            </div>
+
+            <button class="delete-btn" id="deleteCannonBtn">Double-Click: Delete x1</button>
+            <div class="note-text" id="deleteCannonHint">Double-click to remove 1 Cannon Brick.</div>
+          </div>
+        </div>
+
+        <!-- Column 6: Click Damage -->
         <div class="col-card">
           <h3 class="col-title">Click Damage</h3>
           <div class="upgrade-box">
@@ -789,7 +825,7 @@
     </div>
 
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires orange-and-black clusters.</p>
+      <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
@@ -836,7 +872,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v11';
+    const SAVE_KEY = 'click_balls_retro_prestige_v12';
     const CHEAT_CODE_BILLION = '0485';
     const CHEAT_CODE_TEN_MILLION_GOLD = '311';
     const MAX_TOTAL_BRICKS = 20;
@@ -853,6 +889,10 @@
     const SCATTER_FIRE_RATE = 1.15;
     const SCATTER_CLUSTER_BASE = 2;
     const SCATTER_CLUSTER_UPGRADES_MAX = 8;
+    const CANNON_FIRE_RATE = 2.50;
+    const CANNON_BASE_SPEED = 420;
+    const CANNON_SPEED_UPGRADES_MAX = 8;
+    const CANNON_LIFE_SECONDS = 3.0;
 
     // Uncapped Prestige Doubling Helpers
     function getWaveMoneyBonusForLevel(lvl) {
@@ -906,10 +946,15 @@
     let scatterDamage = 2;
     let scatterDamageUpgrades = 0;
 
+    let cannonSpeedUpgrades = 0;
+    let cannonDamage = 10;
+    let cannonDamageUpgrades = 0;
+
     let deleteBasicArmedUntil = 0;
     let deletePlasmaArmedUntil = 0;
     let deleteSniperArmedUntil = 0;
     let deleteScatterArmedUntil = 0;
+    let deleteCannonArmedUntil = 0;
 
     // ---------- Golden Ball & Prestige State ----------
     let goldenKills = 0;
@@ -1001,6 +1046,19 @@
       return scatterDamage * getPrestigeDamageMultiplier();
     }
 
+    function getCannonSpeedMultiplier() {
+      const clamped = Math.max(0, Math.min(CANNON_SPEED_UPGRADES_MAX, cannonSpeedUpgrades));
+      return 1 + clamped / CANNON_SPEED_UPGRADES_MAX;
+    }
+
+    function getCannonSpeed() {
+      return CANNON_BASE_SPEED * getCannonSpeedMultiplier();
+    }
+
+    function getEffectiveCannonDamage() {
+      return cannonDamage * getPrestigeDamageMultiplier();
+    }
+
     function getGoldRewardPerGoldenKill() {
       return 1 + Math.floor(Math.max(0, wave) / 100);
     }
@@ -1046,6 +1104,9 @@
           scatterClusterUpgrades,
           scatterDamage,
           scatterDamageUpgrades,
+          cannonSpeedUpgrades,
+          cannonDamage,
+          cannonDamageUpgrades,
           goldenKills,
           pendingPrestigeGold,
           gold,
@@ -1112,11 +1173,20 @@
           : 0;
         scatterDamage = 2 + scatterDamageUpgrades * 2;
 
+        cannonSpeedUpgrades = Number.isFinite(d.cannonSpeedUpgrades)
+          ? Math.max(0, Math.min(CANNON_SPEED_UPGRADES_MAX, Math.floor(d.cannonSpeedUpgrades)))
+          : 0;
+
+        cannonDamageUpgrades = Number.isFinite(d.cannonDamageUpgrades)
+          ? Math.max(0, Math.floor(d.cannonDamageUpgrades))
+          : 0;
+        cannonDamage = 10 + cannonDamageUpgrades * 10;
+
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
             if (bricks.length >= MAX_TOTAL_BRICKS) break;
-            if (t === 'basic' || t === 'plasma' || t === 'sniper' || t === 'scatter') {
+            if (t === 'basic' || t === 'plasma' || t === 'sniper' || t === 'scatter' || t === 'cannon') {
               createBrick(t);
             }
           }
@@ -1223,22 +1293,60 @@
       });
     }
 
+    function getBlackBallCycleInfo(w) {
+      // Every 100 waves starting at 100 adds 1 Black Ball.
+      // At wave 1000, cycle resets back to 0 (and 1000 = 0 in cycle) with 3x health;
+      // at 2000 restarts again with 4x health, etc.
+      const cycleIndex = Math.floor(Math.max(0, w) / 1000);
+      const waveInCycle = Math.max(0, w) % 1000;
+      const blackBallCount = Math.floor(waveInCycle / 100);
+      const blackHealthMult = 2 + cycleIndex;
+      return { cycleIndex, waveInCycle, blackBallCount, blackHealthMult };
+    }
+
+    function spawnBlackBallForCurrentWave(minHp, maxHp, healthMult) {
+      const r = 24;
+      const { minX, maxX, minY } = getArenaBounds(r);
+      const x = minX + Math.random() * Math.max(10, maxX - minX);
+      const y = minY + Math.random() * 14;
+
+      const rawHp = Math.floor(Math.random() * (maxHp - minHp + 1)) + minHp;
+      const hp = Math.max(2, Math.round(rawHp * healthMult));
+
+      const angleJitter = (Math.random() - 0.5) * 0.45;
+      const downwardAngle = Math.PI / 2 + angleJitter;
+      const speed = 115 + Math.random() * 45;
+
+      balls.push({
+        id: Math.random().toString(36).slice(2, 9),
+        x, y, r,
+        vx: Math.cos(downwardAngle) * speed,
+        vy: Math.abs(Math.sin(downwardAngle) * speed),
+        maxHp: hp,
+        clicksLeft: hp,
+        isGolden: false,
+        isBlack: true,
+        color: '#1b1b1d',
+        popAnim: 0,
+        dying: false,
+      });
+    }
+
     function ballCountForWave(w) {
       return Math.min(48, 12 + w * 4);
     }
 
     function hpRangeForWave(w) {
-      // Linear progression: Wave 1 = 1-3, Wave 50 = 50-80
-      // Every 50 completed waves applies a 1.5x exponential milestone multiplier
-      const milestones = Math.floor((w - 1) / 50);
-      const milestoneMult = Math.pow(1.5, milestones);
+      // Linear progression + linear +50% (+0.50) every 100 waves
+      const hundredSteps = Math.floor(Math.max(0, w - 1) / 100);
+      const linearHundredMult = 1 + hundredSteps * 0.5;
 
-      const linearMin = 1 + (w - 1) * (49 / 49); // 1 at w=1, 50 at w=50
-      const linearMax = 3 + (w - 1) * (77 / 49); // 3 at w=1, 80 at w=50
+      const linearMin = 1 + (w - 1) * (49 / 49);
+      const linearMax = 3 + (w - 1) * (77 / 49);
 
-      const minHp = Math.max(1, Math.round(linearMin * milestoneMult));
-      const maxHp = Math.max(minHp, Math.round(linearMax * milestoneMult));
-      return { minHp, maxHp, milestoneMult };
+      const minHp = Math.max(1, Math.round(linearMin * linearHundredMult));
+      const maxHp = Math.max(minHp, Math.round(linearMax * linearHundredMult));
+      return { minHp, maxHp, linearHundredMult };
     }
 
     function waveClearBonus(w) {
@@ -1253,9 +1361,14 @@
       const count = ballCountForWave(wave);
       const { minHp, maxHp } = hpRangeForWave(wave);
       const spawnGolden = wave % 10 === 0;
+      const { blackBallCount, blackHealthMult } = getBlackBallCycleInfo(wave);
 
       for (let i = 0; i < count; i++) {
         spawnBallForCurrentWave(minHp, maxHp, spawnGolden && i === 0);
+      }
+
+      for (let k = 0; k < blackBallCount; k++) {
+        spawnBlackBallForCurrentWave(minHp, maxHp, blackHealthMult);
       }
 
       const now = performance.now();
@@ -1465,7 +1578,10 @@
       const isPlasma = brick.type === 'plasma';
       const isSniper = brick.type === 'sniper';
       const isScatter = brick.type === 'scatter';
-      const speed = isSniper ? SNIPER_SPEED : (isPlasma ? PLASMA_SPEED : (isScatter ? SCATTER_SPEED : BULLET_SPEED));
+      const isCannon = brick.type === 'cannon';
+      const speed = isSniper
+        ? SNIPER_SPEED
+        : (isPlasma ? PLASMA_SPEED : (isScatter ? SCATTER_SPEED : (isCannon ? getCannonSpeed() : BULLET_SPEED)));
       const aim = computeInterceptPoint(brick.x, brick.y, target, speed);
       const dx = aim.x - brick.x;
       const dy = aim.y - brick.y;
@@ -1501,6 +1617,24 @@
             life: 2.2,
           });
         }
+        return;
+      }
+
+      if (isCannon) {
+        bullets.push({
+          type: 'cannon',
+          x: startX,
+          y: startY,
+          vx: Math.cos(baseAngle) * speed,
+          vy: Math.sin(baseAngle) * speed,
+          speed,
+          angle: baseAngle,
+          dmg: getEffectiveCannonDamage(),
+          splashRadius: 0,
+          bouncesLeft: 0,
+          hitCooldowns: new Map(),
+          life: CANNON_LIFE_SECONDS,
+        });
         return;
       }
 
@@ -1585,6 +1719,9 @@
       scatterClusterUpgrades = 0;
       scatterDamage = 2;
       scatterDamageUpgrades = 0;
+      cannonSpeedUpgrades = 0;
+      cannonDamage = 10;
+      cannonDamageUpgrades = 0;
 
       saveGame();
       startWave();
@@ -1617,6 +1754,7 @@
       deletePlasmaArmedUntil = 0;
       deleteSniperArmedUntil = 0;
       deleteScatterArmedUntil = 0;
+      deleteCannonArmedUntil = 0;
     }
 
     function setShopTab(tabName) {
@@ -1747,6 +1885,19 @@
     const deleteScatterBtn = document.getElementById('deleteScatterBtn');
     const deleteScatterHint = document.getElementById('deleteScatterHint');
 
+    const shopCannonCount = document.getElementById('shopCannonCount');
+    const shopCannonOwned = document.getElementById('shopCannonOwned');
+    const buyCannonBrick = document.getElementById('buyCannonBrick');
+    const noteCannonBrick = document.getElementById('noteCannonBrick');
+
+    const cannonSubcategories = document.getElementById('cannonSubcategories');
+    const shopCannonSpeed = document.getElementById('shopCannonSpeed');
+    const buyCannonSpeed = document.getElementById('buyCannonSpeed');
+    const shopCannonDmg = document.getElementById('shopCannonDmg');
+    const buyCannonDmg = document.getElementById('buyCannonDmg');
+    const deleteCannonBtn = document.getElementById('deleteCannonBtn');
+    const deleteCannonHint = document.getElementById('deleteCannonHint');
+
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
@@ -1823,6 +1974,18 @@
       return Math.max(1, Math.round(58 * Math.pow(1.50, scatterDamageUpgrades)));
     }
 
+    function cannonBrickCost() {
+      return Math.max(1, Math.round(220 * Math.pow(1.85, countBricksByType('cannon'))));
+    }
+
+    function cannonSpeedCost() {
+      return Math.max(1, Math.round(150 * Math.pow(1.85, cannonSpeedUpgrades)));
+    }
+
+    function cannonDamageCost() {
+      return Math.max(1, Math.round(95 * Math.pow(1.58, cannonDamageUpgrades)));
+    }
+
     function formatCompactNumber(n) {
       if (!Number.isFinite(n)) return 'Infinity';
       if (Math.abs(n) < 1e6) return Math.round(n).toLocaleString();
@@ -1842,6 +2005,7 @@
       const plasmaCount = countBricksByType('plasma');
       const sniperCount = countBricksByType('sniper');
       const scatterCount = countBricksByType('scatter');
+      const cannonCount = countBricksByType('cannon');
       const totalBricks = bricks.length;
       const atBrickCap = totalBricks >= MAX_TOTAL_BRICKS;
 
@@ -1849,6 +2013,7 @@
       plasmaSubcategories.style.display = plasmaCount > 0 ? 'block' : 'none';
       sniperSubcategories.style.display = sniperCount > 0 ? 'block' : 'none';
       scatterSubcategories.style.display = scatterCount > 0 ? 'block' : 'none';
+      cannonSubcategories.style.display = cannonCount > 0 ? 'block' : 'none';
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
@@ -2010,6 +2175,46 @@
       } else {
         deleteScatterBtn.disabled = true;
         deleteScatterBtn.classList.remove('armed');
+      }
+
+      shopCannonCount.textContent = String(cannonCount);
+      shopCannonOwned.textContent = cannonCount + ' Owned';
+      shopCannonSpeed.textContent = getCannonSpeedMultiplier().toFixed(2) + 'x';
+      shopCannonDmg.textContent = String(getEffectiveCannonDamage());
+
+      if (atBrickCap) {
+        buyCannonBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
+        buyCannonBrick.disabled = true;
+        buyCannonBrick.className = 'action-btn sold-out';
+        noteCannonBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+      } else {
+        const ccb = cannonBrickCost();
+        styleActionButton(buyCannonBrick, money >= ccb, 'Buy ($' + ccb + ')');
+        noteCannonBrick.textContent =
+          '2.50s cooldown • 3s bounce shot • Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+      }
+
+      if (cannonCount > 0) {
+        if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) {
+          buyCannonSpeed.textContent = 'Max (2.00x Speed)';
+          buyCannonSpeed.disabled = true;
+          buyCannonSpeed.className = 'action-btn sold-out';
+        } else {
+          const csc = cannonSpeedCost();
+          styleActionButton(buyCannonSpeed, money >= csc, 'Buy ($' + csc + ')');
+        }
+
+        const cdc = cannonDamageCost();
+        styleActionButton(buyCannonDmg, money >= cdc, 'Buy ($' + cdc + ')');
+
+        deleteCannonBtn.disabled = false;
+        const cannonArmed = now < deleteCannonArmedUntil;
+        deleteCannonBtn.classList.toggle('armed', cannonArmed);
+        deleteCannonBtn.textContent = cannonArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
+        deleteCannonHint.textContent = cannonArmed ? 'Click once more to delete 1 Cannon Brick.' : 'Double-click to remove 1 Cannon Brick.';
+      } else {
+        deleteCannonBtn.disabled = true;
+        deleteCannonBtn.classList.remove('armed');
       }
 
       const c1 = clickUpgradeCost();
@@ -2281,6 +2486,54 @@
       }
     });
 
+    buyCannonBrick.addEventListener('click', () => {
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      const cost = cannonBrickCost();
+      if (money < cost) return;
+      money -= cost;
+      createBrick('cannon');
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyCannonSpeed.addEventListener('click', () => {
+      if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) return;
+      const cost = cannonSpeedCost();
+      if (money < cost) return;
+      money -= cost;
+      cannonSpeedUpgrades += 1;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyCannonDmg.addEventListener('click', () => {
+      const cost = cannonDamageCost();
+      if (money < cost) return;
+      money -= cost;
+      cannonDamageUpgrades += 1;
+      cannonDamage += 10;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    deleteCannonBtn.addEventListener('click', () => {
+      if (countBricksByType('cannon') <= 0) return;
+      const now = performance.now();
+      if (now < deleteCannonArmedUntil) {
+        deleteCannonArmedUntil = 0;
+        deleteOneBrickOfType('cannon');
+        saveGame();
+        refreshShopModal();
+        updateHud();
+      } else {
+        deleteCannonArmedUntil = now + 1400;
+        refreshShopModal();
+      }
+    });
+
     buyDmg.addEventListener('click', () => {
       const cost = clickUpgradeCost();
       if (money < cost) return;
@@ -2379,7 +2632,11 @@
         if (target) {
           const speed = br.type === 'sniper'
             ? SNIPER_SPEED
-            : (br.type === 'plasma' ? PLASMA_SPEED : (br.type === 'scatter' ? SCATTER_SPEED : BULLET_SPEED));
+            : (br.type === 'plasma'
+                ? PLASMA_SPEED
+                : (br.type === 'scatter'
+                    ? SCATTER_SPEED
+                    : (br.type === 'cannon' ? getCannonSpeed() : BULLET_SPEED)));
           const aim = computeInterceptPoint(br.x, br.y, target, speed);
           br.aimAngle = Math.atan2(aim.y - br.y, aim.x - br.x);
         }
@@ -2392,6 +2649,7 @@
           if (br.type === 'plasma') cooldown = getEffectivePlasmaRate();
           if (br.type === 'sniper') cooldown = getEffectiveSniperRate();
           if (br.type === 'scatter') cooldown = getEffectiveScatterRate();
+          if (br.type === 'cannon') cooldown = CANNON_FIRE_RATE;
           br.nextShotAt = now + cooldown * 1000;
         }
       }
@@ -2402,8 +2660,56 @@
         p.y += p.vy * dt;
         p.life -= dt;
 
+        if (p.life <= 0) {
+          bullets.splice(i, 1);
+          continue;
+        }
+
+        if (p.type === 'cannon') {
+          const cr = 8;
+          const minX = cr + 6;
+          const maxX = Math.max(minX + 10, canvas.width - cr - 6);
+          const minY = cr + 52;
+          const maxY = Math.max(minY + 10, canvas.height - cr - 6);
+
+          if (p.x < minX) {
+            p.x = minX;
+            p.vx = Math.abs(p.vx);
+          } else if (p.x > maxX) {
+            p.x = maxX;
+            p.vx = -Math.abs(p.vx);
+          }
+
+          if (p.y < minY) {
+            p.y = minY;
+            p.vy = Math.abs(p.vy);
+          } else if (p.y > maxY) {
+            p.y = maxY;
+            p.vy = -Math.abs(p.vy);
+          }
+          p.angle = Math.atan2(p.vy, p.vx);
+
+          for (const [ballId, cd] of p.hitCooldowns.entries()) {
+            const nextCd = cd - dt;
+            if (nextCd <= 0) p.hitCooldowns.delete(ballId);
+            else p.hitCooldowns.set(ballId, nextCd);
+          }
+
+          for (let j = balls.length - 1; j >= 0; j--) {
+            const b = balls[j];
+            if (b.dying) continue;
+            if (p.hitCooldowns.has(b.id)) continue;
+
+            const dx = b.x - p.x, dy = b.y - p.y;
+            if (dx * dx + dy * dy <= (b.r + cr) * (b.r + cr)) {
+              p.hitCooldowns.set(b.id, 0.22);
+              applyDamageToBall(b, p.dmg);
+            }
+          }
+          continue;
+        }
+
         if (
-          p.life <= 0 ||
           p.x < -50 || p.x > canvas.width + 50 ||
           p.y < -50 || p.y > canvas.height + 50
         ) {
@@ -2465,6 +2771,7 @@
         const isPlasma = br.type === 'plasma';
         const isSniper = br.type === 'sniper';
         const isScatter = br.type === 'scatter';
+        const isCannon = br.type === 'cannon';
         const bx = br.x - br.width / 2;
         const by = br.y - br.height / 2;
 
@@ -2475,14 +2782,20 @@
         ctx.save();
         ctx.translate(br.x, br.y);
         ctx.rotate(br.aimAngle);
-        ctx.fillStyle = isScatter ? '#ff6a00' : (isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626'));
+        ctx.fillStyle = isCannon
+          ? '#4a5568'
+          : (isScatter ? '#ff6a00' : (isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626')));
         ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
-        ctx.fillRect(br.height * 0.5 + 3, -4.5, 13, 9);
-        ctx.strokeRect(br.height * 0.5 + 3, -4.5, 13, 9);
+        const barrelLen = isCannon ? 16 : 13;
+        const barrelThick = isCannon ? 11 : 9;
+        ctx.fillRect(br.height * 0.5 + 3, -barrelThick / 2, barrelLen, barrelThick);
+        ctx.strokeRect(br.height * 0.5 + 3, -barrelThick / 2, barrelLen, barrelThick);
         ctx.restore();
 
-        if (isScatter) {
+        if (isCannon) {
+          ctx.fillStyle = '#718096';
+        } else if (isScatter) {
           ctx.fillStyle = '#ff6a00';
         } else if (isSniper) {
           ctx.fillStyle = '#ffffff';
@@ -2514,7 +2827,9 @@
         ctx.fillStyle = '#171717';
         ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
-        const label = isScatter ? 'SCATTER' : (isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC'));
+        const label = isCannon
+          ? 'CANNON'
+          : (isScatter ? 'SCATTER' : (isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC')));
         ctx.fillText(label, br.x, br.y + br.height / 2 + 12);
         ctx.restore();
       }
@@ -2584,6 +2899,27 @@
           ctx.arc(p.x, p.y, 2.0, 0, Math.PI * 2);
           ctx.fillStyle = '#171717';
           ctx.fill();
+        } else if (p.type === 'cannon') {
+          // Heavy bouncing cannonball with remaining-time indicator ring
+          const lifeRatio = Math.max(0, Math.min(1, p.life / CANNON_LIFE_SECONDS));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lifeRatio);
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#e05347';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#2d3748';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x - 2.3, p.y - 2.3, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#cbd5e0';
+          ctx.fill();
         } else {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
@@ -2624,6 +2960,11 @@
           ctx.beginPath();
           ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(242, 190, 0, 0.35)';
+          ctx.fill();
+        } else if (b.isBlack) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(27, 27, 29, 0.28)';
           ctx.fill();
         }
 
