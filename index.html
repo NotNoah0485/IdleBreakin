@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Click Balls — Forever Game + Shop + Brick</title>
+  <title>Click Balls — Wave Game + Shop + Basic Brick</title>
   <style>
     html, body {
       margin: 0;
@@ -34,9 +34,12 @@
       border: 1px solid rgba(255,255,255,0.08);
     }
     #money { color: #ffe066; font-weight: 700; }
+    #wave  { color: #ff8787; font-weight: 700; }
     #balls { color: #7ee787; font-weight: 600; }
     #dmg   { color: #9bd4ff; font-weight: 600; }
     #bricks { color: #ffd43b; font-weight: 600; }
+    #mult  { color: #da77f2; font-weight: 600; }
+    #hpScale { color: #ffa94d; font-weight: 600; }
 
     #shopBtn {
       pointer-events: auto;
@@ -57,7 +60,7 @@
       position: fixed;
       right: 14px;
       top: 64px;
-      width: 360px;
+      width: 365px;
       max-height: 76vh;
       overflow-y: auto;
       background: rgba(16, 22, 40, 0.96);
@@ -145,16 +148,41 @@
     .brick-upgrade-group {
       display: none;
     }
+
+    #banner {
+      position: fixed;
+      left: 50%;
+      top: 68px;
+      transform: translateX(-50%);
+      background: rgba(15, 22, 42, 0.88);
+      border: 1px solid rgba(255, 224, 102, 0.35);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
   <div id="hud">
     <div class="stat">💰 Money: <span id="money">$0</span></div>
-    <div class="stat">🔴 Balls alive: <span id="balls">0</span></div>
+    <div class="stat">🌊 Wave: <span id="wave">1</span></div>
+    <div class="stat">🔴 Balls left: <span id="balls">0</span></div>
+    <div class="stat">❤️ HP Boost: <span id="hpScale">1.00x</span></div>
     <div class="stat">⚔ Click Damage: <span id="dmg">1</span></div>
     <div class="stat">🧱 Basic Bricks: <span id="bricks">0</span>/10</div>
+    <div class="stat">📈 Money Mult: <span id="mult">1.00x</span></div>
     <button id="shopBtn">Shop</button>
   </div>
+
+  <div id="banner"></div>
 
   <div id="shop">
     <div class="shop-header">
@@ -173,6 +201,19 @@
         <button class="buy" id="buyDmg">Buy</button>
       </div>
       <div class="note" id="noteDmg"></div>
+    </div>
+
+    <div class="shop-section">
+      <h3>📈 1% Money Multiplier</h3>
+      <div class="row">
+        <span class="label">Current multiplier</span>
+        <span class="value" id="shopMult">1.00x</span>
+      </div>
+      <div class="row">
+        <span class="label">Upgrade +1% (compounding)</span>
+        <button class="buy" id="buyMult">Buy</button>
+      </div>
+      <div class="note" id="noteMult"></div>
     </div>
 
     <div class="shop-section">
@@ -226,6 +267,7 @@
     const BRICK_W = 84;
     const BRICK_H = 44;
     const BOTTOM_CLEARANCE = 96;
+    const BULLET_SPEED = 560;
 
     function resize() {
       canvas.width = window.innerWidth;
@@ -236,14 +278,33 @@
 
     // ---------- State ----------
     let money = 0;
+    let moneyRemainder = 0;
+    let moneyMultLevel = 0;
+
     let damagePerClick = 1;
-    let totalSpawned = 0;
     let balls = [];
     let bullets = [];
 
-    let spawnTimer = 0;
-    const SPAWN_INTERVAL = 0.6;
-    const BALL_LIFETIME = 9;
+    // ----- Wave State -----
+    let wave = 0;
+    let waveActive = false;
+    let nextWaveTimer = 0;
+    const WAVE_COOLDOWN = 1.2;
+    let hpBoostMultiplier = 1.0; // Increases permanently after every completed wave
+
+    function ballCountForWave(w) {
+      return Math.min(48, 12 + w * 4);
+    }
+
+    function baseHpRangeForWave(w) {
+      const minBase = Math.max(1, Math.floor(1 + (w - 1) * 0.8));
+      const maxBase = Math.max(minBase + 1, Math.round(3 + w * 1.4));
+      return { minBase, maxBase };
+    }
+
+    function waveClearBonus(w) {
+      return Math.round(10 + w * 5);
+    }
 
     // ----- Basic Bricks -----
     let bricks = [];
@@ -253,59 +314,150 @@
     let brickDamage = 1;
     let brickDamageUpgrades = 0;
 
-    // ----- Ball number progression -----
-    function currentMaxNumber() {
-      return 3 + Math.floor(totalSpawned / 6);
-    }
-    function currentMinNumber() {
-      return 1 + Math.floor(totalSpawned / 25);
-    }
-
     const colors = ['#ff5e5e','#ffb347','#4ecdc4','#9b5de5','#f15bb5','#00bbf9','#fee440'];
 
-    // ---------- Spawn Ball ----------
-    function spawnBall() {
-      const maxR = Math.max(18, Math.min(50, (canvas.height - BOTTOM_CLEARANCE - 70) / 2));
-      const minR = Math.min(24, maxR);
-      const r = minR + Math.random() * Math.max(4, maxR - minR);
+    // ---------- Banner Notification ----------
+    const bannerEl = document.getElementById('banner');
+    let bannerTimer = 0;
+    function showBanner(text) {
+      bannerEl.textContent = text;
+      bannerEl.style.opacity = '1';
+      bannerTimer = 1.7;
+    }
 
+    // ---------- Money & Multiplier ----------
+    function getMoneyMultiplier() {
+      return Math.pow(1.01, moneyMultLevel);
+    }
+
+    function awardMoney(baseAmount) {
+      if (baseAmount <= 0) return 0;
+      const exact = baseAmount * getMoneyMultiplier() + moneyRemainder;
+      const whole = Math.floor(exact);
+      moneyRemainder = exact - whole;
+      money += whole;
+      return whole;
+    }
+
+    // ---------- Wave & Ball Spawning ----------
+    function getArenaBounds(r) {
       const minX = Math.min(r + 12, canvas.width * 0.5);
       const maxX = Math.max(minX + 10, canvas.width - r - 12);
-      const minY = Math.min(r + 65, canvas.height * 0.5);
+      const minY = Math.min(r + 72, canvas.height * 0.5);
       const maxY = Math.max(minY + 10, canvas.height - BOTTOM_CLEARANCE - r);
+      return { minX, maxX, minY, maxY };
+    }
 
-      const x = minX + Math.random() * (maxX - minX);
-      const y = minY + Math.random() * (maxY - minY);
+    function spawnBallForCurrentWave(minBase, maxBase) {
+      // Smaller balls so large wave counts fit cleanly and roam
+      const maxR = Math.max(12, Math.min(24, (canvas.height - BOTTOM_CLEARANCE - 80) / 3));
+      const minR = Math.min(13, maxR);
+      const r = minR + Math.random() * Math.max(3, maxR - minR);
 
-      for (const b of balls) {
-        if (b.dying) continue;
-        const dx = b.x - x, dy = b.y - y;
-        if (Math.hypot(dx, dy) < b.r + r + 4) return false;
+      const { minX, maxX, minY, maxY } = getArenaBounds(r);
+
+      let x = minX + Math.random() * (maxX - minX);
+      let y = minY + Math.random() * (maxY - minY);
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const candX = minX + Math.random() * (maxX - minX);
+        const candY = minY + Math.random() * (maxY - minY);
+        let overlaps = false;
+        for (const b of balls) {
+          if (b.dying) continue;
+          if (Math.hypot(b.x - candX, b.y - candY) < b.r + r + 3) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (!overlaps) {
+          x = candX;
+          y = candY;
+          break;
+        }
       }
 
-      const minNum = currentMinNumber();
-      const maxNum = currentMaxNumber();
-      const num = Math.floor(Math.random() * (maxNum - minNum + 1)) + minNum;
+      // Varied HP per ball within the wave, scaled by permanent wave HP boost
+      const rawHp = Math.floor(Math.random() * (maxBase - minBase + 1)) + minBase;
+      const hp = Math.max(1, Math.round(rawHp * hpBoostMultiplier));
+
+      // Moving velocity in px/sec
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 55 + Math.random() * 85;
 
       balls.push({
         x, y, r,
-        number: num,
-        clicksLeft: num,
-        born: performance.now(),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        maxHp: hp,
+        clicksLeft: hp,
         color: colors[Math.floor(Math.random() * colors.length)],
         popAnim: 0,
         dying: false,
       });
+    }
 
-      totalSpawned++;
-      return true;
+    function startWave() {
+      wave += 1;
+      waveActive = true;
+      const count = ballCountForWave(wave);
+      const { minBase, maxBase } = baseHpRangeForWave(wave);
+
+      for (let i = 0; i < count; i++) {
+        spawnBallForCurrentWave(minBase, maxBase);
+      }
+
+      const sampleMin = Math.max(1, Math.round(minBase * hpBoostMultiplier));
+      const sampleMax = Math.max(sampleMin, Math.round(maxBase * hpBoostMultiplier));
+      showBanner('Wave ' + wave + ' — ' + count + ' balls (' + sampleMin + '–' + sampleMax + ' HP)');
+      updateHud();
+    }
+
+    function completeWave() {
+      waveActive = false;
+      const baseBonus = waveClearBonus(wave);
+      const earned = awardMoney(baseBonus);
+
+      // Permanently increase all ball HP scaling after completing a wave
+      hpBoostMultiplier = +(hpBoostMultiplier * 1.15).toFixed(2);
+
+      showBanner('Wave ' + wave + ' Cleared! +$' + earned + ' & All HP boosted to ' + hpBoostMultiplier.toFixed(2) + 'x');
+      nextWaveTimer = WAVE_COOLDOWN;
+      updateHud();
+    }
+
+    function updateBalls(dt) {
+      for (const b of balls) {
+        if (b.dying) continue;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        const { minX, maxX, minY, maxY } = getArenaBounds(b.r);
+
+        if (b.x < minX) {
+          b.x = minX;
+          b.vx = Math.abs(b.vx);
+        } else if (b.x > maxX) {
+          b.x = maxX;
+          b.vx = -Math.abs(b.vx);
+        }
+
+        if (b.y < minY) {
+          b.y = minY;
+          b.vy = Math.abs(b.vy);
+        } else if (b.y > maxY) {
+          b.y = maxY;
+          b.vy = -Math.abs(b.vy);
+        }
+      }
     }
 
     function applyDamageToBall(b, amount) {
       if (b.dying) return;
       b.clicksLeft -= amount;
       if (b.clicksLeft <= 0) {
-        money += Math.max(1, Math.floor(b.number / 2));
+        const basePayout = Math.max(1, Math.floor(b.maxHp / 2));
+        awardMoney(basePayout);
         b.dying = true;
         b.popAnim = 0;
       }
@@ -318,14 +470,14 @@
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         if (b.dying) continue;
-        if (Math.hypot(b.x - mx, b.y - my) <= b.r) {
+        if (Math.hypot(b.x - mx, b.y - my) <= b.r + 3) {
           applyDamageToBall(b, damagePerClick);
           break;
         }
       }
     });
 
-    // ---------- Basic Bricks & Bullets ----------
+    // ---------- Basic Bricks & Predictive Aiming ----------
     function repositionBricks() {
       if (bricks.length === 0) return;
       const gap = 8;
@@ -349,7 +501,7 @@
         y: canvas.height - BRICK_H / 2 - 24,
         width: BRICK_W,
         height: BRICK_H,
-        nextShotAt: performance.now() + 250,
+        nextShotAt: performance.now() + 200,
         color: '#ffd43b',
       });
       repositionBricks();
@@ -369,16 +521,57 @@
       return best;
     }
 
-    function spawnBullet(fromX, fromY, target, dmg) {
-      const dx = target.x - fromX;
-      const dy = target.y - fromY;
+    // Solve intercept time t for: |p_target + v_target * t - p_origin| = speed * t
+    function computeInterceptPoint(fromX, fromY, target, speed) {
+      const rx = target.x - fromX;
+      const ry = target.y - fromY;
+      const vx = target.vx;
+      const vy = target.vy;
+
+      const a = vx * vx + vy * vy - speed * speed;
+      const b = 2 * (rx * vx + ry * vy);
+      const c = rx * rx + ry * ry;
+
+      let t = -1;
+      if (Math.abs(a) < 1e-6) {
+        if (Math.abs(b) > 1e-6) {
+          const candidate = -c / b;
+          if (candidate > 0) t = candidate;
+        }
+      } else {
+        const disc = b * b - 4 * a * c;
+        if (disc >= 0) {
+          const sqrtDisc = Math.sqrt(disc);
+          const t1 = (-b - sqrtDisc) / (2 * a);
+          const t2 = (-b + sqrtDisc) / (2 * a);
+          if (t1 > 0 && t2 > 0) t = Math.min(t1, t2);
+          else if (t1 > 0) t = t1;
+          else if (t2 > 0) t = t2;
+        }
+      }
+
+      if (t <= 0 || t > 1.8) {
+        return { x: target.x, y: target.y };
+      }
+
+      // Clamp predicted point inside arena bounds so shots don't waste time off-wall
+      const { minX, maxX, minY, maxY } = getArenaBounds(target.r);
+      const predX = Math.max(minX, Math.min(maxX, target.x + vx * t));
+      const predY = Math.max(minY, Math.min(maxY, target.y + vy * t));
+      return { x: predX, y: predY };
+    }
+
+    function spawnPredictiveBullet(fromX, fromY, target, dmg) {
+      const aim = computeInterceptPoint(fromX, fromY, target, BULLET_SPEED);
+      const dx = aim.x - fromX;
+      const dy = aim.y - fromY;
       const dist = Math.hypot(dx, dy) || 1;
-      const speed = 520;
+
       bullets.push({
         x: fromX,
         y: fromY,
-        vx: (dx / dist) * speed,
-        vy: (dy / dist) * speed,
+        vx: (dx / dist) * BULLET_SPEED,
+        vy: (dy / dist) * BULLET_SPEED,
         dmg,
         life: 2.2,
       });
@@ -391,6 +584,10 @@
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg  = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
+
+    const shopMult = document.getElementById('shopMult');
+    const buyMult  = document.getElementById('buyMult');
+    const noteMult = document.getElementById('noteMult');
 
     const shopBrickCount = document.getElementById('shopBrickCount');
     const buyBrick       = document.getElementById('buyBrick');
@@ -410,6 +607,10 @@
     function clickUpgradeCost() {
       const level = damagePerClick - 1;
       return Math.round(6 * Math.pow(1.45, level));
+    }
+
+    function moneyMultCost() {
+      return Math.round(12 * Math.pow(1.42, moneyMultLevel));
     }
 
     function brickPurchaseCost() {
@@ -439,6 +640,7 @@
       brickDmgSection.style.display = hasBricks ? 'block' : 'none';
 
       shopDmg.textContent = damagePerClick;
+      shopMult.textContent = getMoneyMultiplier().toFixed(2) + 'x (+' + moneyMultLevel + '%)';
       shopBrickCount.textContent = bricks.length + ' / ' + MAX_BRICKS;
       shopRate.textContent = brickRate.toFixed(2) + 's';
       shopBrickDmg.textContent = brickDamage;
@@ -447,6 +649,11 @@
       buyDmg.disabled = money < c1;
       buyDmg.textContent = 'Buy ($' + c1 + ')';
       noteDmg.textContent = 'Next +1 click damage costs $' + c1 + ' (Balance: $' + money + ').';
+
+      const cMult = moneyMultCost();
+      buyMult.disabled = money < cMult;
+      buyMult.textContent = 'Buy ($' + cMult + ')';
+      noteMult.textContent = 'Adds +1% money gain per upgrade (Lvl ' + moneyMultLevel + ').';
 
       if (bricks.length >= MAX_BRICKS) {
         buyBrick.disabled = true;
@@ -486,6 +693,14 @@
       refreshShop(); updateHud();
     });
 
+    buyMult.addEventListener('click', () => {
+      const cost = moneyMultCost();
+      if (money < cost) return;
+      money -= cost;
+      moneyMultLevel += 1;
+      refreshShop(); updateHud();
+    });
+
     buyBrick.addEventListener('click', () => {
       if (bricks.length >= MAX_BRICKS) return;
       const cost = brickPurchaseCost();
@@ -515,11 +730,20 @@
     });
 
     // ---------- HUD ----------
+    function activeBallCount() {
+      let n = 0;
+      for (const b of balls) if (!b.dying) n++;
+      return n;
+    }
+
     function updateHud() {
       document.getElementById('money').textContent = '$' + money;
-      document.getElementById('balls').textContent = balls.length;
+      document.getElementById('wave').textContent = Math.max(1, wave);
+      document.getElementById('balls').textContent = activeBallCount();
+      document.getElementById('hpScale').textContent = hpBoostMultiplier.toFixed(2) + 'x';
       document.getElementById('dmg').textContent = damagePerClick;
       document.getElementById('bricks').textContent = bricks.length;
+      document.getElementById('mult').textContent = getMoneyMultiplier().toFixed(2) + 'x';
       if (shopEl.style.display === 'block') refreshShop();
     }
 
@@ -531,31 +755,39 @@
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      // Spawn balls
-      spawnTimer += dt;
-      if (spawnTimer >= SPAWN_INTERVAL) {
-        spawnTimer = 0;
-        if (balls.length < 40) spawnBall();
+      // Wave scheduling
+      if (!waveActive) {
+        if (wave === 0) {
+          startWave();
+        } else {
+          nextWaveTimer -= dt;
+          if (nextWaveTimer <= 0) startWave();
+        }
       }
 
-      // Auto-expire + popping animation
+      // Move balls
+      updateBalls(dt);
+
+      // Ball popping animation
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         if (b.dying) {
           b.popAnim += dt * 2.5;
           if (b.popAnim >= 1) balls.splice(i, 1);
-        } else if ((now - b.born) / 1000 > BALL_LIFETIME) {
-          b.dying = true;
-          b.popAnim = 0;
         }
       }
 
-      // Basic Bricks fire bullets
+      // Wave completion check
+      if (waveActive && balls.length === 0) {
+        completeWave();
+      }
+
+      // Basic Bricks fire predictive bullets
       for (const br of bricks) {
         if (now >= br.nextShotAt) {
           const target = pickTarget(br);
           if (target) {
-            spawnBullet(br.x, br.y - br.height / 2 - 12, target, brickDamage);
+            spawnPredictiveBullet(br.x, br.y - br.height / 2 - 12, target, brickDamage);
           }
           br.nextShotAt = now + brickRate * 1000;
         }
@@ -587,6 +819,12 @@
             break;
           }
         }
+      }
+
+      // Banner fade
+      if (bannerTimer > 0) {
+        bannerTimer -= dt;
+        if (bannerTimer <= 0) bannerEl.style.opacity = '0';
       }
 
       // ---------- Render ----------
@@ -677,7 +915,7 @@
         ctx.strokeStyle = 'rgba(255,255,255,0.7)';
         ctx.stroke();
 
-        ctx.font = 'bold ' + Math.max(16, Math.round(r * 0.8)) + 'px system-ui';
+        ctx.font = 'bold ' + Math.max(12, Math.round(r * 0.85)) + 'px system-ui';
         ctx.fillStyle = 'rgba(0,0,0,0.85)';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
