@@ -162,6 +162,19 @@
       align-items: start;
     }
 
+    .click-damage-row {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .click-damage-card {
+      width: 240px;
+      max-width: 100%;
+    }
+
     @media (max-width: 880px) {
       .top-tabs {
         grid-template-columns: repeat(2, 1fr);
@@ -174,6 +187,9 @@
     @media (max-width: 560px) {
       .shop-grid {
         grid-template-columns: 1fr;
+      }
+      .click-damage-card {
+        width: 100%;
       }
     }
 
@@ -732,8 +748,46 @@
           </div>
         </div>
 
-        <!-- Column 6: Click Damage -->
+        <!-- Column 6: Poison Brick + Sub-Categories -->
         <div class="col-card">
+          <h3 class="col-title">Poison Brick (<span id="shopPoisonCount">0</span>)</h3>
+          <div class="upgrade-box">
+            <div class="upgrade-info">
+              <span>Toxic Splash Brick</span>
+              <strong id="shopPoisonOwned">0 Owned</strong>
+            </div>
+            <button class="action-btn no-buy" id="buyPoisonBrick">Buy ($280)</button>
+          </div>
+          <div class="note-text" id="notePoisonBrick">Fires toxic splash orbs every 1.35s.</div>
+
+          <div class="sub-block" id="poisonSubcategories">
+            <div class="sub-label">Sub-Category: Increased Damage</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Damage Bonus (+5%/lv)</span>
+                <strong id="shopPoisonBonus">+20%</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyPoisonBonus">Buy ($160)</button>
+            </div>
+
+            <div class="sub-label">Sub-Category: Poison Power (+3)</div>
+            <div class="upgrade-box">
+              <div class="upgrade-info">
+                <span>Poison Damage</span>
+                <strong id="shopPoisonDmg">6</strong>
+              </div>
+              <button class="action-btn no-buy" id="buyPoisonDmg">Buy ($85)</button>
+            </div>
+
+            <button class="delete-btn" id="deletePoisonBtn">Double-Click: Delete x1</button>
+            <div class="note-text" id="deletePoisonHint">Double-click to remove 1 Poison Brick.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Row: Click Damage -->
+      <div class="click-damage-row">
+        <div class="col-card click-damage-card">
           <h3 class="col-title">Click Damage</h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
@@ -827,7 +881,7 @@
     </div>
 
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots.</p>
+      <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
@@ -887,7 +941,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v13';
+    const SAVE_KEY = 'click_balls_retro_prestige_v14';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -911,6 +965,10 @@
     const CANNON_BASE_SPEED = 420;
     const CANNON_SPEED_UPGRADES_MAX = 8;
     const CANNON_LIFE_SECONDS = 3.0;
+    const POISON_SPEED = 520;
+    const POISON_FIRE_RATE = 1.35;
+    const POISON_BONUS_UPGRADES_MAX = 12; // +20% base to +80% max (+5% each)
+    const POISON_SPLASH_RADIUS_PX = 66;
 
     // Uncapped Prestige Doubling Helpers
     function getWaveMoneyBonusForLevel(lvl) {
@@ -967,11 +1025,16 @@
     let cannonDamage = 10;
     let cannonDamageUpgrades = 0;
 
+    let poisonBonusUpgrades = 0;
+    let poisonDamage = 6;
+    let poisonDamageUpgrades = 0;
+
     let deleteBasicArmedUntil = 0;
     let deletePlasmaArmedUntil = 0;
     let deleteSniperArmedUntil = 0;
     let deleteScatterArmedUntil = 0;
     let deleteCannonArmedUntil = 0;
+    let deletePoisonArmedUntil = 0;
 
     // ---------- Golden Ball & Prestige State ----------
     let goldenKills = 0;
@@ -997,6 +1060,20 @@
 
     function getPlasmaSplashRadiusPx() {
       return 24 + getPlasmaRangeTier() * 8.5;
+    }
+
+    function getPoisonIncreasedDamagePercent() {
+      const clamped = Math.max(0, Math.min(POISON_BONUS_UPGRADES_MAX, poisonBonusUpgrades));
+      return 20 + clamped * 5;
+    }
+
+    function getEffectivePoisonDamage() {
+      const bonusMult = 1 + getPoisonIncreasedDamagePercent() / 100;
+      return Math.round(poisonDamage * bonusMult * getPrestigeDamageMultiplier());
+    }
+
+    function getEffectivePoisonRate() {
+      return POISON_FIRE_RATE * getPrestigeFirerateMultiplier();
     }
 
     function getPrestigeWaveMoneyBonusPercent() {
@@ -1124,6 +1201,9 @@
           cannonSpeedUpgrades,
           cannonDamage,
           cannonDamageUpgrades,
+          poisonBonusUpgrades,
+          poisonDamage,
+          poisonDamageUpgrades,
           goldenKills,
           pendingPrestigeGold,
           gold,
@@ -1199,11 +1279,27 @@
           : 0;
         cannonDamage = 10 + cannonDamageUpgrades * 10;
 
+        poisonBonusUpgrades = Number.isFinite(d.poisonBonusUpgrades)
+          ? Math.max(0, Math.min(POISON_BONUS_UPGRADES_MAX, Math.floor(d.poisonBonusUpgrades)))
+          : 0;
+
+        poisonDamageUpgrades = Number.isFinite(d.poisonDamageUpgrades)
+          ? Math.max(0, Math.floor(d.poisonDamageUpgrades))
+          : 0;
+        poisonDamage = 6 + poisonDamageUpgrades * 3;
+
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
             if (bricks.length >= MAX_TOTAL_BRICKS) break;
-            if (t === 'basic' || t === 'plasma' || t === 'sniper' || t === 'scatter' || t === 'cannon') {
+            if (
+              t === 'basic' ||
+              t === 'plasma' ||
+              t === 'sniper' ||
+              t === 'scatter' ||
+              t === 'cannon' ||
+              t === 'poison'
+            ) {
               createBrick(t);
             }
           }
@@ -1311,9 +1407,6 @@
     }
 
     function getBlackBallCycleInfo(w) {
-      // Every 100 waves starting at 100 adds 1 Black Ball.
-      // At wave 1000, cycle resets back to 0 (and 1000 = 0 in cycle) with 3x health;
-      // at 2000 restarts again with 4x health, etc.
       const cycleIndex = Math.floor(Math.max(0, w) / 1000);
       const waveInCycle = Math.max(0, w) % 1000;
       const blackBallCount = Math.floor(waveInCycle / 100);
@@ -1354,7 +1447,6 @@
     }
 
     function hpRangeForWave(w) {
-      // Linear progression + linear +50% (+0.50) every 100 waves
       const hundredSteps = Math.floor(Math.max(0, w - 1) / 100);
       const linearHundredMult = 1 + hundredSteps * 0.5;
 
@@ -1458,13 +1550,14 @@
       }
     }
 
-    function applyPlasmaSplash(centerX, centerY, radiusPx, dmg) {
+    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma') {
       splashEffects.push({
         x: centerX,
         y: centerY,
         maxRadius: radiusPx,
         age: 0,
         duration: 0.28,
+        style,
       });
 
       for (let j = balls.length - 1; j >= 0; j--) {
@@ -1556,6 +1649,15 @@
       return best;
     }
 
+    function getProjectileSpeedForBrickType(type) {
+      if (type === 'sniper') return SNIPER_SPEED;
+      if (type === 'plasma') return PLASMA_SPEED;
+      if (type === 'scatter') return SCATTER_SPEED;
+      if (type === 'cannon') return getCannonSpeed();
+      if (type === 'poison') return POISON_SPEED;
+      return BULLET_SPEED;
+    }
+
     function computeInterceptPoint(fromX, fromY, target, speed) {
       const rx = target.x - fromX;
       const ry = target.y - fromY;
@@ -1600,9 +1702,8 @@
       const isSniper = brick.type === 'sniper';
       const isScatter = brick.type === 'scatter';
       const isCannon = brick.type === 'cannon';
-      const speed = isSniper
-        ? SNIPER_SPEED
-        : (isPlasma ? PLASMA_SPEED : (isScatter ? SCATTER_SPEED : (isCannon ? getCannonSpeed() : BULLET_SPEED)));
+      const isPoison = brick.type === 'poison';
+      const speed = getProjectileSpeedForBrickType(brick.type);
       const aim = computeInterceptPoint(brick.x, brick.y, target, speed);
       const dx = aim.x - brick.x;
       const dy = aim.y - brick.y;
@@ -1662,6 +1763,7 @@
       let dmg = getEffectiveBasicDamage();
       if (isPlasma) dmg = getEffectivePlasmaDamage();
       if (isSniper) dmg = getEffectiveSniperDamage();
+      if (isPoison) dmg = getEffectivePoisonDamage();
 
       bullets.push({
         type: brick.type,
@@ -1672,7 +1774,7 @@
         speed,
         angle: baseAngle,
         dmg,
-        splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : 0,
+        splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : (isPoison ? POISON_SPLASH_RADIUS_PX : 0),
         bouncesLeft: isSniper ? 2 : 0,
         hitBallIds: new Set(),
         life: 2.6,
@@ -1743,6 +1845,9 @@
       cannonSpeedUpgrades = 0;
       cannonDamage = 10;
       cannonDamageUpgrades = 0;
+      poisonBonusUpgrades = 0;
+      poisonDamage = 6;
+      poisonDamageUpgrades = 0;
 
       saveGame();
       startWave();
@@ -1776,6 +1881,7 @@
       deleteSniperArmedUntil = 0;
       deleteScatterArmedUntil = 0;
       deleteCannonArmedUntil = 0;
+      deletePoisonArmedUntil = 0;
     }
 
     function setShopTab(tabName) {
@@ -1912,6 +2018,19 @@
     const deleteCannonBtn = document.getElementById('deleteCannonBtn');
     const deleteCannonHint = document.getElementById('deleteCannonHint');
 
+    const shopPoisonCount = document.getElementById('shopPoisonCount');
+    const shopPoisonOwned = document.getElementById('shopPoisonOwned');
+    const buyPoisonBrick = document.getElementById('buyPoisonBrick');
+    const notePoisonBrick = document.getElementById('notePoisonBrick');
+
+    const poisonSubcategories = document.getElementById('poisonSubcategories');
+    const shopPoisonBonus = document.getElementById('shopPoisonBonus');
+    const buyPoisonBonus = document.getElementById('buyPoisonBonus');
+    const shopPoisonDmg = document.getElementById('shopPoisonDmg');
+    const buyPoisonDmg = document.getElementById('buyPoisonDmg');
+    const deletePoisonBtn = document.getElementById('deletePoisonBtn');
+    const deletePoisonHint = document.getElementById('deletePoisonHint');
+
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
@@ -2000,6 +2119,18 @@
       return Math.max(1, Math.round(95 * Math.pow(1.58, cannonDamageUpgrades)));
     }
 
+    function poisonBrickCost() {
+      return Math.max(1, Math.round(280 * Math.pow(1.90, countBricksByType('poison'))));
+    }
+
+    function poisonBonusCost() {
+      return Math.max(1, Math.round(160 * Math.pow(1.72, poisonBonusUpgrades)));
+    }
+
+    function poisonDamageCost() {
+      return Math.max(1, Math.round(85 * Math.pow(1.50, poisonDamageUpgrades)));
+    }
+
     function formatCompactNumber(n) {
       if (!Number.isFinite(n)) return 'Infinity';
       if (Math.abs(n) < 1e6) return Math.round(n).toLocaleString();
@@ -2020,6 +2151,7 @@
       const sniperCount = countBricksByType('sniper');
       const scatterCount = countBricksByType('scatter');
       const cannonCount = countBricksByType('cannon');
+      const poisonCount = countBricksByType('poison');
       const totalBricks = bricks.length;
       const atBrickCap = totalBricks >= MAX_TOTAL_BRICKS;
 
@@ -2028,6 +2160,7 @@
       sniperSubcategories.style.display = sniperCount > 0 ? 'block' : 'none';
       scatterSubcategories.style.display = scatterCount > 0 ? 'block' : 'none';
       cannonSubcategories.style.display = cannonCount > 0 ? 'block' : 'none';
+      poisonSubcategories.style.display = poisonCount > 0 ? 'block' : 'none';
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
@@ -2229,6 +2362,47 @@
       } else {
         deleteCannonBtn.disabled = true;
         deleteCannonBtn.classList.remove('armed');
+      }
+
+      // Poison Brick UI
+      shopPoisonCount.textContent = String(poisonCount);
+      shopPoisonOwned.textContent = poisonCount + ' Owned';
+      shopPoisonBonus.textContent = '+' + getPoisonIncreasedDamagePercent() + '%';
+      shopPoisonDmg.textContent = String(getEffectivePoisonDamage());
+
+      if (atBrickCap) {
+        buyPoisonBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
+        buyPoisonBrick.disabled = true;
+        buyPoisonBrick.className = 'action-btn sold-out';
+        notePoisonBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+      } else {
+        const pcb = poisonBrickCost();
+        styleActionButton(buyPoisonBrick, money >= pcb, 'Buy ($' + pcb + ')');
+        notePoisonBrick.textContent =
+          getEffectivePoisonRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+      }
+
+      if (poisonCount > 0) {
+        if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) {
+          buyPoisonBonus.textContent = 'Max (+80%)';
+          buyPoisonBonus.disabled = true;
+          buyPoisonBonus.className = 'action-btn sold-out';
+        } else {
+          const pbc = poisonBonusCost();
+          styleActionButton(buyPoisonBonus, money >= pbc, 'Buy ($' + pbc + ')');
+        }
+
+        const pdc = poisonDamageCost();
+        styleActionButton(buyPoisonDmg, money >= pdc, 'Buy ($' + pdc + ')');
+
+        deletePoisonBtn.disabled = false;
+        const poisonArmed = now < deletePoisonArmedUntil;
+        deletePoisonBtn.classList.toggle('armed', poisonArmed);
+        deletePoisonBtn.textContent = poisonArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
+        deletePoisonHint.textContent = poisonArmed ? 'Click once more to delete 1 Poison Brick.' : 'Double-click to remove 1 Poison Brick.';
+      } else {
+        deletePoisonBtn.disabled = true;
+        deletePoisonBtn.classList.remove('armed');
       }
 
       const c1 = clickUpgradeCost();
@@ -2548,6 +2722,54 @@
       }
     });
 
+    buyPoisonBrick.addEventListener('click', () => {
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      const cost = poisonBrickCost();
+      if (money < cost) return;
+      money -= cost;
+      createBrick('poison');
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyPoisonBonus.addEventListener('click', () => {
+      if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) return;
+      const cost = poisonBonusCost();
+      if (money < cost) return;
+      money -= cost;
+      poisonBonusUpgrades += 1;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    buyPoisonDmg.addEventListener('click', () => {
+      const cost = poisonDamageCost();
+      if (money < cost) return;
+      money -= cost;
+      poisonDamageUpgrades += 1;
+      poisonDamage += 3;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    deletePoisonBtn.addEventListener('click', () => {
+      if (countBricksByType('poison') <= 0) return;
+      const now = performance.now();
+      if (now < deletePoisonArmedUntil) {
+        deletePoisonArmedUntil = 0;
+        deleteOneBrickOfType('poison');
+        saveGame();
+        refreshShopModal();
+        updateHud();
+      } else {
+        deletePoisonArmedUntil = now + 1400;
+        refreshShopModal();
+      }
+    });
+
     buyDmg.addEventListener('click', () => {
       const cost = clickUpgradeCost();
       if (money < cost) return;
@@ -2644,13 +2866,7 @@
       for (const br of bricks) {
         const target = pickTarget(br);
         if (target) {
-          const speed = br.type === 'sniper'
-            ? SNIPER_SPEED
-            : (br.type === 'plasma'
-                ? PLASMA_SPEED
-                : (br.type === 'scatter'
-                    ? SCATTER_SPEED
-                    : (br.type === 'cannon' ? getCannonSpeed() : BULLET_SPEED)));
+          const speed = getProjectileSpeedForBrickType(br.type);
           const aim = computeInterceptPoint(br.x, br.y, target, speed);
           br.aimAngle = Math.atan2(aim.y - br.y, aim.x - br.x);
         }
@@ -2664,6 +2880,7 @@
           if (br.type === 'sniper') cooldown = getEffectiveSniperRate();
           if (br.type === 'scatter') cooldown = getEffectiveScatterRate();
           if (br.type === 'cannon') cooldown = CANNON_FIRE_RATE;
+          if (br.type === 'poison') cooldown = getEffectivePoisonRate();
           br.nextShotAt = now + cooldown * 1000;
         }
       }
@@ -2740,7 +2957,11 @@
           const dx = b.x - p.x, dy = b.y - p.y;
           if (dx * dx + dy * dy <= (b.r + 5) * (b.r + 5)) {
             if (p.type === 'plasma') {
-              applyPlasmaSplash(p.x, p.y, p.splashRadius, p.dmg);
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma');
+              consumed = true;
+              break;
+            } else if (p.type === 'poison') {
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison');
               consumed = true;
               break;
             } else if (p.type === 'sniper') {
@@ -2786,6 +3007,7 @@
         const isSniper = br.type === 'sniper';
         const isScatter = br.type === 'scatter';
         const isCannon = br.type === 'cannon';
+        const isPoison = br.type === 'poison';
         const bx = br.x - br.width / 2;
         const by = br.y - br.height / 2;
 
@@ -2796,9 +3018,11 @@
         ctx.save();
         ctx.translate(br.x, br.y);
         ctx.rotate(br.aimAngle);
-        ctx.fillStyle = isCannon
-          ? '#4a5568'
-          : (isScatter ? '#ff6a00' : (isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626')));
+        ctx.fillStyle = isPoison
+          ? '#171717'
+          : (isCannon
+              ? '#4a5568'
+              : (isScatter ? '#ff6a00' : (isSniper ? '#171717' : (isPlasma ? '#3b2459' : '#262626'))));
         ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
         const barrelLen = isCannon ? 16 : 13;
@@ -2807,7 +3031,9 @@
         ctx.strokeRect(br.height * 0.5 + 3, -barrelThick / 2, barrelLen, barrelThick);
         ctx.restore();
 
-        if (isCannon) {
+        if (isPoison) {
+          ctx.fillStyle = '#d62828';
+        } else if (isCannon) {
           ctx.fillStyle = '#718096';
         } else if (isScatter) {
           ctx.fillStyle = '#ff6a00';
@@ -2820,7 +3046,14 @@
         }
         ctx.fillRect(bx, by, br.width, br.height);
 
-        if (isScatter) {
+        if (isPoison) {
+          // Red and black checkered/corner toxin accents
+          ctx.fillStyle = '#171717';
+          ctx.fillRect(bx, by, br.width * 0.30, br.height * 0.35);
+          ctx.fillRect(bx + br.width * 0.70, by, br.width * 0.30, br.height * 0.35);
+          ctx.fillRect(bx, by + br.height * 0.65, br.width * 0.30, br.height * 0.35);
+          ctx.fillRect(bx + br.width * 0.70, by + br.height * 0.65, br.width * 0.30, br.height * 0.35);
+        } else if (isScatter) {
           // Black corner accents on orange Scatter Brick
           ctx.fillStyle = '#171717';
           ctx.fillRect(bx, by, br.width * 0.28, br.height * 0.32);
@@ -2838,12 +3071,14 @@
         ctx.lineTo(bx + br.width, by + br.height * 0.5);
         ctx.stroke();
 
-        ctx.fillStyle = '#171717';
+        ctx.fillStyle = isPoison ? '#ffffff' : '#171717';
         ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
-        const label = isCannon
-          ? 'CANNON'
-          : (isScatter ? 'SCATTER' : (isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC')));
+        const label = isPoison
+          ? 'POISON'
+          : (isCannon
+              ? 'CANNON'
+              : (isScatter ? 'SCATTER' : (isSniper ? 'SNIPER' : (isPlasma ? 'PLASMA' : 'BASIC'))));
         ctx.fillText(label, br.x, br.y + br.height / 2 + 12);
         ctx.restore();
       }
@@ -2855,17 +3090,44 @@
         ctx.globalAlpha = Math.max(0, 1 - progress);
         ctx.beginPath();
         ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(155, 109, 255, 0.22)';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#6c38d9';
-        ctx.stroke();
+        if (s.style === 'poison') {
+          ctx.fillStyle = 'rgba(214, 40, 40, 0.24)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(155, 109, 255, 0.22)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#6c38d9';
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
       for (const p of bullets) {
         ctx.save();
-        if (p.type === 'plasma') {
+        if (p.type === 'poison') {
+          // Red and black poison orb
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(214, 40, 40, 0.35)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#e63946';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#171717';
+          ctx.fill();
+        } else if (p.type === 'plasma') {
           ctx.beginPath();
           ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(155, 109, 255, 0.35)';
