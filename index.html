@@ -989,7 +989,7 @@
         class="speed-slider"
         min="0.5"
         max="5"
-        step="0.1"
+        step="0.05"
         value="1"
       />
       <div class="speed-scale-ticks">
@@ -1358,9 +1358,10 @@
     }
 
     let keySequenceBuffer = '';
-    window.addEventListener('keydown', (e) => {
-      const tag = document.activeElement ? document.activeElement.tagName : '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    document.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (active && active.isContentEditable)) return;
       if (e.key && e.key.length === 1 && /[0-9]/.test(e.key)) {
         keySequenceBuffer = (keySequenceBuffer + e.key).slice(-CHEAT_CODE_PANEL.length);
         if (keySequenceBuffer === CHEAT_CODE_PANEL) {
@@ -1981,10 +1982,11 @@
     const cheatSpeedReadout = document.getElementById('cheatSpeedReadout');
 
     function setGameSpeed(val) {
-      const clamped = Math.max(0.5, Math.min(5, Number(val) || 1));
-      gameSpeed = +clamped.toFixed(1);
+      const parsed = parseFloat(val);
+      const clamped = Math.max(0.5, Math.min(5, Number.isFinite(parsed) ? parsed : 1));
+      gameSpeed = Math.round(clamped * 20) / 20;
       cheatSpeedSlider.value = String(gameSpeed);
-      cheatSpeedReadout.textContent = gameSpeed.toFixed(1) + 'x';
+      cheatSpeedReadout.textContent = gameSpeed.toFixed(2).replace(/0$/, '') + 'x';
     }
 
     function openFloatingCheatsMenu() {
@@ -3023,9 +3025,4 @@
 
         ctx.beginPath();
         ctx.moveTo(bx + br.width * 0.5, by);
-        ctx.lineTo(bx + br.width * 0.5, by + br.height);
-        ctx.moveTo(bx, by + br.height * 0.5);
-        ctx.lineTo(bx + br.width, by + br.height * 0.5);
-        ctx.stroke();
-
-     
+        ctx.lineTo(bx + br.width * 0.5, by + b
