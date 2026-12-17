@@ -105,6 +105,27 @@
       background: var(--green-hover);
     }
 
+    #activeBuffsBar {
+      position: absolute;
+      left: 10px;
+      top: 52px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 2;
+      pointer-events: none;
+      max-width: 660px;
+    }
+
+    .buff-pill {
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
     #modalBackdrop {
       position: fixed;
       inset: 0;
@@ -404,6 +425,105 @@
       text-align: center;
       line-height: 1.3;
       margin-top: 4px;
+    }
+
+    /* Power Ups Tab Layout (Matching Reference Image UI) */
+    .powerups-wrap {
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .powerups-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .powerup-purchase-card {
+      width: min(380px, 100%);
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+    }
+
+    .powerup-purchase-body {
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .powerup-purchase-body strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .powerup-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .powerup-cards-grid {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .powerup-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .idle-power-card {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .idle-power-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .idle-power-icon-box {
+      width: 64px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .idle-power-desc {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .idle-power-status {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      min-height: 15px;
     }
 
     /* Achievements Tab Layout */
@@ -1010,11 +1130,84 @@
       </div>
     </div>
 
+    <!-- POWER UPS TAB -->
+    <div id="tab-powerups" style="display:none;">
+      <div class="powerups-wrap">
+        <div class="powerups-top-bar">
+          <div class="powerup-purchase-card">
+            <div class="powerup-purchase-body">
+              <strong>Buy Random Power-Up</strong>
+              <span id="powerupPurchaseInfo">Purchases: 0 • Starts at $5,000 (5x/buy, resets on Prestige)</span>
+            </div>
+            <button class="action-btn no-buy" id="buyPowerupBtn">Buy ($5,000)</button>
+          </div>
+
+          <div class="powerup-purchase-card">
+            <div class="powerup-purchase-body">
+              <strong>Demon Core Level</strong>
+              <span id="demonCoreLevelInfo">Level 1 • Blasts 1 dmg/s (scales w/ Prestige Dmg)</span>
+            </div>
+            <button class="action-btn no-buy" id="upgradeDemonCoreBtn">Upgrade ($2,500)</button>
+          </div>
+        </div>
+
+        <div class="powerup-cards-grid">
+          <!-- 1. 150% Money -->
+          <div class="idle-power-card">
+            <div class="idle-power-title">150% MONEY</div>
+            <div class="idle-power-icon-box">
+              <span style="font-size:32px; font-weight:900; color:#45b818; -webkit-text-stroke:1.5px #171717;">$</span>
+            </div>
+            <div class="idle-power-desc">+150% MONEY FOR 30 SECONDS</div>
+            <div class="idle-power-status" id="statusMoney150">Inactive</div>
+          </div>
+
+          <!-- 2. 10x Click Power -->
+          <div class="idle-power-card">
+            <div class="idle-power-title">10X CLICK POWER</div>
+            <div class="idle-power-icon-box">
+              <svg width="34" height="38" viewBox="0 0 28 32" aria-hidden="true">
+                <path d="M10 2v12l-2.5-2a2 2 0 0 0-2.8 2.8L10 21l2 7h10l2-9V13a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0V2a2 2 0 0 0-4 0z" fill="#171717" stroke="#171717" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="idle-power-desc">10X CLICK POWER FOR 30 SECONDS</div>
+            <div class="idle-power-status" id="statusClick10x">Inactive</div>
+          </div>
+
+          <!-- 3. Demon Core -->
+          <div class="idle-power-card">
+            <div class="idle-power-title">DEMON CORE</div>
+            <div class="idle-power-icon-box">
+              <div style="width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 32% 32%, #9be7ff, #1e90ff 65%, #0c4a9e); border:2px solid #171717;"></div>
+            </div>
+            <div class="idle-power-desc" id="descDemonCore">BLASTS EVERY 1S FOR LEVEL DMG (30S)</div>
+            <div class="idle-power-status" id="statusDemonCore">Inactive</div>
+          </div>
+
+          <!-- 4. 2x Gold -->
+          <div class="idle-power-card">
+            <div class="idle-power-title">2X GOLD</div>
+            <div class="idle-power-icon-box">
+              <div style="width:48px; height:24px; background:#f2be00; border:2px solid #171717;"></div>
+            </div>
+            <div class="idle-power-desc">2X GOLD FOR NEXT GOLD BALL</div>
+            <div class="idle-power-status" id="statusGold2x">0x Queued</div>
+          </div>
+        </div>
+
+        <p style="font-weight:700; margin:6px 0 12px;" id="powerupStatsText">
+          Lucky Block cycles every 0.25s (8s solid + 2s fade) • Golden Balls Defeated: 0 • Gold/Kill: 1
+        </p>
+
+        <button class="close-box-btn" id="closeShopPowerups">Close</button>
+      </div>
+    </div>
+
     <!-- ACHIEVEMENTS TAB -->
     <div id="tab-achievements" style="display:none;">
       <div class="achievements-wrap">
         <div class="achievements-header">
-          <div class="achievement-stat-pill" id="achHighestWaveBadge">Highest Wave Completed: 0</div>
+          <div class="achievement-stat-pill" id="achHighestWaveBadge">Highest Level Completed: 0</div>
           <div class="achievement-stat-pill" id="achSkillPointsBadge">Skill Points: 0</div>
           <div class="achievement-stat-pill" id="achGoldBadge">Total Gold Earned: 0</div>
         </div>
@@ -1086,20 +1279,14 @@
         </div>
 
         <div class="prestige-subnote" id="prestigeResetInfo">
-          Prestige resets money, wave, click damage, and bricks to claim Gold.
+          Prestige resets money, wave, click damage, bricks, and power-up purchases to claim Gold.
         </div>
 
         <button class="close-box-btn" id="closeShopPrestige">Close</button>
       </div>
     </div>
 
-    <!-- SECONDARY TABS -->
-    <div id="tab-powerups" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Golden Balls appear every 10th wave with 10x HP and faster movement.</p>
-      <p style="font-weight:700;" id="powerupStatsText">Golden Balls Defeated: 0 • Current Gold Per Golden Kill: 1</p>
-      <button class="close-box-btn" id="closeShopPowerups">Close</button>
-    </div>
-
+    <!-- SKILLS TAB -->
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
       <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
@@ -1153,6 +1340,7 @@
         <button class="hud-btn" id="openSettingsBtn">Settings</button>
       </div>
     </div>
+    <div id="activeBuffsBar"></div>
     <div id="banner"></div>
     <canvas id="c"></canvas>
   </div>
@@ -1162,7 +1350,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v15';
+    const SAVE_KEY = 'click_balls_retro_prestige_v16';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1190,6 +1378,16 @@
     const POISON_FIRE_RATE = 1.35;
     const POISON_BONUS_UPGRADES_MAX = 12; // +20% base to +80% max (+5% each)
     const POISON_SPLASH_RADIUS_PX = 66;
+
+    // Power-Up Lucky Block Constants (ignoring Snowball)
+    const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core'];
+    const POWERUP_CYCLE_SECONDS = 0.25;
+    const POWERUP_SOLID_SECONDS = 8.0;
+    const POWERUP_FADE_SECONDS = 2.0;
+    const POWERUP_TOTAL_LIFETIME = POWERUP_SOLID_SECONDS + POWERUP_FADE_SECONDS; // 10s
+    const POWERUP_BUFF_DURATION = 30.0;
+    const POWERUP_BASE_COST = 5000;
+    const POWERUP_COST_MULT = 5;
 
     const ACHIEVEMENTS = [
       {
@@ -1257,7 +1455,6 @@
       },
     };
 
-    // Uncapped Prestige Doubling Helpers
     function getWaveMoneyBonusForLevel(lvl) {
       return lvl <= 0 ? 0 : 50 * Math.pow(2, lvl - 1);
     }
@@ -1285,6 +1482,17 @@
     let highestWave = 1;
     let highestCompletedWave = 0;
     let waveActive = false;
+
+    // ---------- Power-Up State ----------
+    let powerupPurchases = 0;
+    let demonCoreLevel = 1;
+    let gold2xCharges = 0;
+    let money150TimeLeft = 0;
+    let click10xTimeLeft = 0;
+    let demonCoreTimeLeft = 0;
+    let demonCoreBlastTimer = 0;
+    let luckyCube = null;
+    let luckyCubeSpawnTimer = 6.0;
 
     // ---------- Bricks (Up to 20 Combined) ----------
     let bricks = [];
@@ -1388,7 +1596,9 @@
     }
 
     function getAllMoneyMultiplier() {
-      return 1 + getPrestigeAllMoneyBonusPercent() / 100;
+      const baseMult = 1 + getPrestigeAllMoneyBonusPercent() / 100;
+      const buffMult = money150TimeLeft > 0 ? 2.5 : 1; // +150% money = 2.5x total
+      return baseMult * buffMult;
     }
 
     function getPrestigeFirerateMultiplier() {
@@ -1420,7 +1630,21 @@
     }
 
     function getEffectiveClickDamage() {
-      return damagePerClick * getPrestigeDamageMultiplier();
+      const frenzyMult = click10xTimeLeft > 0 ? 10 : 1;
+      return damagePerClick * getPrestigeDamageMultiplier() * frenzyMult;
+    }
+
+    function getDemonCoreBlastDamage() {
+      // Blasts every second for level amount of damage, affected by prestige multipliers (not firerate)
+      return Math.max(1, Math.round(demonCoreLevel * getPrestigeDamageMultiplier()));
+    }
+
+    function getPowerupPurchaseCost() {
+      return Math.max(1, Math.round(POWERUP_BASE_COST * Math.pow(POWERUP_COST_MULT, powerupPurchases)));
+    }
+
+    function getDemonCoreUpgradeCost() {
+      return Math.max(1, Math.round(2500 * Math.pow(1.65, demonCoreLevel - 1)));
     }
 
     function getEffectiveBasicDamage() {
@@ -1453,7 +1677,9 @@
     }
 
     function getGoldRewardPerGoldenKill() {
-      return 1 + Math.floor(Math.max(0, wave) / 100);
+      const baseGold = 1 + Math.floor(Math.max(0, wave) / 100);
+      const mult = gold2xCharges > 0 ? 2 : 1;
+      return baseGold * mult;
     }
 
     function prestigeWaveMoneyCost() {
@@ -1476,13 +1702,14 @@
     function saveGame() {
       try {
         const brickTypes = bricks.map((b) => b.type);
+        const completedWaveToSave = Math.max(highestCompletedWave, waveActive ? Math.max(0, wave - 1) : wave);
         const data = {
           money,
           moneyRemainder,
           damagePerClick,
           wave: Math.max(0, wave - 1),
-          highestWave,
-          highestCompletedWave,
+          highestWave: Math.max(highestWave, completedWaveToSave + 1),
+          highestCompletedWave: completedWaveToSave,
           brickTypes,
           basicRate,
           basicRateUpgrades,
@@ -1505,6 +1732,12 @@
           poisonDamage,
           poisonDamageUpgrades,
           brickDamageStats,
+          powerupPurchases,
+          demonCoreLevel,
+          gold2xCharges,
+          money150TimeLeft,
+          click10xTimeLeft,
+          demonCoreTimeLeft,
           goldenKills,
           pendingPrestigeGold,
           gold,
@@ -1602,6 +1835,13 @@
           }
         }
 
+        powerupPurchases = Number.isFinite(d.powerupPurchases) ? Math.max(0, Math.floor(d.powerupPurchases)) : 0;
+        demonCoreLevel = Number.isFinite(d.demonCoreLevel) ? Math.max(1, Math.floor(d.demonCoreLevel)) : 1;
+        gold2xCharges = Number.isFinite(d.gold2xCharges) ? Math.max(0, Math.floor(d.gold2xCharges)) : 0;
+        money150TimeLeft = Number.isFinite(d.money150TimeLeft) ? Math.max(0, d.money150TimeLeft) : 0;
+        click10xTimeLeft = Number.isFinite(d.click10xTimeLeft) ? Math.max(0, d.click10xTimeLeft) : 0;
+        demonCoreTimeLeft = Number.isFinite(d.demonCoreTimeLeft) ? Math.max(0, d.demonCoreTimeLeft) : 0;
+
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
@@ -1661,6 +1901,124 @@
       moneyRemainder = exact - whole;
       money += whole;
       return whole;
+    }
+
+    // ---------- Power-Up Activation & Lucky Cube ----------
+    function getPowerupLabel(kind) {
+      if (kind === 'gold_2x') return '2X GOLD';
+      if (kind === 'money_150') return '150% MONEY';
+      if (kind === 'click_10x') return '10X CLICK POWER';
+      return 'DEMON CORE';
+    }
+
+    function activatePowerup(kind) {
+      if (kind === 'gold_2x') {
+        gold2xCharges += 1;
+        showBanner('Power-Up: 2x Gold for next Golden Ball!');
+      } else if (kind === 'money_150') {
+        money150TimeLeft = POWERUP_BUFF_DURATION;
+        showBanner('Power-Up: +150% Money for 30s!');
+      } else if (kind === 'click_10x') {
+        click10xTimeLeft = POWERUP_BUFF_DURATION;
+        showBanner('Power-Up: 10x Click Power for 30s!');
+      } else if (kind === 'demon_core') {
+        demonCoreTimeLeft = POWERUP_BUFF_DURATION;
+        demonCoreBlastTimer = 1.0;
+        showBanner('Power-Up: Demon Core (' + getDemonCoreBlastDamage() + ' dmg/s) for 30s!');
+      }
+      saveGame();
+      updateHud();
+    }
+
+    function spawnLuckyCube() {
+      const size = 56;
+      const minX = 80;
+      const maxX = canvas.width - 80;
+      const minY = 120;
+      const maxY = canvas.height - BOTTOM_CLEARANCE - 70;
+      const startIndex = Math.floor(Math.random() * POWERUP_POOL.length);
+
+      luckyCube = {
+        x: minX + Math.random() * Math.max(20, maxX - minX),
+        y: minY + Math.random() * Math.max(20, maxY - minY),
+        size,
+        age: 0,
+        cycleTimer: 0,
+        poolIndex: startIndex,
+      };
+    }
+
+    function triggerDemonCoreBlast() {
+      const dmg = getDemonCoreBlastDamage();
+      let hitAny = false;
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        if (b.dying) continue;
+        hitAny = true;
+        splashEffects.push({
+          x: b.x,
+          y: b.y,
+          maxRadius: b.r + 18,
+          age: 0,
+          duration: 0.22,
+          style: 'demon',
+        });
+        applyDamageToBall(b, dmg, null);
+      }
+      if (!hitAny) {
+        splashEffects.push({
+          x: canvas.width / 2,
+          y: (canvas.height - BOTTOM_CLEARANCE) / 2,
+          maxRadius: 90,
+          age: 0,
+          duration: 0.25,
+          style: 'demon',
+        });
+      }
+    }
+
+    function updatePowerups(dt) {
+      let buffsChanged = false;
+
+      if (money150TimeLeft > 0) {
+        money150TimeLeft = Math.max(0, money150TimeLeft - dt);
+        buffsChanged = true;
+      }
+      if (click10xTimeLeft > 0) {
+        click10xTimeLeft = Math.max(0, click10xTimeLeft - dt);
+        buffsChanged = true;
+      }
+      if (demonCoreTimeLeft > 0) {
+        demonCoreTimeLeft = Math.max(0, demonCoreTimeLeft - dt);
+        demonCoreBlastTimer -= dt;
+        if (demonCoreBlastTimer <= 0) {
+          demonCoreBlastTimer += 1.0;
+          triggerDemonCoreBlast();
+        }
+        buffsChanged = true;
+      }
+
+      if (luckyCube) {
+        luckyCube.age += dt;
+        luckyCube.cycleTimer += dt;
+        if (luckyCube.cycleTimer >= POWERUP_CYCLE_SECONDS) {
+          luckyCube.cycleTimer %= POWERUP_CYCLE_SECONDS;
+          luckyCube.poolIndex = (luckyCube.poolIndex + 1) % POWERUP_POOL.length;
+        }
+        if (luckyCube.age >= POWERUP_TOTAL_LIFETIME) {
+          luckyCube = null;
+          luckyCubeSpawnTimer = 9.0;
+        }
+      } else {
+        luckyCubeSpawnTimer -= dt;
+        if (luckyCubeSpawnTimer <= 0) {
+          spawnLuckyCube();
+        }
+      }
+
+      if (buffsChanged) {
+        renderActiveBuffsBar();
+      }
     }
 
     // ---------- Arena & Ball Spawning ----------
@@ -1865,6 +2223,9 @@
 
         if (b.isGolden) {
           const rewardGold = getGoldRewardPerGoldenKill();
+          if (gold2xCharges > 0) {
+            gold2xCharges -= 1;
+          }
           goldenKills += 1;
           pendingPrestigeGold += rewardGold;
           saveGame();
@@ -1903,6 +2264,18 @@
       const scaleY = canvas.height / (rect.height || ARENA_H);
       const mx = (e.clientX - rect.left) * scaleX;
       const my = (e.clientY - rect.top) * scaleY;
+
+      if (luckyCube) {
+        const half = luckyCube.size / 2 + 6;
+        if (Math.abs(mx - luckyCube.x) <= half && Math.abs(my - luckyCube.y) <= half) {
+          const pickedKind = POWERUP_POOL[luckyCube.poolIndex % POWERUP_POOL.length];
+          luckyCube = null;
+          luckyCubeSpawnTimer = 9.0;
+          activatePowerup(pickedKind);
+          return;
+        }
+      }
+
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         if (b.dying) continue;
@@ -2153,6 +2526,16 @@
       bullets = [];
       splashEffects = [];
       balls = [];
+      luckyCube = null;
+      luckyCubeSpawnTimer = 6.0;
+
+      // Reset power-up purchases and active buffs on prestige
+      powerupPurchases = 0;
+      gold2xCharges = 0;
+      money150TimeLeft = 0;
+      click10xTimeLeft = 0;
+      demonCoreTimeLeft = 0;
+      demonCoreBlastTimer = 0;
 
       basicRate = 0.80;
       basicRateUpgrades = 0;
@@ -2356,7 +2739,7 @@
         body.className = 'achievement-body';
         body.innerHTML =
           '<strong>' + ach.title + '</strong>' +
-          '<div>Reach &amp; clear Wave ' + ach.targetWave.toLocaleString() + '</div>' +
+          '<div>Complete Wave ' + ach.targetWave.toLocaleString() + '</div>' +
           '<div class="achievement-reward">Reward: ' + ach.rewardText + '</div>' +
           '<div class="achievement-progress">Progress: ' + formatCompactNumber(clampedProg) + ' / ' + ach.targetWave.toLocaleString() + '</div>';
 
@@ -2493,6 +2876,9 @@
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
+
+    const buyPowerupBtn = document.getElementById('buyPowerupBtn');
+    const upgradeDemonCoreBtn = document.getElementById('upgradeDemonCoreBtn');
 
     const prestigeNextHint = document.getElementById('prestigeNextHint');
     const claimGoldLabel = document.getElementById('claimGoldLabel');
@@ -2862,6 +3248,29 @@
       styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
       noteDmg.textContent = 'Base +1 click damage • Prestige mult: ' + getPrestigeDamageMultiplier() + 'x';
 
+      // Power-Ups Tab UI
+      const puCost = getPowerupPurchaseCost();
+      document.getElementById('powerupPurchaseInfo').textContent =
+        'Purchases: ' + powerupPurchases + ' • Starts at $5,000 (5x/buy, resets on Prestige)';
+      styleActionButton(buyPowerupBtn, money >= puCost, 'Buy ($' + formatCompactNumber(puCost) + ')');
+
+      const dcBlast = getDemonCoreBlastDamage();
+      const dcCost = getDemonCoreUpgradeCost();
+      document.getElementById('demonCoreLevelInfo').textContent =
+        'Level ' + demonCoreLevel + ' • Blasts ' + formatCompactNumber(dcBlast) + ' dmg/s (no firerate scale)';
+      styleActionButton(upgradeDemonCoreBtn, gold >= dcCost, 'Upgrade (' + formatCompactNumber(dcCost) + ' GOLD)');
+
+      document.getElementById('descDemonCore').textContent =
+        'BLASTS EVERY 1S FOR ' + formatCompactNumber(dcBlast) + ' DMG (30S)';
+      document.getElementById('statusMoney150').textContent =
+        money150TimeLeft > 0 ? 'Active (' + money150TimeLeft.toFixed(1) + 's left)' : 'Inactive';
+      document.getElementById('statusClick10x').textContent =
+        click10xTimeLeft > 0 ? 'Active (' + click10xTimeLeft.toFixed(1) + 's left)' : 'Inactive';
+      document.getElementById('statusDemonCore').textContent =
+        demonCoreTimeLeft > 0 ? 'Active (' + demonCoreTimeLeft.toFixed(1) + 's left)' : 'Inactive';
+      document.getElementById('statusGold2x').textContent =
+        gold2xCharges > 0 ? gold2xCharges + 'x Queued for Next Gold Ball' : '0x Queued';
+
       const currentGoldPerKill = getGoldRewardPerGoldenKill();
       const nextMilestoneWave = (Math.floor(Math.max(0, wave) / 100) + 1) * 100;
       const wavesUntilNextTier = Math.max(0, nextMilestoneWave - Math.max(1, wave));
@@ -2879,7 +3288,6 @@
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
       prestigeGoldDisplay.textContent = String(gold);
 
-      // Wave Money Bonus (Uncapped)
       const waveBonusPct = getPrestigeWaveMoneyBonusPercent();
       prestigeWaveMoneyBonusText.textContent = '+' + formatCompactNumber(waveBonusPct) + '% Wave Bonus';
       prestigeWaveMoneyLevelEl.textContent =
@@ -2892,7 +3300,6 @@
         '+' + formatCompactNumber(nextWaveBonus) + '% • ' + formatCompactNumber(wmCost) + ' GOLD'
       );
 
-      // All Money Bonus (Uncapped)
       const allBonusPct = getPrestigeAllMoneyBonusPercent();
       prestigeAllMoneyBonusText.textContent = '+' + formatCompactNumber(allBonusPct) + '% All Money';
       prestigeAllMoneyLevelEl.textContent =
@@ -2905,13 +3312,11 @@
         '+' + formatCompactNumber(nextAllBonus) + '% • ' + formatCompactNumber(amCost) + ' GOLD'
       );
 
-      // 2x Damage (Uncapped)
       const dCost = prestigeDamageCost();
       prestigeDmgLevelEl.textContent =
         'Level ' + prestigeDmgLevel + ' (' + formatCompactNumber(getPrestigeDamageMultiplier()) + 'x)';
       styleActionButton(buyPrestigeDmg, gold >= dCost, formatCompactNumber(dCost) + ' GOLD');
 
-      // Firerate Speed (Uncapped)
       const frMult = getPrestigeFirerateMultiplier();
       const cdPct = (frMult * 100).toFixed(frMult < 0.1 ? 2 : 1).replace(/\.0$/, '');
       const speedMult = (1 / frMult).toFixed(2);
@@ -2927,13 +3332,39 @@
       );
 
       document.getElementById('powerupStatsText').textContent =
-        'Golden Balls Defeated: ' + goldenKills + ' • Current Gold Per Golden Kill: ' + currentGoldPerKill;
+        'Lucky Block cycles every 0.25s (8s solid + 2s fade) • Golden Balls Defeated: ' +
+        goldenKills +
+        ' • Current Gold Per Golden Kill: ' +
+        currentGoldPerKill;
       document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
       document.getElementById('skillPointsText').textContent = 'Skill Points Owned: ' + formatCompactNumber(skillPoints);
 
       renderAchievementsTab();
       refreshBrickInfoModal();
     }
+
+    buyPowerupBtn.addEventListener('click', () => {
+      const cost = getPowerupPurchaseCost();
+      if (money < cost) return;
+      money -= cost;
+      powerupPurchases += 1;
+      const pickedKind = POWERUP_POOL[Math.floor(Math.random() * POWERUP_POOL.length)];
+      activatePowerup(pickedKind);
+      saveGame();
+      refreshShopModal();
+      updateHud();
+    });
+
+    upgradeDemonCoreBtn.addEventListener('click', () => {
+      const cost = getDemonCoreUpgradeCost();
+      if (gold < cost) return;
+      gold -= cost;
+      demonCoreLevel += 1;
+      saveGame();
+      refreshShopModal();
+      updateHud();
+      showBanner('Demon Core upgraded to Level ' + demonCoreLevel + '!');
+    });
 
     buyBasicBrick.addEventListener('click', () => {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
@@ -3277,11 +3708,113 @@
       updateHud();
     });
 
-    // ---------- HUD ----------
+    // ---------- HUD & Buffs ----------
+    const activeBuffsBar = document.getElementById('activeBuffsBar');
+
+    function renderActiveBuffsBar() {
+      const pills = [];
+      if (money150TimeLeft > 0) {
+        pills.push('💰 150% Money: ' + money150TimeLeft.toFixed(1) + 's');
+      }
+      if (click10xTimeLeft > 0) {
+        pills.push('👆 10x Click: ' + click10xTimeLeft.toFixed(1) + 's');
+      }
+      if (demonCoreTimeLeft > 0) {
+        pills.push('⚛️ Demon Core (' + getDemonCoreBlastDamage() + '/s): ' + demonCoreTimeLeft.toFixed(1) + 's');
+      }
+      if (gold2xCharges > 0) {
+        pills.push('🪙 2x Gold: ' + gold2xCharges + 'x Next');
+      }
+
+      activeBuffsBar.innerHTML = '';
+      for (const text of pills) {
+        const div = document.createElement('div');
+        div.className = 'buff-pill';
+        div.textContent = text;
+        activeBuffsBar.appendChild(div);
+      }
+    }
+
     function updateHud() {
       document.getElementById('wave').textContent = Math.max(1, wave);
-      document.getElementById('money').textContent = '$' + money;
+      document.getElementById('money').textContent = '$' + formatCompactNumber(money);
+      renderActiveBuffsBar();
       if (shopModal.style.display === 'block') refreshShopModal();
+    }
+
+    function drawLuckyCube() {
+      if (!luckyCube) return;
+      const half = luckyCube.size / 2;
+      const kind = POWERUP_POOL[luckyCube.poolIndex % POWERUP_POOL.length];
+
+      let alpha = 1;
+      if (luckyCube.age > POWERUP_SOLID_SECONDS) {
+        const fadeProgress = (luckyCube.age - POWERUP_SOLID_SECONDS) / POWERUP_FADE_SECONDS;
+        alpha = Math.max(0, 1 - fadeProgress);
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(luckyCube.x, luckyCube.y);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(23, 23, 23, 0.25)';
+      ctx.fillRect(-half + 3, -half + 4, luckyCube.size, luckyCube.size);
+
+      // Idle Breakout style power-up cube
+      ctx.fillStyle = '#e6e7e9';
+      ctx.fillRect(-half, -half, luckyCube.size, luckyCube.size);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#171717';
+      ctx.strokeRect(-half, -half, luckyCube.size, luckyCube.size);
+
+      // Inner icon per power-up
+      if (kind === 'gold_2x') {
+        ctx.fillStyle = '#f2be00';
+        ctx.fillRect(-16, -9, 32, 14);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#171717';
+        ctx.strokeRect(-16, -9, 32, 14);
+      } else if (kind === 'money_150') {
+        ctx.font = '900 22px "Trebuchet MS", sans-serif';
+        ctx.fillStyle = '#45b818';
+        ctx.strokeStyle = '#171717';
+        ctx.lineWidth = 2;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeText('$', 0, -1);
+        ctx.fillText('$', 0, -1);
+      } else if (kind === 'click_10x') {
+        ctx.fillStyle = '#171717';
+        ctx.beginPath();
+        ctx.arc(0, -2, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 'demon_core') {
+        const grad = ctx.createRadialGradient(-3, -4, 1, 0, -2, 11);
+        grad.addColorStop(0, '#9be7ff');
+        grad.addColorStop(0.65, '#1e90ff');
+        grad.addColorStop(1, '#0c4a9e');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, -2, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#171717';
+        ctx.stroke();
+      }
+
+      // Short label at bottom of cube
+      ctx.font = '900 8px system-ui';
+      ctx.fillStyle = '#171717';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(getPowerupLabel(kind), 0, half - 3);
+
+      ctx.restore();
     }
 
     // ---------- Main Loop ----------
@@ -3301,6 +3834,7 @@
         startWave();
       }
 
+      updatePowerups(dt);
       updateBalls(dt);
 
       let livingBalls = 0;
@@ -3502,14 +4036,12 @@
         ctx.fillRect(bx, by, br.width, br.height);
 
         if (isPoison) {
-          // Red and black checkered/corner toxin accents
           ctx.fillStyle = '#171717';
           ctx.fillRect(bx, by, br.width * 0.30, br.height * 0.35);
           ctx.fillRect(bx + br.width * 0.70, by, br.width * 0.30, br.height * 0.35);
           ctx.fillRect(bx, by + br.height * 0.65, br.width * 0.30, br.height * 0.35);
           ctx.fillRect(bx + br.width * 0.70, by + br.height * 0.65, br.width * 0.30, br.height * 0.35);
         } else if (isScatter) {
-          // Black corner accents on orange Scatter Brick
           ctx.fillStyle = '#171717';
           ctx.fillRect(bx, by, br.width * 0.28, br.height * 0.32);
           ctx.fillRect(bx + br.width * 0.72, by + br.height * 0.68, br.width * 0.28, br.height * 0.32);
@@ -3551,6 +4083,12 @@
           ctx.lineWidth = 2.5;
           ctx.strokeStyle = '#171717';
           ctx.stroke();
+        } else if (s.style === 'demon') {
+          ctx.fillStyle = 'rgba(30, 144, 255, 0.24)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#0c4a9e';
+          ctx.stroke();
         } else {
           ctx.fillStyle = 'rgba(155, 109, 255, 0.22)';
           ctx.fill();
@@ -3564,7 +4102,6 @@
       for (const p of bullets) {
         ctx.save();
         if (p.type === 'poison') {
-          // Red and black poison orb
           ctx.beginPath();
           ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(214, 40, 40, 0.35)';
@@ -3617,7 +4154,6 @@
           ctx.closePath();
           ctx.fill();
         } else if (p.type === 'scatter') {
-          // Orange and black cluster pellet
           ctx.beginPath();
           ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
           ctx.fillStyle = '#ff6a00';
@@ -3631,7 +4167,6 @@
           ctx.fillStyle = '#171717';
           ctx.fill();
         } else if (p.type === 'cannon') {
-          // Heavy bouncing cannonball with remaining-time indicator ring
           const lifeRatio = Math.max(0, Math.min(1, p.life / CANNON_LIFE_SECONDS));
           ctx.beginPath();
           ctx.arc(p.x, p.y, 10.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lifeRatio);
@@ -3675,6 +4210,8 @@
         }
         ctx.restore();
       }
+
+      drawLuckyCube();
 
       for (const b of balls) {
         let r = b.r;
