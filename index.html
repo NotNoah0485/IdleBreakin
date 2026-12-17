@@ -517,109 +517,6 @@
       color: #8c1d18;
     }
 
-    /* Compact Floating Cheats Panel on Right Side */
-    #floatingCheatsPanel {
-      position: fixed;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 224px;
-      background: var(--panel-cream);
-      border: 2px solid var(--border);
-      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
-      padding: 10px 12px 12px;
-      z-index: 6;
-      display: none;
-    }
-
-    .floating-cheats-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-    }
-
-    .floating-cheats-title {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .floating-close-x {
-      width: 22px;
-      height: 22px;
-      border: 2px solid var(--border);
-      background: var(--row-grey);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 900;
-      line-height: 1;
-      padding: 0;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .floating-close-x:hover {
-      background: var(--warn-red);
-      color: #fff;
-    }
-
-    .floating-cheat-btn {
-      width: 100%;
-      border: 2px solid var(--border);
-      background: var(--green-buy);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      padding: 7px 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-
-    .floating-cheat-btn:hover {
-      background: var(--green-hover);
-    }
-
-    .speed-control-box {
-      border: 2px solid var(--border);
-      background: var(--row-grey);
-      padding: 8px;
-      margin-top: 2px;
-    }
-
-    .speed-control-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 900;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .speed-slider {
-      width: 100%;
-      accent-color: var(--ink);
-      cursor: pointer;
-      margin: 2px 0;
-    }
-
-    .speed-scale-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
     #banner {
       position: absolute;
       left: 50%;
@@ -638,6 +535,43 @@
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
       white-space: nowrap;
     }
+  
+    .time-control-box {
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .time-control-title {
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .time-speed-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .time-speed-btn {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      color: var(--ink);
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .time-speed-btn:hover,
+    .time-speed-btn.active {
+      background: var(--green-buy);
+    }
+
   </style>
 </head>
 <body>
@@ -967,36 +901,19 @@
         <div class="cheat-status" id="cheatStatus"></div>
       </div>
 
-      <button class="close-box-btn" id="closeSettingsBtn">Close</button>
-    </div>
-  </div>
 
-  <div id="floatingCheatsPanel" aria-label="Cheats Menu">
-    <div class="floating-cheats-header">
-      <span class="floating-cheats-title">Cheats</span>
-      <button type="button" class="floating-close-x" id="closeFloatingCheatsBtn" title="Close Cheats">&times;</button>
-    </div>
-    <button type="button" class="floating-cheat-btn" id="cheatAdd10BMoneyBtn">+$10,000,000,000 Money</button>
-    <button type="button" class="floating-cheat-btn" id="cheatAdd10BGoldBtn">+10,000,000,000 Gold</button>
-    <div class="speed-control-box">
-      <div class="speed-control-top">
-        <span>Game Speed</span>
-        <span id="cheatSpeedReadout">1.0x</span>
+      <div class="time-control-box" id="timeControlBox">
+        <div class="time-control-title">Game Speed: <span id="gameSpeedReadout">1x</span></div>
+        <div class="time-speed-buttons" id="gameSpeedButtons">
+          <button type="button" class="time-speed-btn" data-speed="0.5">0.5x</button>
+          <button type="button" class="time-speed-btn active" data-speed="1">1x</button>
+          <button type="button" class="time-speed-btn" data-speed="2">2x</button>
+          <button type="button" class="time-speed-btn" data-speed="3">3x</button>
+          <button type="button" class="time-speed-btn" data-speed="5">5x</button>
+        </div>
       </div>
-      <input
-        type="range"
-        id="cheatSpeedSlider"
-        class="speed-slider"
-        min="0.5"
-        max="5"
-        step="0.05"
-        value="1"
-      />
-      <div class="speed-scale-ticks">
-        <span>0.5x</span>
-        <span>2.5x</span>
-        <span>5x</span>
-      </div>
+
+      <button class="close-box-btn" id="closeSettingsBtn">Close</button>
     </div>
   </div>
 
@@ -1020,13 +937,11 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v14';
+    const SAVE_KEY = 'click_balls_retro_prestige_v13';
     const ARENA_W = 1000;
     const ARENA_H = 650;
-    const CHEAT_CODE_PANEL = '736457';
-    const TEN_BILLION = 10000000000;
-    let gameSpeed = 1.0;
-
+    const CHEAT_CODE_INF = '0485';
+    let gameSpeed = 1;
     const MAX_TOTAL_BRICKS = 20;
     const BRICK_W = 74;
     const BRICK_H = 42;
@@ -1046,36 +961,20 @@
     const CANNON_SPEED_UPGRADES_MAX = 8;
     const CANNON_LIFE_SECONDS = 3.0;
 
-    // ---------- DOM References ----------
-    const modalBackdrop = document.getElementById('modalBackdrop');
-    const shopModal = document.getElementById('shopModal');
-    const settingsModal = document.getElementById('settingsModal');
-    const openShopBtn = document.getElementById('openShopBtn');
-    const openSettingsBtn = document.getElementById('openSettingsBtn');
-    const tabButtons = document.querySelectorAll('.tab-btn');
+    // Uncapped Prestige Doubling Helpers
+    function getWaveMoneyBonusForLevel(lvl) {
+      return lvl <= 0 ? 0 : 50 * Math.pow(2, lvl - 1);
+    }
 
-    const tabPanels = {
-      upgrades: document.getElementById('tab-upgrades'),
-      prestige: document.getElementById('tab-prestige'),
-      powerups: document.getElementById('tab-powerups'),
-      achievements: document.getElementById('tab-achievements'),
-      skills: document.getElementById('tab-skills'),
-    };
+    function getAllMoneyBonusForLevel(lvl) {
+      return lvl <= 0 ? 0 : 20 * Math.pow(2, lvl - 1);
+    }
 
-    const cheatCodeInput = document.getElementById('cheatCodeInput');
-    const cheatSubmitBtn = document.getElementById('cheatSubmitBtn');
-    const cheatStatus = document.getElementById('cheatStatus');
-
-    const floatingCheatsPanel = document.getElementById('floatingCheatsPanel');
-    const closeFloatingCheatsBtn = document.getElementById('closeFloatingCheatsBtn');
-    const cheatAdd10BMoneyBtn = document.getElementById('cheatAdd10BMoneyBtn');
-    const cheatAdd10BGoldBtn = document.getElementById('cheatAdd10BGoldBtn');
-    const cheatSpeedSlider = document.getElementById('cheatSpeedSlider');
-    const cheatSpeedReadout = document.getElementById('cheatSpeedReadout');
-
-    const bannerEl = document.getElementById('banner');
-    const waveEl = document.getElementById('wave');
-    const moneyEl = document.getElementById('money');
+    function resize() {
+      canvas.width = ARENA_W;
+      canvas.height = ARENA_H;
+      repositionBricks();
+    }
 
     // ---------- Main Run State ----------
     let money = 0;
@@ -1090,6 +989,7 @@
     let highestWave = 1;
     let waveActive = false;
 
+    // ---------- Bricks (Basic + Plasma + Sniper, Max 12 Combined) ----------
     let bricks = [];
 
     let basicRate = 0.80;
@@ -1122,6 +1022,7 @@
     let deleteScatterArmedUntil = 0;
     let deleteCannonArmedUntil = 0;
 
+    // ---------- Golden Ball & Prestige State ----------
     let goldenKills = 0;
     let pendingPrestigeGold = 0;
     let gold = 0;
@@ -1132,14 +1033,6 @@
     let prestigeFirerateLevel = 0;
 
     const normalColors = ['#d9483b', '#e68a1e', '#2a8c82', '#7a49b8', '#c9428c', '#2574a9'];
-
-    function getWaveMoneyBonusForLevel(lvl) {
-      return lvl <= 0 ? 0 : 50 * Math.pow(2, lvl - 1);
-    }
-
-    function getAllMoneyBonusForLevel(lvl) {
-      return lvl <= 0 ? 0 : 20 * Math.pow(2, lvl - 1);
-    }
 
     function countBricksByType(type) {
       let n = 0;
@@ -1250,21 +1143,6 @@
 
     function prestigeFirerateCost() {
       return 5 * Math.pow(2, prestigeFirerateLevel);
-    }
-
-    // ---------- Banner & HUD ----------
-    let bannerTimer = 0;
-    function showBanner(text) {
-      if (!bannerEl) return;
-      bannerEl.textContent = text;
-      bannerEl.style.opacity = '1';
-      bannerTimer = 1.65;
-    }
-
-    function updateHud() {
-      if (waveEl) waveEl.textContent = String(Math.max(1, wave));
-      if (moneyEl) moneyEl.textContent = '$' + money;
-      if (shopModal && shopModal.style.display === 'block') refreshShopModal();
     }
 
     // ---------- Save / Load ----------
@@ -1395,61 +1273,21 @@
       }
     }
 
-    // ---------- Bricks Along Bottom ----------
-    function repositionBricks() {
-      if (bricks.length === 0) return;
-      const gap = 6;
-      const maxRowWidth = canvas.width - 24;
-      const rawStep = BRICK_W + gap;
-      const neededWidth = bricks.length * rawStep - gap;
-      const scale = neededWidth > maxRowWidth ? maxRowWidth / neededWidth : 1;
-      const bw = BRICK_W * scale;
-      const bgap = gap * scale;
-      const step = bw + bgap;
-      const totalWidth = bricks.length * step - bgap;
-      const startX = (canvas.width - totalWidth) / 2 + bw / 2;
-      const y = canvas.height - BRICK_H / 2 - 24;
+    window.addEventListener('pagehide', saveGame);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveGame();
+    });
 
-      for (let i = 0; i < bricks.length; i++) {
-        bricks[i].x = startX + i * step;
-        bricks[i].y = y;
-        bricks[i].width = bw;
-        bricks[i].height = BRICK_H;
-      }
+    // ---------- Banner ----------
+    const bannerEl = document.getElementById('banner');
+    let bannerTimer = 0;
+    function showBanner(text) {
+      bannerEl.textContent = text;
+      bannerEl.style.opacity = '1';
+      bannerTimer = 1.65;
     }
 
-    function createBrick(type) {
-      if (bricks.length >= MAX_TOTAL_BRICKS) return;
-      bricks.push({
-        type,
-        x: canvas.width / 2,
-        y: canvas.height - BRICK_H / 2 - 24,
-        width: BRICK_W,
-        height: BRICK_H,
-        aimAngle: -Math.PI / 2,
-        nextShotAt: performance.now() + 200,
-      });
-      repositionBricks();
-    }
-
-    function deleteOneBrickOfType(type) {
-      for (let i = bricks.length - 1; i >= 0; i--) {
-        if (bricks[i].type === type) {
-          bricks.splice(i, 1);
-          repositionBricks();
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function resize() {
-      canvas.width = ARENA_W;
-      canvas.height = ARENA_H;
-      repositionBricks();
-    }
-
-    // ---------- Money & Arena ----------
+    // ---------- Money ----------
     function awardMoney(baseAmount, isWaveBonus = false) {
       if (baseAmount <= 0) return 0;
       const waveMult = isWaveBonus ? getWaveMoneyMultiplier() : 1;
@@ -1460,6 +1298,7 @@
       return whole;
     }
 
+    // ---------- Arena & Ball Spawning ----------
     function getArenaBounds(r) {
       const minX = Math.min(r + 12, canvas.width * 0.5);
       const maxX = Math.max(minX + 10, canvas.width - r - 12);
@@ -1521,6 +1360,9 @@
     }
 
     function getBlackBallCycleInfo(w) {
+      // Every 100 waves starting at 100 adds 1 Black Ball.
+      // At wave 1000, cycle resets back to 0 (and 1000 = 0 in cycle) with 3x health;
+      // at 2000 restarts again with 4x health, etc.
       const cycleIndex = Math.floor(Math.max(0, w) / 1000);
       const waveInCycle = Math.max(0, w) % 1000;
       const blackBallCount = Math.floor(waveInCycle / 100);
@@ -1561,10 +1403,13 @@
     }
 
     function hpRangeForWave(w) {
+      // Linear progression + linear +50% (+0.50) every 100 waves
       const hundredSteps = Math.floor(Math.max(0, w - 1) / 100);
       const linearHundredMult = 1 + hundredSteps * 0.5;
+
       const linearMin = 1 + (w - 1) * (49 / 49);
       const linearMax = 3 + (w - 1) * (77 / 49);
+
       const minHp = Math.max(1, Math.round(linearMin * linearHundredMult));
       const maxHp = Math.max(minHp, Math.round(linearMax * linearHundredMult));
       return { minHp, maxHp, linearHundredMult };
@@ -1611,6 +1456,7 @@
       waveActive = false;
       const earned = awardMoney(waveClearBonus(wave), true);
       saveGame();
+
       showBanner('Wave ' + wave + ' Cleared! +$' + earned);
       startWave();
     }
@@ -1680,6 +1526,7 @@
       }
     }
 
+    // ---------- Click Input ----------
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / (rect.width || ARENA_W);
@@ -1695,6 +1542,54 @@
         }
       }
     });
+
+    // ---------- Bricks Along Bottom (Up to 12) ----------
+    function repositionBricks() {
+      if (bricks.length === 0) return;
+      const gap = 6;
+      const maxRowWidth = canvas.width - 24;
+      const rawStep = BRICK_W + gap;
+      const neededWidth = bricks.length * rawStep - gap;
+      const scale = neededWidth > maxRowWidth ? maxRowWidth / neededWidth : 1;
+      const bw = BRICK_W * scale;
+      const bgap = gap * scale;
+      const step = bw + bgap;
+      const totalWidth = bricks.length * step - bgap;
+      const startX = (canvas.width - totalWidth) / 2 + bw / 2;
+      const y = canvas.height - BRICK_H / 2 - 24;
+
+      for (let i = 0; i < bricks.length; i++) {
+        bricks[i].x = startX + i * step;
+        bricks[i].y = y;
+        bricks[i].width = bw;
+        bricks[i].height = BRICK_H;
+      }
+    }
+
+    function createBrick(type) {
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      bricks.push({
+        type,
+        x: canvas.width / 2,
+        y: canvas.height - BRICK_H / 2 - 24,
+        width: BRICK_W,
+        height: BRICK_H,
+        aimAngle: -Math.PI / 2,
+        nextShotAt: performance.now() + 200,
+      });
+      repositionBricks();
+    }
+
+    function deleteOneBrickOfType(type) {
+      for (let i = bricks.length - 1; i >= 0; i--) {
+        if (bricks[i].type === type) {
+          bricks.splice(i, 1);
+          repositionBricks();
+          return true;
+        }
+      }
+      return false;
+    }
 
     function pickTarget(brick) {
       let best = null;
@@ -1862,7 +1757,65 @@
       p.life = Math.max(p.life, 1.4);
     }
 
+    // ---------- Prestige Reset ----------
+    function performPrestigeClaim() {
+      if (pendingPrestigeGold <= 0) return;
+
+      gold += pendingPrestigeGold;
+      totalGoldEarned += pendingPrestigeGold;
+      pendingPrestigeGold = 0;
+
+      money = 0;
+      moneyRemainder = 0;
+      damagePerClick = 1;
+      wave = 0;
+      waveActive = false;
+      bricks = [];
+      bullets = [];
+      splashEffects = [];
+      balls = [];
+
+      basicRate = 0.80;
+      basicRateUpgrades = 0;
+      basicDamage = 1;
+      basicDamageUpgrades = 0;
+      plasmaRangeUpgrades = 0;
+      plasmaDamage = 3;
+      plasmaDamageUpgrades = 0;
+      sniperRate = 1.20;
+      sniperRateUpgrades = 0;
+      sniperDamage = 4;
+      sniperDamageUpgrades = 0;
+      scatterClusterUpgrades = 0;
+      scatterDamage = 2;
+      scatterDamageUpgrades = 0;
+      cannonSpeedUpgrades = 0;
+      cannonDamage = 10;
+      cannonDamageUpgrades = 0;
+
+      saveGame();
+      startWave();
+      refreshShopModal();
+      updateHud();
+      showBanner('Prestige Complete! Gold claimed and progress reset.');
+    }
+
     // ---------- Modals & Tabs ----------
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const shopModal = document.getElementById('shopModal');
+    const settingsModal = document.getElementById('settingsModal');
+    const openShopBtn = document.getElementById('openShopBtn');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+
+    const tabPanels = {
+      upgrades: document.getElementById('tab-upgrades'),
+      prestige: document.getElementById('tab-prestige'),
+      powerups: document.getElementById('tab-powerups'),
+      achievements: document.getElementById('tab-achievements'),
+      skills: document.getElementById('tab-skills'),
+    };
+
     function closeAllModals() {
       modalBackdrop.style.display = 'none';
       shopModal.style.display = 'none';
@@ -1914,52 +1867,39 @@
       btn.addEventListener('click', () => setShopTab(btn.dataset.tab));
     });
 
-    // ---------- Floating Cheats Menu & Code 736457 ----------
-    function setGameSpeed(val) {
-      const parsed = parseFloat(val);
-      const clamped = Math.max(0.5, Math.min(5, Number.isFinite(parsed) ? parsed : 1));
-      gameSpeed = Math.round(clamped * 20) / 20;
-      cheatSpeedSlider.value = String(gameSpeed);
-      cheatSpeedReadout.textContent = gameSpeed.toFixed(2).replace(/0$/, '') + 'x';
+    // ---------- Cheats Sub-Menu ----------
+    const cheatCodeInput = document.getElementById('cheatCodeInput');
+    const cheatSubmitBtn = document.getElementById('cheatSubmitBtn');
+    const cheatStatus = document.getElementById('cheatStatus');
+
+    function setGameSpeed(speedVal) {
+      const allowed = [0.5, 1, 2, 3, 5];
+      gameSpeed = allowed.includes(speedVal) ? speedVal : 1;
+      const readout = document.getElementById('gameSpeedReadout');
+      if (readout) readout.textContent = gameSpeed + 'x';
+      document.querySelectorAll('.time-speed-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.speed) === gameSpeed);
+      });
     }
 
-    function openFloatingCheatsMenu() {
-      closeAllModals();
-      floatingCheatsPanel.style.display = 'block';
-    }
-
-    function closeFloatingCheatsMenu() {
-      floatingCheatsPanel.style.display = 'none';
-    }
-
-    closeFloatingCheatsBtn.addEventListener('click', closeFloatingCheatsMenu);
-
-    cheatAdd10BMoneyBtn.addEventListener('click', () => {
-      money += TEN_BILLION;
-      saveGame();
-      updateHud();
-      showBanner('+$10,000,000,000 Money Added');
-    });
-
-    cheatAdd10BGoldBtn.addEventListener('click', () => {
-      gold += TEN_BILLION;
-      totalGoldEarned += TEN_BILLION;
-      saveGame();
-      updateHud();
-      showBanner('+10,000,000,000 Gold Added');
-    });
-
-    cheatSpeedSlider.addEventListener('input', (e) => {
-      setGameSpeed(e.target.value);
+    document.querySelectorAll('.time-speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setGameSpeed(Number(btn.dataset.speed));
+      });
     });
 
     function redeemCheatCode() {
       const code = cheatCodeInput.value.trim();
-      if (code === CHEAT_CODE_PANEL) {
-        cheatStatus.textContent = '';
+      if (code === CHEAT_CODE_INF) {
+        money = Infinity;
+        gold = Infinity;
+        totalGoldEarned = Infinity;
+        saveGame();
+        updateHud();
+        cheatStatus.textContent = 'Cheat redeemed: Infinite Money & Infinite Gold!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        openFloatingCheatsMenu();
+        showBanner('Cheat Code 0485 Redeemed: Infinite Money & Gold');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
@@ -1969,24 +1909,6 @@
     cheatSubmitBtn.addEventListener('click', redeemCheatCode);
     cheatCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') redeemCheatCode();
-    });
-
-    let keySequenceBuffer = '';
-    document.addEventListener('keydown', (e) => {
-      const active = document.activeElement;
-      const tag = active ? active.tagName : '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || (active && active.isContentEditable)) return;
-      if (e.key && e.key.length === 1 && /[0-9]/.test(e.key)) {
-        keySequenceBuffer = (keySequenceBuffer + e.key).slice(-CHEAT_CODE_PANEL.length);
-        if (keySequenceBuffer === CHEAT_CODE_PANEL) {
-          keySequenceBuffer = '';
-          if (floatingCheatsPanel.style.display === 'block') {
-            closeFloatingCheatsMenu();
-          } else {
-            openFloatingCheatsMenu();
-          }
-        }
-      }
     });
 
     // ---------- Shop & Prestige Controls ----------
@@ -2079,22 +2001,69 @@
     const prestigeFirerateLevelEl = document.getElementById('prestigeFirerateLevel');
     const buyPrestigeFirerate = document.getElementById('buyPrestigeFirerate');
 
-    function clickUpgradeCost() { return Math.round(6 * Math.pow(1.45, damagePerClick - 1)); }
-    function basicBrickCost() { return Math.max(1, Math.round(34 * Math.pow(1.62, countBricksByType('basic')))); }
-    function basicRateCost() { return Math.max(1, Math.round(26 * Math.pow(1.68, basicRateUpgrades))); }
-    function basicDamageCost() { return Math.max(1, Math.round(17 * Math.pow(1.26, basicDamageUpgrades))); }
-    function plasmaBrickCost() { return Math.max(1, Math.round(75 * Math.pow(1.75, countBricksByType('plasma')))); }
-    function plasmaRangeCost() { return Math.max(1, Math.round(85 * Math.pow(1.95, plasmaRangeUpgrades))); }
-    function plasmaDamageCost() { return Math.max(1, Math.round(48 * Math.pow(1.52, plasmaDamageUpgrades))); }
-    function sniperBrickCost() { return Math.max(1, Math.round(120 * Math.pow(1.80, countBricksByType('sniper')))); }
-    function sniperRateCost() { return Math.max(1, Math.round(135 * Math.pow(2.05, sniperRateUpgrades))); }
-    function sniperDamageCost() { return Math.max(1, Math.round(52 * Math.pow(1.52, sniperDamageUpgrades))); }
-    function scatterBrickCost() { return Math.max(1, Math.round(165 * Math.pow(1.82, countBricksByType('scatter')))); }
-    function scatterClusterCost() { return Math.max(1, Math.round(140 * Math.pow(1.90, scatterClusterUpgrades))); }
-    function scatterDamageCost() { return Math.max(1, Math.round(58 * Math.pow(1.50, scatterDamageUpgrades))); }
-    function cannonBrickCost() { return Math.max(1, Math.round(220 * Math.pow(1.85, countBricksByType('cannon')))); }
-    function cannonSpeedCost() { return Math.max(1, Math.round(150 * Math.pow(1.85, cannonSpeedUpgrades))); }
-    function cannonDamageCost() { return Math.max(1, Math.round(95 * Math.pow(1.58, cannonDamageUpgrades))); }
+    function clickUpgradeCost() {
+      return Math.round(6 * Math.pow(1.45, damagePerClick - 1));
+    }
+
+    function basicBrickCost() {
+      return Math.max(1, Math.round(34 * Math.pow(1.62, countBricksByType('basic'))));
+    }
+
+    function basicRateCost() {
+      return Math.max(1, Math.round(26 * Math.pow(1.68, basicRateUpgrades)));
+    }
+
+    function basicDamageCost() {
+      return Math.max(1, Math.round(17 * Math.pow(1.26, basicDamageUpgrades)));
+    }
+
+    function plasmaBrickCost() {
+      return Math.max(1, Math.round(75 * Math.pow(1.75, countBricksByType('plasma'))));
+    }
+
+    function plasmaRangeCost() {
+      return Math.max(1, Math.round(85 * Math.pow(1.95, plasmaRangeUpgrades)));
+    }
+
+    function plasmaDamageCost() {
+      return Math.max(1, Math.round(48 * Math.pow(1.52, plasmaDamageUpgrades)));
+    }
+
+    function sniperBrickCost() {
+      return Math.max(1, Math.round(120 * Math.pow(1.80, countBricksByType('sniper'))));
+    }
+
+    function sniperRateCost() {
+      return Math.max(1, Math.round(135 * Math.pow(2.05, sniperRateUpgrades)));
+    }
+
+    function sniperDamageCost() {
+      return Math.max(1, Math.round(52 * Math.pow(1.52, sniperDamageUpgrades)));
+    }
+
+    function scatterBrickCost() {
+      return Math.max(1, Math.round(165 * Math.pow(1.82, countBricksByType('scatter'))));
+    }
+
+    function scatterClusterCost() {
+      return Math.max(1, Math.round(140 * Math.pow(1.90, scatterClusterUpgrades)));
+    }
+
+    function scatterDamageCost() {
+      return Math.max(1, Math.round(58 * Math.pow(1.50, scatterDamageUpgrades)));
+    }
+
+    function cannonBrickCost() {
+      return Math.max(1, Math.round(220 * Math.pow(1.85, countBricksByType('cannon'))));
+    }
+
+    function cannonSpeedCost() {
+      return Math.max(1, Math.round(150 * Math.pow(1.85, cannonSpeedUpgrades)));
+    }
+
+    function cannonDamageCost() {
+      return Math.max(1, Math.round(95 * Math.pow(1.58, cannonDamageUpgrades)));
+    }
 
     function formatCompactNumber(n) {
       if (!Number.isFinite(n)) return 'Infinity';
@@ -2134,7 +2103,8 @@
       shopPlasmaOwned.textContent = plasmaCount + ' Owned';
       shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier();
       shopPlasmaDmg.textContent = String(getEffectivePlasmaDamage());
-      notePlasmaBrick.textContent = 'Fires every ' + getEffectivePlasmaRate().toFixed(2) + 's with splash damage.';
+      notePlasmaBrick.textContent =
+        'Fires every ' + getEffectivePlasmaRate().toFixed(2) + 's with splash damage.';
 
       shopSniperCount.textContent = String(sniperCount);
       shopSniperOwned.textContent = sniperCount + ' Owned';
@@ -2163,6 +2133,7 @@
           const cr = basicRateCost();
           styleActionButton(buyBasicRate, money >= cr, 'Buy ($' + cr + ')');
         }
+
         const cd = basicDamageCost();
         styleActionButton(buyBasicDmg, money >= cd, 'Buy ($' + cd + ')');
 
@@ -2184,7 +2155,8 @@
       } else {
         const cp = plasmaBrickCost();
         styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + cp + ')');
-        notePlasmaBrick.textContent = getEffectivePlasmaRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        notePlasmaBrick.textContent =
+          getEffectivePlasmaRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (plasmaCount > 0) {
@@ -2196,6 +2168,7 @@
           const pr = plasmaRangeCost();
           styleActionButton(buyPlasmaRange, money >= pr, 'Buy ($' + pr + ')');
         }
+
         const pd = plasmaDamageCost();
         styleActionButton(buyPlasmaDmg, money >= pd, 'Buy ($' + pd + ')');
 
@@ -2229,6 +2202,7 @@
           const sr = sniperRateCost();
           styleActionButton(buySniperRate, money >= sr, 'Buy ($' + sr + ')');
         }
+
         const sd = sniperDamageCost();
         styleActionButton(buySniperDmg, money >= sd, 'Buy ($' + sd + ')');
 
@@ -2255,7 +2229,8 @@
       } else {
         const scb = scatterBrickCost();
         styleActionButton(buyScatterBrick, money >= scb, 'Buy ($' + scb + ')');
-        noteScatterBrick.textContent = getEffectiveScatterRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteScatterBrick.textContent =
+          getEffectiveScatterRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (scatterCount > 0) {
@@ -2267,6 +2242,7 @@
           const scc = scatterClusterCost();
           styleActionButton(buyScatterCluster, money >= scc, 'Buy ($' + scc + ')');
         }
+
         const scd = scatterDamageCost();
         styleActionButton(buyScatterDmg, money >= scd, 'Buy ($' + scd + ')');
 
@@ -2293,7 +2269,8 @@
       } else {
         const ccb = cannonBrickCost();
         styleActionButton(buyCannonBrick, money >= ccb, 'Buy ($' + ccb + ')');
-        noteCannonBrick.textContent = '2.50s cooldown • 3s bounce shot • Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteCannonBrick.textContent =
+          '2.50s cooldown • 3s bounce shot • Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (cannonCount > 0) {
@@ -2305,6 +2282,7 @@
           const csc = cannonSpeedCost();
           styleActionButton(buyCannonSpeed, money >= csc, 'Buy ($' + csc + ')');
         }
+
         const cdc = cannonDamageCost();
         styleActionButton(buyCannonDmg, money >= cdc, 'Buy ($' + cdc + ')');
 
@@ -2339,24 +2317,39 @@
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
       prestigeGoldDisplay.textContent = String(gold);
 
+      // Wave Money Bonus (Uncapped)
       const waveBonusPct = getPrestigeWaveMoneyBonusPercent();
       prestigeWaveMoneyBonusText.textContent = '+' + formatCompactNumber(waveBonusPct) + '% Wave Bonus';
-      prestigeWaveMoneyLevelEl.textContent = 'Level ' + prestigeWaveMoneyLevel + ' (' + formatCompactNumber(getWaveMoneyMultiplier()) + 'x)';
+      prestigeWaveMoneyLevelEl.textContent =
+        'Level ' + prestigeWaveMoneyLevel + ' (' + formatCompactNumber(getWaveMoneyMultiplier()) + 'x)';
       const wmCost = prestigeWaveMoneyCost();
       const nextWaveBonus = getWaveMoneyBonusForLevel(prestigeWaveMoneyLevel + 1);
-      styleActionButton(buyPrestigeWaveMoney, gold >= wmCost, '+' + formatCompactNumber(nextWaveBonus) + '% • ' + formatCompactNumber(wmCost) + ' GOLD');
+      styleActionButton(
+        buyPrestigeWaveMoney,
+        gold >= wmCost,
+        '+' + formatCompactNumber(nextWaveBonus) + '% • ' + formatCompactNumber(wmCost) + ' GOLD'
+      );
 
+      // All Money Bonus (Uncapped)
       const allBonusPct = getPrestigeAllMoneyBonusPercent();
       prestigeAllMoneyBonusText.textContent = '+' + formatCompactNumber(allBonusPct) + '% All Money';
-      prestigeAllMoneyLevelEl.textContent = 'Level ' + prestigeAllMoneyLevel + ' (' + formatCompactNumber(getAllMoneyMultiplier()) + 'x)';
+      prestigeAllMoneyLevelEl.textContent =
+        'Level ' + prestigeAllMoneyLevel + ' (' + formatCompactNumber(getAllMoneyMultiplier()) + 'x)';
       const amCost = prestigeAllMoneyCost();
       const nextAllBonus = getAllMoneyBonusForLevel(prestigeAllMoneyLevel + 1);
-      styleActionButton(buyPrestigeAllMoney, gold >= amCost, '+' + formatCompactNumber(nextAllBonus) + '% • ' + formatCompactNumber(amCost) + ' GOLD');
+      styleActionButton(
+        buyPrestigeAllMoney,
+        gold >= amCost,
+        '+' + formatCompactNumber(nextAllBonus) + '% • ' + formatCompactNumber(amCost) + ' GOLD'
+      );
 
+      // 2x Damage (Uncapped)
       const dCost = prestigeDamageCost();
-      prestigeDmgLevelEl.textContent = 'Level ' + prestigeDmgLevel + ' (' + formatCompactNumber(getPrestigeDamageMultiplier()) + 'x)';
+      prestigeDmgLevelEl.textContent =
+        'Level ' + prestigeDmgLevel + ' (' + formatCompactNumber(getPrestigeDamageMultiplier()) + 'x)';
       styleActionButton(buyPrestigeDmg, gold >= dCost, formatCompactNumber(dCost) + ' GOLD');
 
+      // Firerate Speed (Uncapped)
       const frMult = getPrestigeFirerateMultiplier();
       const cdPct = (frMult * 100).toFixed(frMult < 0.1 ? 2 : 1).replace(/\.0$/, '');
       const speedMult = (1 / frMult).toFixed(2);
@@ -2365,51 +2358,17 @@
       const frCost = prestigeFirerateCost();
       const nextFrMult = Math.pow(0.95, prestigeFirerateLevel + 1);
       const nextCdPct = (nextFrMult * 100).toFixed(nextFrMult < 0.1 ? 2 : 1).replace(/\.0$/, '');
-      styleActionButton(buyPrestigeFirerate, gold >= frCost, nextCdPct + '% CD • ' + formatCompactNumber(frCost) + ' GOLD');
+      styleActionButton(
+        buyPrestigeFirerate,
+        gold >= frCost,
+        nextCdPct + '% CD • ' + formatCompactNumber(frCost) + ' GOLD'
+      );
 
       document.getElementById('powerupStatsText').textContent =
         'Golden Balls Defeated: ' + goldenKills + ' • Current Gold Per Golden Kill: ' + currentGoldPerKill;
       document.getElementById('achWaveText').textContent = 'Highest Wave Reached: ' + highestWave;
       document.getElementById('achGoldText').textContent = 'Total Gold Earned: ' + totalGoldEarned;
       document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
-    }
-
-    function performPrestigeClaim() {
-      if (pendingPrestigeGold <= 0) return;
-      gold += pendingPrestigeGold;
-      totalGoldEarned += pendingPrestigeGold;
-      pendingPrestigeGold = 0;
-      money = 0;
-      moneyRemainder = 0;
-      damagePerClick = 1;
-      wave = 0;
-      waveActive = false;
-      bricks = [];
-      bullets = [];
-      splashEffects = [];
-      balls = [];
-      basicRate = 0.80;
-      basicRateUpgrades = 0;
-      basicDamage = 1;
-      basicDamageUpgrades = 0;
-      plasmaRangeUpgrades = 0;
-      plasmaDamage = 3;
-      plasmaDamageUpgrades = 0;
-      sniperRate = 1.20;
-      sniperRateUpgrades = 0;
-      sniperDamage = 4;
-      sniperDamageUpgrades = 0;
-      scatterClusterUpgrades = 0;
-      scatterDamage = 2;
-      scatterDamageUpgrades = 0;
-      cannonSpeedUpgrades = 0;
-      cannonDamage = 10;
-      cannonDamageUpgrades = 0;
-      saveGame();
-      startWave();
-      refreshShopModal();
-      updateHud();
-      showBanner('Prestige Complete! Gold claimed and progress reset.');
     }
 
     buyBasicBrick.addEventListener('click', () => {
@@ -2706,17 +2665,18 @@
       updateHud();
     });
 
-    window.addEventListener('pagehide', saveGame);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) saveGame();
-    });
+    // ---------- HUD ----------
+    function updateHud() {
+      document.getElementById('wave').textContent = Math.max(1, wave);
+      document.getElementById('money').textContent = '$' + money;
+      if (shopModal.style.display === 'block') refreshShopModal();
+    }
 
     // ---------- Main Loop ----------
     const restored = loadGame();
     resize();
-    startWave();
     if (restored) {
-      showBanner('Save Restored — Wave ' + Math.max(1, wave));
+      showBanner('Save Restored — Wave ' + Math.max(1, wave + 1));
     }
 
     let lastTime = performance.now();
@@ -2927,6 +2887,7 @@
         ctx.fillRect(bx, by, br.width, br.height);
 
         if (isScatter) {
+          // Black corner accents on orange Scatter Brick
           ctx.fillStyle = '#171717';
           ctx.fillRect(bx, by, br.width * 0.28, br.height * 0.32);
           ctx.fillRect(bx + br.width * 0.72, by + br.height * 0.68, br.width * 0.28, br.height * 0.32);
@@ -2965,4 +2926,84 @@
         ctx.lineWidth = 2.5;
         ctx.strokeStyle = '#6c38d9';
         ctx.stroke();
-     
+        ctx.restore();
+      }
+
+      for (const p of bullets) {
+        ctx.save();
+        if (p.type === 'plasma') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(155, 109, 255, 0.35)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#d0bfff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+        } else if (p.type === 'sniper') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+
+          ctx.fillStyle = '#171717';
+          ctx.beginPath();
+          ctx.moveTo(11, 0);
+          ctx.lineTo(-7, -4.5);
+          ctx.lineTo(-4.5, 0);
+          ctx.lineTo(-7, 4.5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(7.5, 0);
+          ctx.lineTo(-4, -2.2);
+          ctx.lineTo(-2.5, 0);
+          ctx.lineTo(-4, 2.2);
+          ctx.closePath();
+          ctx.fill();
+        } else if (p.type === 'scatter') {
+          // Orange and black cluster pellet
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ff6a00';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = '#171717';
+          ctx.fill();
+        } else if (p.type === 'cannon') {
+          // Heavy bouncing cannonball with remaining-time indicator ring
+          const lifeRatio = Math.max(0, Math.min(1, p.life / CANNON_LIFE_SECONDS));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lifeRatio);
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#e05347';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#2d3748';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x - 2.3, p.y - 2.3, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#cbd5e0';
+          ctx.fill();
+        } else {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+
+          ctx.fillStyle = '#171717';
+          ctx.beginPath();
+          ctx.move
