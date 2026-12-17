@@ -443,7 +443,7 @@
     }
 
     .powerup-purchase-card {
-      width: min(400px, 100%);
+      width: min(440px, 100%);
       border: 2px solid var(--border);
       background: var(--panel-cream);
     }
@@ -1141,14 +1141,6 @@
             </div>
             <button class="action-btn no-buy" id="buyPowerupBtn">Buy ($5,000)</button>
           </div>
-
-          <div class="powerup-purchase-card">
-            <div class="powerup-purchase-body">
-              <strong>Upgrade Demon Core (40% of Level)</strong>
-              <span id="demonCoreLevelInfo">Level 1 • 0.4 base dmg/s (4 at Lv10, 40 at Lv100)</span>
-            </div>
-            <button class="action-btn no-buy" id="upgradeDemonCoreBtn">Upgrade ($2,500)</button>
-          </div>
         </div>
 
         <div class="powerup-cards-grid">
@@ -1180,7 +1172,7 @@
             <div class="idle-power-icon-box">
               <div style="width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 32% 32%, #9be7ff, #1e90ff 65%, #0c4a9e); border:2px solid #171717;"></div>
             </div>
-            <div class="idle-power-desc" id="descDemonCore">PULSES EVERY 1S FOR 40% LEVEL DMG (+30S)</div>
+            <div class="idle-power-desc" id="descDemonCore">PULSES EVERY 1S FOR 0.4 × WAVE DMG (+30S)</div>
             <div class="idle-power-status" id="statusDemonCore">Inactive</div>
           </div>
 
@@ -1196,7 +1188,7 @@
         </div>
 
         <p style="font-weight:700; margin:6px 0 12px;" id="powerupStatsText">
-          Lucky Block cycles every 0.25s (8s solid + 2s fade) • Golden Balls Defeated: 0 • Gold/Kill: 1
+          Lucky Block cycles every 0.25s (8s solid + 2s fade) • Demon Core Damage: 0.4 × Wave
         </p>
 
         <button class="close-box-btn" id="closeShopPowerups">Close</button>
@@ -1350,7 +1342,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v17';
+    const SAVE_KEY = 'click_balls_retro_prestige_v18';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1485,7 +1477,6 @@
 
     // ---------- Power-Up State ----------
     let powerupPurchases = 0;
-    let demonCoreLevel = 1;
     let gold2xCharges = 0;
     let money150TimeLeft = 0;
     let click10xTimeLeft = 0;
@@ -1635,22 +1626,22 @@
       return damagePerClick * getPrestigeDamageMultiplier() * frenzyMult;
     }
 
+    function getCurrentWaveNumber() {
+      return Math.max(1, wave);
+    }
+
     function getDemonCoreBaseDamage() {
-      // 40% of level (Level 10 -> 4, Level 100 -> 40)
-      return demonCoreLevel * 0.4;
+      // 0.4 * wave (e.g. wave 100 -> 40 damage)
+      return +(0.4 * getCurrentWaveNumber()).toFixed(2);
     }
 
     function getDemonCoreBlastDamage() {
       // Affected by prestige damage multipliers, NOT firerate
-      return Math.max(0.4, +(getDemonCoreBaseDamage() * getPrestigeDamageMultiplier()).toFixed(2));
+      return +(getDemonCoreBaseDamage() * getPrestigeDamageMultiplier()).toFixed(2);
     }
 
     function getPowerupPurchaseCost() {
       return Math.max(1, Math.round(POWERUP_BASE_COST * Math.pow(POWERUP_COST_MULT, powerupPurchases)));
-    }
-
-    function getDemonCoreUpgradeCost() {
-      return Math.max(1, Math.round(2500 * Math.pow(1.45, demonCoreLevel - 1)));
     }
 
     function getEffectiveBasicDamage() {
@@ -1739,7 +1730,6 @@
           poisonDamageUpgrades,
           brickDamageStats,
           powerupPurchases,
-          demonCoreLevel,
           gold2xCharges,
           money150TimeLeft,
           click10xTimeLeft,
@@ -1842,7 +1832,6 @@
         }
 
         powerupPurchases = Number.isFinite(d.powerupPurchases) ? Math.max(0, Math.floor(d.powerupPurchases)) : 0;
-        demonCoreLevel = Number.isFinite(d.demonCoreLevel) ? Math.max(1, Math.floor(d.demonCoreLevel)) : 1;
         gold2xCharges = Number.isFinite(d.gold2xCharges) ? Math.max(0, Math.floor(d.gold2xCharges)) : 0;
         money150TimeLeft = Number.isFinite(d.money150TimeLeft) ? Math.max(0, d.money150TimeLeft) : 0;
         click10xTimeLeft = Number.isFinite(d.click10xTimeLeft) ? Math.max(0, d.click10xTimeLeft) : 0;
@@ -2915,7 +2904,6 @@
     const noteDmg = document.getElementById('noteDmg');
 
     const buyPowerupBtn = document.getElementById('buyPowerupBtn');
-    const upgradeDemonCoreBtn = document.getElementById('upgradeDemonCoreBtn');
 
     const prestigeNextHint = document.getElementById('prestigeNextHint');
     const claimGoldLabel = document.getElementById('claimGoldLabel');
@@ -3293,13 +3281,8 @@
 
       const dcBase = getDemonCoreBaseDamage();
       const dcBlast = getDemonCoreBlastDamage();
-      const dcCost = getDemonCoreUpgradeCost();
-      document.getElementById('demonCoreLevelInfo').textContent =
-        'Level ' + demonCoreLevel + ' • ' + formatCompactNumber(dcBase) + ' base (' + formatCompactNumber(dcBlast) + ' w/ Prestige)/s';
-      styleActionButton(upgradeDemonCoreBtn, money >= dcCost, 'Upgrade ($' + formatCompactNumber(dcCost) + ')');
-
       document.getElementById('descDemonCore').textContent =
-        'PULSES EVERY 1S FOR ' + formatCompactNumber(dcBlast) + ' DMG (+30S STACK)';
+        'PULSES EVERY 1S FOR ' + formatCompactNumber(dcBlast) + ' DMG (0.4×WAVE)';
       document.getElementById('statusMoney150').textContent =
         money150TimeLeft > 0 ? 'Active (' + money150TimeLeft.toFixed(1) + 's left)' : 'Inactive';
       document.getElementById('statusClick10x').textContent =
@@ -3370,10 +3353,13 @@
       );
 
       document.getElementById('powerupStatsText').textContent =
-        'Lucky Block cycles every 0.25s (8s solid + 2s fade) • Golden Balls Defeated: ' +
-        goldenKills +
-        ' • Current Gold Per Golden Kill: ' +
-        currentGoldPerKill;
+        'Lucky Block cycles every 0.25s (8s solid + 2s fade) • Wave ' +
+        getCurrentWaveNumber() +
+        ' Demon Core: ' +
+        formatCompactNumber(dcBase) +
+        ' base (' +
+        formatCompactNumber(dcBlast) +
+        ' w/ Prestige)/s';
       document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
       document.getElementById('skillPointsText').textContent = 'Skill Points Owned: ' + formatCompactNumber(skillPoints);
 
@@ -3391,17 +3377,6 @@
       saveGame();
       refreshShopModal();
       updateHud();
-    });
-
-    upgradeDemonCoreBtn.addEventListener('click', () => {
-      const cost = getDemonCoreUpgradeCost();
-      if (money < cost) return;
-      money -= cost;
-      demonCoreLevel += 1;
-      saveGame();
-      refreshShopModal();
-      updateHud();
-      showBanner('Demon Core upgraded to Level ' + demonCoreLevel + ' (' + formatCompactNumber(getDemonCoreBaseDamage()) + ' base dmg/s)!');
     });
 
     buyBasicBrick.addEventListener('click', () => {
@@ -3819,7 +3794,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Lv.' + demonCoreLevel, center.x, center.y);
+      ctx.fillText(String(getDemonCoreBlastDamage()), center.x, center.y);
 
       ctx.restore();
     }
