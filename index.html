@@ -31,7 +31,7 @@
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      touch-action: none;
+      touch-action: manipulation;
       position: fixed;
       inset: 0;
       background: #cfc4a5;
@@ -54,14 +54,14 @@
       border: 3px solid var(--border);
       box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.28);
       overflow: hidden;
-      touch-action: none;
+      touch-action: manipulation;
     }
 
     #c {
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: none;
+      touch-action: manipulation;
     }
 
     #hud {
@@ -151,7 +151,7 @@
       background: rgba(23, 23, 23, 0.45);
       display: none;
       z-index: 3;
-      touch-action: none;
+      touch-action: manipulation;
     }
 
     .retro-modal {
@@ -747,7 +747,7 @@
 
     /* Skills Tab & Boss Arena */
     .skills-wrap {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       text-align: center;
       padding: 2px 4px;
@@ -809,7 +809,7 @@
     }
 
     .boss-compact-btn-wrap {
-      width: 210px;
+      width: 230px;
       max-width: 100%;
     }
 
@@ -820,12 +820,84 @@
       margin-bottom: 8px;
     }
 
+    .skill-tree-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
     .skill-tree-title {
       font-size: 12px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      margin-bottom: 6px;
+    }
+
+    .brick-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .brick-cards-grid {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+      }
+    }
+
+    .brick-skill-card {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      padding: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+    }
+
+    .brick-skill-card:hover {
+      background: var(--green-hover);
+    }
+
+    .brick-skill-card-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .brick-skill-card-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .back-brick-btn {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      color: var(--ink);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .back-brick-btn:hover {
+      background: var(--green-hover);
+    }
+
+    .basic-root-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .basic-root-card {
+      width: min(380px, 100%);
     }
 
     .skill-paths-grid {
@@ -880,6 +952,39 @@
 
     .skill-node-body strong {
       font-weight: 900;
+    }
+
+    .downgrade-btn {
+      width: 100%;
+      border: none;
+      border-top: 2px solid var(--border);
+      background: var(--panel-cream);
+      color: var(--ink);
+      padding: 3px 5px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .downgrade-btn:hover {
+      background: var(--warn-red);
+      color: #fff;
+    }
+
+    .downgrade-btn.armed {
+      background: var(--warn-red);
+      color: #fff;
+    }
+
+    .empty-brick-path-box {
+      border: 2px dashed var(--border);
+      background: var(--row-grey);
+      padding: 18px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
     }
 
     .close-box-btn {
@@ -1474,13 +1579,13 @@
           <div class="bbp-badge" id="spDisplayBadge" style="background:#2b6cb0;">SP: 0</div>
           <div class="skills-mini-note">+1 BBP / Black Ball • +1 SP / Boss (Kept on Prestige)</div>
           <div class="skills-mini-note" id="skillDmgText">Click Dmg: 1</div>
-          <div class="skills-mini-note" id="skillSummaryText">Bullet Spd: +0% • Black Dmg: +0%</div>
+          <div class="skills-mini-note" id="skillSummaryText">Basic Skill: None</div>
         </div>
 
         <div class="boss-compact-bar">
           <div class="boss-compact-info">
-            <div><strong>Boss: Ball Head</strong> • Costs 300 BBP • Rewards: <strong>+1 SP</strong> • Fought: <span id="bossFightsCountText">0</span></div>
-            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 1,000,000 (+250,000/fight)</div>
+            <div><strong>Boss: Ball Head</strong> • Costs <span id="bossCostText">300</span> BBP (+200/fight) • Rewards: <strong>+1 SP</strong> • Fought: <span id="bossFightsCountText">0</span></div>
+            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 5,000,000</div>
           </div>
           <div class="boss-compact-btn-wrap">
             <button type="button" class="action-btn no-buy" id="enterBossBattleBtn">Fight Boss (300 BBP)</button>
@@ -1488,17 +1593,12 @@
         </div>
 
         <div class="skill-tree-panel">
-          <div class="skill-tree-title">Skill Tree (Costs SP)</div>
-          <div class="skill-paths-grid">
-            <div class="skill-path-col">
-              <div class="skill-path-heading">Path 1: Bullet Speed</div>
-              <div id="bulletSpeedTreeList"></div>
-            </div>
-            <div class="skill-path-col">
-              <div class="skill-path-heading">Path 2: Black Ball Damage</div>
-              <div id="blackBallDmgTreeList"></div>
-            </div>
+          <div class="skill-tree-header">
+            <div class="skill-tree-title" id="skillTreeHeading">Brick Skill Trees (Tap a Brick)</div>
+            <button type="button" class="back-brick-btn" id="backToBrickCardsBtn" style="display:none;">← All Bricks</button>
           </div>
+          <div id="brickSkillCardsView"></div>
+          <div id="brickSkillDetailView" style="display:none;"></div>
         </div>
 
         <button type="button" class="close-box-btn" id="closeShopSkills">Close</button>
@@ -1566,83 +1666,19 @@
   </div>
 
   <script>
-    // Prevent iPad pinch/gesture zoom & swipe-scroll outside scrollable modals
-    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-    document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
-
-    document.addEventListener('touchmove', (e) => {
-      const scrollable = e.target.closest('.retro-modal, .info-modal');
-      if (!scrollable) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    let lastTouchEndTime = 0;
-    document.addEventListener('touchend', (e) => {
-      const now = performance.now();
-      if (now - lastTouchEndTime <= 320 && !e.target.closest('input')) {
-        e.preventDefault();
-      }
-      lastTouchEndTime = now;
-    }, { passive: false });
-
-    // Responsive tap/click helper that preserves fast/double clicks
-    function bindFastTap(el, handler, minGapMs = 45) {
-      if (!el) return;
-      let touchHandled = false;
-      let lastFiredAt = 0;
-
-      const runOnce = (e) => {
-        if (el.disabled) return;
-        const now = performance.now();
-        if (now - lastFiredAt < minGapMs) return;
-        lastFiredAt = now;
-        handler(e);
-      };
-
-      el.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        e.stopPropagation();
-        if (e.pointerType !== 'mouse') {
-          e.preventDefault();
-          touchHandled = true;
-          runOnce(e);
-          setTimeout(() => { touchHandled = false; }, 180);
-        }
-      });
-
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (touchHandled) {
-          touchHandled = false;
-          return;
-        }
-        runOnce(e);
-      });
-    }
-
-    function bindWholeCardTap(cardEl, actionBtnEl) {
-      if (!cardEl || !actionBtnEl) return;
-      bindFastTap(cardEl, (e) => {
-        if (e.target === actionBtnEl || actionBtnEl.contains(e.target)) return;
-        if (!actionBtnEl.disabled && actionBtnEl.classList.contains('can-buy')) {
-          actionBtnEl.click();
-        }
-      });
-    }
-
     // ---------- Setup ----------
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
     const gameStage = document.getElementById('gameStage');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v24';
+    const SAVE_KEY = 'click_balls_retro_prestige_v26';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
     const CHEAT_MONEY_AMOUNT = 999999999999999;
     const CHEAT_GOLD_AMOUNT = 999999999999;
+    const CHEAT_SP_AMOUNT = 5000;
+    const CHEAT_BBP_AMOUNT = 10000000;
     const MAX_TOTAL_BRICKS = 20;
     const BRICK_W = 74;
     const BRICK_H = 42;
@@ -1669,23 +1705,33 @@
     // BBP, SP & Boss Constants
     const BBP_PER_BLACK_BALL = 1;
     const SP_PER_BOSS_KILL = 1;
-    const BOSS_ENTRY_BBP_COST = 300;
-    const BOSS_BASE_HP = 1000000;
-    const BOSS_HP_LINEAR_STEP = 250000;
+    const BOSS_BASE_BBP_COST = 300;
+    const BOSS_BBP_COST_STEP = 200;
+    const BOSS_BASE_HP = 5000000;
+    const BOSS_HP_LINEAR_STEP = 1000000;
 
-    const BULLET_SPEED_TIERS = [
-      { level: 1, cost: 1, bonusPct: 15 },
-      { level: 2, cost: 2, bonusPct: 30 },
-      { level: 3, cost: 4, bonusPct: 45 },
-      { level: 4, cost: 8, bonusPct: 60 },
+    // Basic Brick Skill Tree Constants
+    // Root: 110% damage multiplier for 1 SP
+    // Path A ('dmg'): 125% (2 SP), 145% (3 SP), 170% (4 SP), 200% (5 SP)
+    // Path B ('wave'): 0.02*Wave (2 SP), 0.03*Wave (3 SP), 0.05*Wave (4 SP), 0.08*Wave (5 SP)
+    const BASIC_ROOT_COST = 1;
+    const BASIC_ROOT_PCT = 110;
+
+    const BASIC_DMG_PATH_TIERS = [
+      { step: 1, cost: 2, mult: 1.25, pctLabel: '125%' },
+      { step: 2, cost: 3, mult: 1.45, pctLabel: '145%' },
+      { step: 3, cost: 4, mult: 1.70, pctLabel: '170%' },
+      { step: 4, cost: 5, mult: 2.00, pctLabel: '200%' },
     ];
 
-    const BLACK_BALL_DMG_TIERS = [
-      { level: 1, cost: 1, bonusPct: 20 },
-      { level: 2, cost: 2, bonusPct: 40 },
-      { level: 3, cost: 4, bonusPct: 60 },
-      { level: 4, cost: 8, bonusPct: 80 },
+    const BASIC_WAVE_PATH_TIERS = [
+      { step: 1, cost: 2, coeff: 0.02 },
+      { step: 2, cost: 3, coeff: 0.03 },
+      { step: 3, cost: 4, coeff: 0.05 },
+      { step: 4, cost: 5, coeff: 0.08 },
     ];
+
+    const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison'];
 
     // Power-Up Lucky Block Constants (every 15 levels, max 1 block at a time)
     const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core'];
@@ -1760,8 +1806,12 @@
     let bbp = 0;
     let sp = 0;
     let bossFightsCount = 0;
-    let bulletSpeedSkillLevel = 0;
-    let blackBallDmgSkillLevel = 0;
+
+    // Basic Brick Skill Tree State
+    let selectedSkillBrickType = null;
+    let basicRootUnlocked = false;
+    let basicSkillPath = null; // null | 'dmg' | 'wave'
+    let basicSkillPathStep = 0; // 0..4
 
     let balls = [];
     let bullets = [];
@@ -1852,28 +1902,53 @@
       return balls.some((b) => !b.dying && b.isBoss);
     }
 
+    function getBossEntryCost() {
+      return BOSS_BASE_BBP_COST + BOSS_BBP_COST_STEP * Math.max(0, bossFightsCount);
+    }
+
+    function getPrestigeDamageMultiplier() {
+      return Math.pow(2, prestigeDmgLevel);
+    }
+
+    function getBossPrestigeHealthMultiplier() {
+      return Math.pow(1.5, Math.max(0, prestigeDmgLevel));
+    }
+
     function getBossHpForFightsCount(bossNumber) {
-      return BOSS_BASE_HP + BOSS_HP_LINEAR_STEP * Math.max(0, bossNumber);
+      const baseHp = BOSS_BASE_HP + BOSS_HP_LINEAR_STEP * Math.max(0, bossNumber);
+      return Math.round(baseHp * getBossPrestigeHealthMultiplier());
     }
 
-    function getBulletSpeedBonusPercent() {
-      if (bulletSpeedSkillLevel <= 0) return 0;
-      const tier = BULLET_SPEED_TIERS[Math.min(BULLET_SPEED_TIERS.length, bulletSpeedSkillLevel) - 1];
-      return tier ? tier.bonusPct : 0;
+    function getBasicWaveTotalPercent(coeff, waveNum = Math.max(1, wave)) {
+      return +(BASIC_ROOT_PCT + coeff * waveNum).toFixed(2);
     }
 
-    function getBulletSpeedMultiplier() {
-      return 1 + getBulletSpeedBonusPercent() / 100;
+    function getBasicSkillDamageMultiplier() {
+      const currentW = Math.max(1, wave);
+      if (!basicRootUnlocked) return 1;
+      let mult = BASIC_ROOT_PCT / 100;
+      if (basicSkillPath === 'dmg' && basicSkillPathStep > 0) {
+        const tier = BASIC_DMG_PATH_TIERS[Math.min(BASIC_DMG_PATH_TIERS.length, basicSkillPathStep) - 1];
+        if (tier) mult *= tier.mult;
+      } else if (basicSkillPath === 'wave' && basicSkillPathStep > 0) {
+        const tier = BASIC_WAVE_PATH_TIERS[Math.min(BASIC_WAVE_PATH_TIERS.length, basicSkillPathStep) - 1];
+        if (tier) {
+          mult = getBasicWaveTotalPercent(tier.coeff, currentW) / 100;
+        }
+      }
+      return mult;
     }
 
-    function getBlackBallDmgBonusPercent() {
-      if (blackBallDmgSkillLevel <= 0) return 0;
-      const tier = BLACK_BALL_DMG_TIERS[Math.min(BLACK_BALL_DMG_TIERS.length, blackBallDmgSkillLevel) - 1];
-      return tier ? tier.bonusPct : 0;
-    }
-
-    function getBlackBallDmgMultiplier() {
-      return 1 + getBlackBallDmgBonusPercent() / 100;
+    function getBasicSkillSummaryText() {
+      if (!basicRootUnlocked) return 'Basic Skill: None';
+      if (!basicSkillPath || basicSkillPathStep <= 0) return 'Basic Skill: 110% Damage';
+      if (basicSkillPath === 'dmg') {
+        const tier = BASIC_DMG_PATH_TIERS[Math.min(BASIC_DMG_PATH_TIERS.length, basicSkillPathStep) - 1];
+        return 'Basic Skill: ' + (tier ? tier.pctLabel + ' Damage' : '110% Damage');
+      }
+      const tier = BASIC_WAVE_PATH_TIERS[Math.min(BASIC_WAVE_PATH_TIERS.length, basicSkillPathStep) - 1];
+      const totalPct = tier ? getBasicWaveTotalPercent(tier.coeff, Math.max(1, wave)) : BASIC_ROOT_PCT;
+      return 'Basic Skill: ' + formatCompactNumber(totalPct) + '% Damage';
     }
 
     function getPlasmaRangeTier() {
@@ -1940,10 +2015,6 @@
       return SCATTER_FIRE_RATE * getPrestigeFirerateMultiplier();
     }
 
-    function getPrestigeDamageMultiplier() {
-      return Math.pow(2, prestigeDmgLevel);
-    }
-
     function getEffectiveClickDamage() {
       const frenzyMult = click10xTimeLeft > 0 ? 10 : 1;
       return damagePerClick * getPrestigeDamageMultiplier() * frenzyMult;
@@ -1966,7 +2037,7 @@
     }
 
     function getEffectiveBasicDamage() {
-      return basicDamage * getPrestigeDamageMultiplier();
+      return basicDamage * getPrestigeDamageMultiplier() * getBasicSkillDamageMultiplier();
     }
 
     function getEffectivePlasmaDamage() {
@@ -2028,8 +2099,9 @@
           bbp,
           sp,
           bossFightsCount,
-          bulletSpeedSkillLevel,
-          blackBallDmgSkillLevel,
+          basicRootUnlocked,
+          basicSkillPath,
+          basicSkillPathStep,
           wave: Math.max(0, wave - 1),
           highestWave: Math.max(highestWave, completedWaveToSave + 1),
           highestCompletedWave: completedWaveToSave,
@@ -2077,7 +2149,7 @@
 
     function loadGame() {
       try {
-        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v23', 'click_balls_retro_prestige_v22', 'click_balls_retro_prestige_v21'];
+        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v25', 'click_balls_retro_prestige_v24'];
         let raw = null;
         for (const k of keys) {
           raw = localStorage.getItem(k);
@@ -2093,12 +2165,19 @@
         bbp = Number.isFinite(d.bbp) ? Math.max(0, Math.floor(d.bbp)) : 0;
         sp = Number.isFinite(d.sp) ? Math.max(0, Math.floor(d.sp)) : 0;
         bossFightsCount = Number.isFinite(d.bossFightsCount) ? Math.max(0, Math.floor(d.bossFightsCount)) : 0;
-        bulletSpeedSkillLevel = Number.isFinite(d.bulletSpeedSkillLevel)
-          ? Math.max(0, Math.min(BULLET_SPEED_TIERS.length, Math.floor(d.bulletSpeedSkillLevel)))
+
+        basicRootUnlocked = Boolean(d.basicRootUnlocked);
+        basicSkillPath = (d.basicSkillPath === 'dmg' || d.basicSkillPath === 'wave') ? d.basicSkillPath : null;
+        basicSkillPathStep = Number.isFinite(d.basicSkillPathStep)
+          ? Math.max(0, Math.min(4, Math.floor(d.basicSkillPathStep)))
           : 0;
-        blackBallDmgSkillLevel = Number.isFinite(d.blackBallDmgSkillLevel)
-          ? Math.max(0, Math.min(BLACK_BALL_DMG_TIERS.length, Math.floor(d.blackBallDmgSkillLevel)))
-          : 0;
+        if (!basicRootUnlocked) {
+          basicSkillPath = null;
+          basicSkillPathStep = 0;
+        } else if (!basicSkillPath) {
+          basicSkillPathStep = 0;
+        }
+
         wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
         highestWave = Number.isFinite(d.highestWave) ? Math.max(1, Math.floor(d.highestWave)) : 1;
         highestCompletedWave = Number.isFinite(d.highestCompletedWave)
@@ -2179,14 +2258,7 @@
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
             if (bricks.length >= MAX_TOTAL_BRICKS) break;
-            if (
-              t === 'basic' ||
-              t === 'plasma' ||
-              t === 'sniper' ||
-              t === 'scatter' ||
-              t === 'cannon' ||
-              t === 'poison'
-            ) {
+            if (ALL_BRICK_TYPES.includes(t)) {
               createBrick(t);
             }
           }
@@ -2214,8 +2286,10 @@
       bbp = 0;
       sp = 0;
       bossFightsCount = 0;
-      bulletSpeedSkillLevel = 0;
-      blackBallDmgSkillLevel = 0;
+      selectedSkillBrickType = null;
+      basicRootUnlocked = false;
+      basicSkillPath = null;
+      basicSkillPathStep = 0;
 
       balls = [];
       bullets = [];
@@ -2590,8 +2664,9 @@
     }
 
     function enterBossBattle() {
-      if (bbp < BOSS_ENTRY_BBP_COST || hasActiveBoss()) return;
-      bbp -= BOSS_ENTRY_BBP_COST;
+      const cost = getBossEntryCost();
+      if (bbp < cost || hasActiveBoss()) return;
+      bbp -= cost;
       const bossHp = getBossHpForFightsCount(bossFightsCount);
       bossFightsCount += 1;
       wave = Math.max(1, wave);
@@ -2755,13 +2830,12 @@
 
     function applyDamageToBall(b, amount, sourceBrickType = null) {
       if (b.dying || amount <= 0) return;
-      const finalAmount = b.isBlack ? amount * getBlackBallDmgMultiplier() : amount;
-      const actualDmg = Math.min(Math.max(0, b.clicksLeft), finalAmount);
+      const actualDmg = Math.min(Math.max(0, b.clicksLeft), amount);
       if (sourceBrickType && Object.prototype.hasOwnProperty.call(brickDamageStats, sourceBrickType)) {
         brickDamageStats[sourceBrickType] += actualDmg;
       }
 
-      b.clicksLeft -= finalAmount;
+      b.clicksLeft -= amount;
       if (b.clicksLeft <= 0) {
         const basePayout = b.isBoss ? 2500 : Math.max(1, Math.floor(b.maxHp / 2));
         awardMoney(basePayout, false);
@@ -2815,12 +2889,7 @@
     }
 
     // ---------- Click Input ----------
-    let lastCanvasDownAt = 0;
     canvas.addEventListener('pointerdown', (e) => {
-      const now = performance.now();
-      if (now - lastCanvasDownAt < 35) return;
-      lastCanvasDownAt = now;
-
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / (rect.width || ARENA_W);
       const scaleY = canvas.height / (rect.height || ARENA_H);
@@ -2910,13 +2979,12 @@
     }
 
     function getProjectileSpeedForBrickType(type) {
-      let baseSpeed = BULLET_SPEED;
-      if (type === 'sniper') baseSpeed = SNIPER_SPEED;
-      else if (type === 'plasma') baseSpeed = PLASMA_SPEED;
-      else if (type === 'scatter') baseSpeed = SCATTER_SPEED;
-      else if (type === 'cannon') baseSpeed = getCannonSpeed();
-      else if (type === 'poison') baseSpeed = POISON_SPEED;
-      return baseSpeed * getBulletSpeedMultiplier();
+      if (type === 'sniper') return SNIPER_SPEED;
+      if (type === 'plasma') return PLASMA_SPEED;
+      if (type === 'scatter') return SCATTER_SPEED;
+      if (type === 'cannon') return getCannonSpeed();
+      if (type === 'poison') return POISON_SPEED;
+      return BULLET_SPEED;
     }
 
     function computeInterceptPoint(fromX, fromY, target, speed) {
@@ -3079,7 +3147,7 @@
       totalGoldEarned += pendingPrestigeGold;
       pendingPrestigeGold = 0;
 
-      // Note: `bbp`, `sp`, `bulletSpeedSkillLevel`, `blackBallDmgSkillLevel`, and `bossFightsCount` persist through Prestige
+      // Note: `bbp`, `sp`, Basic Skill Tree, and `bossFightsCount` persist through Prestige
       money = 0;
       moneyRemainder = 0;
       damagePerClick = 1;
@@ -3236,137 +3304,302 @@
       refreshResetStatsButton();
     }
 
-    bindFastTap(openShopBtn, () => openShop('upgrades'));
-    bindFastTap(openSettingsBtn, openSettings);
-    bindFastTap(modalBackdrop, closeAllModals);
-    bindFastTap(document.getElementById('closeBrickInfoBtn'), closeBrickInfo);
+    openShopBtn.addEventListener('click', () => openShop('upgrades'));
+    openSettingsBtn.addEventListener('click', openSettings);
+    modalBackdrop.addEventListener('click', closeAllModals);
+    document.getElementById('closeBrickInfoBtn').addEventListener('click', closeBrickInfo);
 
     document.querySelectorAll('.info-icon-btn[data-brick-info]').forEach((btn) => {
-      bindFastTap(btn, () => openBrickInfo(btn.dataset.brickInfo));
+      btn.addEventListener('click', () => openBrickInfo(btn.dataset.brickInfo));
     });
 
-    bindFastTap(document.getElementById('closeShopUpgrades'), closeAllModals);
-    bindFastTap(document.getElementById('closeShopPrestige'), closeAllModals);
-    bindFastTap(document.getElementById('closeShopPowerups'), closeAllModals);
-    bindFastTap(document.getElementById('closeShopAchievements'), closeAllModals);
-    bindFastTap(document.getElementById('closeShopSkills'), closeAllModals);
-    bindFastTap(document.getElementById('closeSettingsBtn'), closeAllModals);
+    document.getElementById('closeShopUpgrades').addEventListener('click', closeAllModals);
+    document.getElementById('closeShopPrestige').addEventListener('click', closeAllModals);
+    document.getElementById('closeShopPowerups').addEventListener('click', closeAllModals);
+    document.getElementById('closeShopAchievements').addEventListener('click', closeAllModals);
+    document.getElementById('closeShopSkills').addEventListener('click', closeAllModals);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeAllModals);
 
     tabButtons.forEach((btn) => {
-      bindFastTap(btn, () => setShopTab(btn.dataset.tab));
+      btn.addEventListener('click', () => setShopTab(btn.dataset.tab));
     });
 
-    // ---------- Skill Tree Rendering & Purchase (SP) ----------
-    const bulletSpeedTreeList = document.getElementById('bulletSpeedTreeList');
-    const blackBallDmgTreeList = document.getElementById('blackBallDmgTreeList');
+    // ---------- Brick Skill Tree (Skills Tab) ----------
+    const brickSkillCardsView = document.getElementById('brickSkillCardsView');
+    const brickSkillDetailView = document.getElementById('brickSkillDetailView');
+    const backToBrickCardsBtn = document.getElementById('backToBrickCardsBtn');
+    const skillTreeHeading = document.getElementById('skillTreeHeading');
 
-    function buyBulletSpeedTier(tierIndex) {
-      const tier = BULLET_SPEED_TIERS[tierIndex];
-      if (!tier) return;
-      if (bulletSpeedSkillLevel !== tierIndex) return;
-      if (sp < tier.cost) return;
+    backToBrickCardsBtn.addEventListener('click', () => {
+      selectedSkillBrickType = null;
+      renderSkillsTab();
+    });
 
-      sp -= tier.cost;
-      bulletSpeedSkillLevel = tier.level;
+    function unlockBasicRoot() {
+      if (basicRootUnlocked) return;
+      if (sp < BASIC_ROOT_COST) return;
+      sp -= BASIC_ROOT_COST;
+      basicRootUnlocked = true;
       saveGame();
       updateHud();
-      showBanner('Skill Unlocked: +' + tier.bonusPct + '% Total Bullet Speed!');
+      showBanner('Basic Brick Skill: 110% Damage Unlocked!');
     }
 
-    function buyBlackBallDmgTier(tierIndex) {
-      const tier = BLACK_BALL_DMG_TIERS[tierIndex];
-      if (!tier) return;
-      if (blackBallDmgSkillLevel !== tierIndex) return;
-      if (sp < tier.cost) return;
+    function buyBasicPathStep(pathKey, stepIndex) {
+      if (!basicRootUnlocked) return;
+      if (pathKey !== 'dmg' && pathKey !== 'wave') return;
+      if (basicSkillPath && basicSkillPath !== pathKey) return;
+      if (basicSkillPathStep !== stepIndex) return;
+
+      const tiers = pathKey === 'dmg' ? BASIC_DMG_PATH_TIERS : BASIC_WAVE_PATH_TIERS;
+      const tier = tiers[stepIndex];
+      if (!tier || sp < tier.cost) return;
 
       sp -= tier.cost;
-      blackBallDmgSkillLevel = tier.level;
+      basicSkillPath = pathKey;
+      basicSkillPathStep = tier.step;
       saveGame();
       updateHud();
-      showBanner('Skill Unlocked: +' + tier.bonusPct + '% Total Black Ball Damage!');
+      const labelText = pathKey === 'dmg'
+        ? tier.pctLabel + ' Damage'
+        : formatCompactNumber(getBasicWaveTotalPercent(tier.coeff, Math.max(1, wave))) + '% Damage';
+      showBanner('Basic Brick Upgraded: ' + labelText + '!');
     }
 
-    function renderSkillPathNodes(container, tiers, currentLevel, effectFormatter, onBuyTier) {
-      container.innerHTML = '';
-      for (let i = 0; i < tiers.length; i++) {
-        const tier = tiers[i];
-        const unlocked = currentLevel >= tier.level;
-        const isNext = currentLevel === i;
-        const canAfford = isNext && sp >= tier.cost;
+    function unupgradeBasicPathStep() {
+      if (!basicSkillPath || basicSkillPathStep <= 0) return;
+      basicSkillPathStep -= 1;
+      if (basicSkillPathStep === 0) {
+        basicSkillPath = null;
+      }
+      saveGame();
+      updateHud();
+      showBanner('Skill un-upgraded (no SP refunded).');
+    }
 
-        const card = document.createElement('div');
-        card.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+    function unupgradeBasicRoot() {
+      if (!basicRootUnlocked) return;
+      if (basicSkillPathStep > 0) {
+        showBanner('Un-upgrade path skills first!');
+        return;
+      }
+      basicRootUnlocked = false;
+      basicSkillPath = null;
+      basicSkillPathStep = 0;
+      saveGame();
+      updateHud();
+      showBanner('110% Damage skill un-upgraded (no SP refunded).');
+    }
 
-        const body = document.createElement('div');
-        body.className = 'skill-node-body';
-        body.innerHTML =
-          '<strong>Tier ' + tier.level + ':</strong> ' + effectFormatter(tier.bonusPct) +
-          ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+    function renderBasicSkillDetail() {
+      brickSkillDetailView.innerHTML = '';
+      const currentW = Math.max(1, wave);
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        if (unlocked) {
-          btn.className = 'action-btn sold-out';
-          btn.disabled = true;
-          btn.textContent = 'Unlocked';
-        } else if (!isNext) {
-          btn.className = 'action-btn no-buy';
-          btn.disabled = true;
-          btn.textContent = 'Locked (Tier ' + i + ' Req)';
-        } else {
-          btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
-          btn.disabled = !canAfford;
-          btn.textContent = 'Buy (' + tier.cost + ' SP)';
+      // Root Node: 110% damage for 1 SP
+      const rootRow = document.createElement('div');
+      rootRow.className = 'basic-root-row';
+
+      const rootCard = document.createElement('div');
+      rootCard.className = 'skill-node-card basic-root-card' + (!basicRootUnlocked && sp < BASIC_ROOT_COST ? ' locked-box' : '');
+
+      const rootBody = document.createElement('div');
+      rootBody.className = 'skill-node-body';
+      rootBody.innerHTML = '<strong>Start: 110% Damage</strong> <span style="color:var(--muted);">(' + BASIC_ROOT_COST + ' SP)</span>';
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      if (basicRootUnlocked) {
+        rootBtn.className = 'action-btn sold-out';
+        rootBtn.disabled = true;
+        rootBtn.textContent = 'Unlocked (110% Damage)';
+      } else {
+        const canAffordRoot = sp >= BASIC_ROOT_COST;
+        rootBtn.className = 'action-btn ' + (canAffordRoot ? 'can-buy' : 'no-buy');
+        rootBtn.disabled = !canAffordRoot;
+        rootBtn.textContent = 'Unlock (' + BASIC_ROOT_COST + ' SP)';
+        rootBtn.addEventListener('click', unlockBasicRoot);
+      }
+
+      rootCard.appendChild(rootBody);
+      rootCard.appendChild(rootBtn);
+
+      if (basicRootUnlocked && basicSkillPathStep === 0) {
+        const rootDownBtn = document.createElement('button');
+        rootDownBtn.type = 'button';
+        rootDownBtn.className = 'downgrade-btn';
+        rootDownBtn.textContent = '2x Click: Un-Upgrade';
+        rootDownBtn.addEventListener('dblclick', unupgradeBasicRoot);
+        rootCard.appendChild(rootDownBtn);
+      }
+
+      rootRow.appendChild(rootCard);
+      brickSkillDetailView.appendChild(rootRow);
+
+      // Two Paths Grid
+      const pathsGrid = document.createElement('div');
+      pathsGrid.className = 'skill-paths-grid';
+
+      const pathDefs = [
+        {
+          key: 'dmg',
+          title: 'Path A: Damage Multiplier',
+          tiers: BASIC_DMG_PATH_TIERS,
+          formatDesc: (t) => t.pctLabel + ' Damage',
+        },
+        {
+          key: 'wave',
+          title: 'Path B: Wave Multiplier Add-On',
+          tiers: BASIC_WAVE_PATH_TIERS,
+          formatDesc: (t) => {
+            const totalPct = getBasicWaveTotalPercent(t.coeff, currentW);
+            return formatCompactNumber(totalPct) + '% Damage (' + t.coeff + '×Wave at W' + currentW + ')';
+          },
+        },
+      ];
+
+      for (const pDef of pathDefs) {
+        const col = document.createElement('div');
+        col.className = 'skill-path-col';
+
+        const heading = document.createElement('div');
+        heading.className = 'skill-path-heading';
+        heading.textContent = pDef.title;
+        col.appendChild(heading);
+
+        const blockedByOtherPath = basicSkillPath && basicSkillPath !== pDef.key;
+
+        for (let i = 0; i < pDef.tiers.length; i++) {
+          const tier = pDef.tiers[i];
+          const inThisPath = basicSkillPath === pDef.key;
+          const isUnlocked = inThisPath && basicSkillPathStep >= tier.step;
+          const isNext = !blockedByOtherPath && basicRootUnlocked && (!basicSkillPath ? i === 0 : (inThisPath && basicSkillPathStep === i));
+          const canAfford = isNext && sp >= tier.cost;
+
+          const nodeCard = document.createElement('div');
+          nodeCard.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+
+          const body = document.createElement('div');
+          body.className = 'skill-node-body';
+          body.innerHTML =
+            '<strong>Tier ' + tier.step + ':</strong> ' + pDef.formatDesc(tier) +
+            ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (isUnlocked) {
+            btn.className = 'action-btn sold-out';
+            btn.disabled = true;
+            btn.textContent = 'Unlocked';
+          } else if (!basicRootUnlocked) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Unlock 110% Damage First';
+          } else if (blockedByOtherPath) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Other Path)';
+          } else if (!isNext) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Tier ' + i + ' Req)';
+          } else {
+            btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
+            btn.disabled = !canAfford;
+            btn.textContent = 'Buy (' + tier.cost + ' SP)';
+            btn.addEventListener('click', () => buyBasicPathStep(pDef.key, i));
+          }
+
+          nodeCard.appendChild(body);
+          nodeCard.appendChild(btn);
+
+          if (inThisPath && basicSkillPathStep === tier.step) {
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'downgrade-btn';
+            downBtn.textContent = '2x Click: Un-Upgrade';
+            downBtn.addEventListener('dblclick', unupgradeBasicPathStep);
+            nodeCard.appendChild(downBtn);
+          }
+
+          col.appendChild(nodeCard);
         }
 
-        bindFastTap(btn, () => onBuyTier(i));
-        bindWholeCardTap(card, btn);
-
-        card.appendChild(body);
-        card.appendChild(btn);
-        container.appendChild(card);
+        pathsGrid.appendChild(col);
       }
+
+      brickSkillDetailView.appendChild(pathsGrid);
     }
 
     function renderSkillsTab() {
       const nextBossHp = getBossHpForFightsCount(bossFightsCount);
+      const bossCost = getBossEntryCost();
+      const bossHealthMult = getBossPrestigeHealthMultiplier();
+
       document.getElementById('bbpDisplayBadge').textContent = 'BBP: ' + formatCompactNumber(bbp);
       document.getElementById('spDisplayBadge').textContent = 'SP: ' + formatCompactNumber(sp);
       document.getElementById('skillDmgText').textContent = 'Click Dmg: ' + getEffectiveClickDamage();
-      document.getElementById('skillSummaryText').textContent =
-        'Bullet Spd: +' + getBulletSpeedBonusPercent() + '% • Black Dmg: +' + getBlackBallDmgBonusPercent() + '%';
+      document.getElementById('skillSummaryText').textContent = getBasicSkillSummaryText();
+      document.getElementById('bossCostText').textContent = formatCompactNumber(bossCost);
       document.getElementById('bossFightsCountText').textContent = String(bossFightsCount);
 
-      const bossActive = hasActiveBoss();
       const bossStatusEl = document.getElementById('bossStatusText');
-      if (bossActive) {
+      if (hasActiveBoss()) {
         bossStatusEl.textContent = 'Ball Head is active in arena!';
         markBoxSoldOut(enterBossBattleBtn, 'Boss Active');
       } else {
         bossStatusEl.textContent =
-          'Next HP: ' + formatCompactNumber(nextBossHp) + ' (1,000,000 + 250,000 × ' + bossFightsCount + ')';
+          'Next HP: ' + formatCompactNumber(nextBossHp) + ' (1.5^' + prestigeDmgLevel + ' = ' + bossHealthMult.toFixed(2) + 'x Prestige HP)';
         styleActionButton(
           enterBossBattleBtn,
-          bbp >= BOSS_ENTRY_BBP_COST,
-          'Fight Boss (' + BOSS_ENTRY_BBP_COST + ' BBP)'
+          bbp >= bossCost,
+          'Fight Boss (' + formatCompactNumber(bossCost) + ' BBP)'
         );
       }
 
-      renderSkillPathNodes(
-        bulletSpeedTreeList,
-        BULLET_SPEED_TIERS,
-        bulletSpeedSkillLevel,
-        (pct) => '+' + pct + '% Total Bullet Speed',
-        buyBulletSpeedTier
-      );
+      if (!selectedSkillBrickType) {
+        skillTreeHeading.textContent = 'Brick Skill Trees (Tap a Brick)';
+        backToBrickCardsBtn.style.display = 'none';
+        brickSkillCardsView.style.display = 'block';
+        brickSkillDetailView.style.display = 'none';
 
-      renderSkillPathNodes(
-        blackBallDmgTreeList,
-        BLACK_BALL_DMG_TIERS,
-        blackBallDmgSkillLevel,
-        (pct) => '+' + pct + '% Total Black Ball Dmg',
-        buyBlackBallDmgTier
-      );
+        brickSkillCardsView.innerHTML = '';
+        const grid = document.createElement('div');
+        grid.className = 'brick-cards-grid';
+
+        for (const bType of ALL_BRICK_TYPES) {
+          const card = document.createElement('div');
+          card.className = 'brick-skill-card';
+          const statusLine = bType === 'basic'
+            ? getBasicSkillSummaryText()
+            : 'No skill path yet';
+          card.innerHTML =
+            '<div class="brick-skill-card-title">' + BRICK_META[bType].name + '</div>' +
+            '<div class="brick-skill-card-sub">' + statusLine + '</div>';
+          card.addEventListener('click', () => {
+            selectedSkillBrickType = bType;
+            renderSkillsTab();
+          });
+          grid.appendChild(card);
+        }
+
+        brickSkillCardsView.appendChild(grid);
+      } else {
+        const meta = BRICK_META[selectedSkillBrickType];
+        skillTreeHeading.textContent = (meta ? meta.name : 'Brick') + ' Skill Tree';
+        backToBrickCardsBtn.style.display = 'inline-block';
+        brickSkillCardsView.style.display = 'none';
+        brickSkillDetailView.style.display = 'block';
+
+        if (selectedSkillBrickType === 'basic') {
+          renderBasicSkillDetail();
+        } else {
+          brickSkillDetailView.innerHTML =
+            '<div class="empty-brick-path-box">' +
+            (meta ? meta.name : 'This brick') + ' skill path coming soon — no upgrades inside yet.' +
+            '</div>';
+        }
+      }
     }
 
     // ---------- Achievements ----------
@@ -3421,7 +3654,7 @@
         : 'Requires 2 clicks to wipe all money, waves, bricks, gold, BBP, SP, and upgrades.';
     }
 
-    bindFastTap(resetStatsBtn, () => {
+    resetStatsBtn.addEventListener('click', () => {
       const now = performance.now();
       if (now < resetStatsArmedUntil) {
         resetStatsArmedUntil = 0;
@@ -3441,21 +3674,26 @@
         money += CHEAT_MONEY_AMOUNT;
         gold += CHEAT_GOLD_AMOUNT;
         totalGoldEarned += CHEAT_GOLD_AMOUNT;
-        bbp += 1000;
-        sp += 20;
+        sp += CHEAT_SP_AMOUNT;
+        bbp += CHEAT_BBP_AMOUNT;
         saveGame();
         updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: +$999,999,999,999,999, +999,999,999,999 Gold, +1,000 BBP & +20 SP!';
+        cheatStatus.textContent =
+          'Cheat redeemed: +5,000 SP, +10,000,000 BBP, +$' +
+          formatCompactNumber(CHEAT_MONEY_AMOUNT) +
+          ' & +' +
+          formatCompactNumber(CHEAT_GOLD_AMOUNT) +
+          ' Gold!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 0485 Redeemed!');
+        showBanner('Cheat Code 0485 Redeemed! +5,000 SP & +10,000,000 BBP');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
       }
     }
 
-    bindFastTap(cheatSubmitBtn, redeemCheatCode);
+    cheatSubmitBtn.addEventListener('click', redeemCheatCode);
     cheatCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') redeemCheatCode();
     });
@@ -3684,21 +3922,20 @@
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
       shopBasicRate.textContent = getEffectiveBasicRate().toFixed(2) + 's';
-      shopBasicDmg.textContent = String(getEffectiveBasicDamage());
+      shopBasicDmg.textContent = formatCompactNumber(getEffectiveBasicDamage());
 
       shopPlasmaCount.textContent = String(plasmaCount);
       shopPlasmaOwned.textContent = plasmaCount + ' Owned';
       shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier();
-      shopPlasmaDmg.textContent = String(getEffectivePlasmaDamage());
-      notePlasmaBrick.textContent =
-        getEffectivePlasmaRate().toFixed(2) + 's splash shot.';
+      shopPlasmaDmg.textContent = formatCompactNumber(getEffectivePlasmaDamage());
+      notePlasmaBrick.textContent = getEffectivePlasmaRate().toFixed(2) + 's splash shot.';
 
       shopSniperCount.textContent = String(sniperCount);
       shopSniperOwned.textContent = sniperCount + ' Owned';
       shopSniperRate.textContent = getEffectiveSniperRate().toFixed(2) + 's';
-      shopSniperDmg.textContent = String(getEffectiveSniperDamage());
+      shopSniperDmg.textContent = formatCompactNumber(getEffectiveSniperDamage());
 
-      shopDmg.textContent = String(getEffectiveClickDamage());
+      shopDmg.textContent = formatCompactNumber(getEffectiveClickDamage());
 
       if (atBrickCap) {
         markBoxSoldOut(buyBasicBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
@@ -3736,8 +3973,7 @@
       } else {
         const cp = plasmaBrickCost();
         styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + cp + ')');
-        notePlasmaBrick.textContent =
-          getEffectivePlasmaRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        notePlasmaBrick.textContent = getEffectivePlasmaRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (plasmaCount > 0) {
@@ -3794,7 +4030,7 @@
       shopScatterCount.textContent = String(scatterCount);
       shopScatterOwned.textContent = scatterCount + ' Owned';
       shopScatterCluster.textContent = getScatterClusterCount() + ' Pellets';
-      shopScatterDmg.textContent = String(getEffectiveScatterDamage());
+      shopScatterDmg.textContent = formatCompactNumber(getEffectiveScatterDamage());
 
       if (atBrickCap) {
         markBoxSoldOut(buyScatterBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
@@ -3802,8 +4038,7 @@
       } else {
         const scb = scatterBrickCost();
         styleActionButton(buyScatterBrick, money >= scb, 'Buy ($' + scb + ')');
-        noteScatterBrick.textContent =
-          getEffectiveScatterRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteScatterBrick.textContent = getEffectiveScatterRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (scatterCount > 0) {
@@ -3830,7 +4065,7 @@
       shopCannonCount.textContent = String(cannonCount);
       shopCannonOwned.textContent = cannonCount + ' Owned';
       shopCannonSpeed.textContent = getCannonSpeedMultiplier().toFixed(2) + 'x';
-      shopCannonDmg.textContent = String(getEffectiveCannonDamage());
+      shopCannonDmg.textContent = formatCompactNumber(getEffectiveCannonDamage());
 
       if (atBrickCap) {
         markBoxSoldOut(buyCannonBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
@@ -3838,8 +4073,7 @@
       } else {
         const ccb = cannonBrickCost();
         styleActionButton(buyCannonBrick, money >= ccb, 'Buy ($' + ccb + ')');
-        noteCannonBrick.textContent =
-          '2.50s • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteCannonBrick.textContent = '2.50s • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (cannonCount > 0) {
@@ -3866,7 +4100,7 @@
       shopPoisonCount.textContent = String(poisonCount);
       shopPoisonOwned.textContent = poisonCount + ' Owned';
       shopPoisonBonus.textContent = '+' + getPoisonIncreasedDamagePercent() + '%';
-      shopPoisonDmg.textContent = String(getEffectivePoisonDamage());
+      shopPoisonDmg.textContent = formatCompactNumber(getEffectivePoisonDamage());
 
       if (atBrickCap) {
         markBoxSoldOut(buyPoisonBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
@@ -3874,8 +4108,7 @@
       } else {
         const pcb = poisonBrickCost();
         styleActionButton(buyPoisonBrick, money >= pcb, 'Buy ($' + pcb + ')');
-        notePoisonBrick.textContent =
-          getEffectivePoisonRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        notePoisonBrick.textContent = getEffectivePoisonRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (poisonCount > 0) {
@@ -4005,10 +4238,8 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPowerupBtn, handleBuyPowerup);
-    bindWholeCardTap(buyPowerupBtn.closest('.powerup-purchase-card'), buyPowerupBtn);
-
-    bindFastTap(enterBossBattleBtn, enterBossBattle);
+    buyPowerupBtn.addEventListener('click', handleBuyPowerup);
+    enterBossBattleBtn.addEventListener('click', enterBossBattle);
 
     function handleBuyBasicBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
@@ -4019,8 +4250,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyBasicBrick, handleBuyBasicBrick);
-    bindWholeCardTap(buyBasicBrick.closest('.upgrade-box'), buyBasicBrick);
+    buyBasicBrick.addEventListener('click', handleBuyBasicBrick);
 
     function handleBuyBasicRate() {
       if (basicRateUpgrades >= 10) return;
@@ -4032,8 +4262,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyBasicRate, handleBuyBasicRate);
-    bindWholeCardTap(buyBasicRate.closest('.upgrade-box'), buyBasicRate);
+    buyBasicRate.addEventListener('click', handleBuyBasicRate);
 
     function handleBuyBasicDmg() {
       const cost = basicDamageCost();
@@ -4044,10 +4273,9 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyBasicDmg, handleBuyBasicDmg);
-    bindWholeCardTap(buyBasicDmg.closest('.upgrade-box'), buyBasicDmg);
+    buyBasicDmg.addEventListener('click', handleBuyBasicDmg);
 
-    bindFastTap(deleteBasicBtn, () => {
+    deleteBasicBtn.addEventListener('click', () => {
       if (countBricksByType('basic') <= 0) return;
       const now = performance.now();
       if (now < deleteBasicArmedUntil) {
@@ -4070,8 +4298,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPlasmaBrick, handleBuyPlasmaBrick);
-    bindWholeCardTap(buyPlasmaBrick.closest('.upgrade-box'), buyPlasmaBrick);
+    buyPlasmaBrick.addEventListener('click', handleBuyPlasmaBrick);
 
     function handleBuyPlasmaRange() {
       if (plasmaRangeUpgrades >= PLASMA_RANGE_UPGRADES_MAX) return;
@@ -4082,8 +4309,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPlasmaRange, handleBuyPlasmaRange);
-    bindWholeCardTap(buyPlasmaRange.closest('.upgrade-box'), buyPlasmaRange);
+    buyPlasmaRange.addEventListener('click', handleBuyPlasmaRange);
 
     function handleBuyPlasmaDmg() {
       const cost = plasmaDamageCost();
@@ -4094,10 +4320,9 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPlasmaDmg, handleBuyPlasmaDmg);
-    bindWholeCardTap(buyPlasmaDmg.closest('.upgrade-box'), buyPlasmaDmg);
+    buyPlasmaDmg.addEventListener('click', handleBuyPlasmaDmg);
 
-    bindFastTap(deletePlasmaBtn, () => {
+    deletePlasmaBtn.addEventListener('click', () => {
       if (countBricksByType('plasma') <= 0) return;
       const now = performance.now();
       if (now < deletePlasmaArmedUntil) {
@@ -4120,8 +4345,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buySniperBrick, handleBuySniperBrick);
-    bindWholeCardTap(buySniperBrick.closest('.upgrade-box'), buySniperBrick);
+    buySniperBrick.addEventListener('click', handleBuySniperBrick);
 
     function handleBuySniperRate() {
       if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) return;
@@ -4133,8 +4357,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buySniperRate, handleBuySniperRate);
-    bindWholeCardTap(buySniperRate.closest('.upgrade-box'), buySniperRate);
+    buySniperRate.addEventListener('click', handleBuySniperRate);
 
     function handleBuySniperDmg() {
       const cost = sniperDamageCost();
@@ -4145,10 +4368,9 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buySniperDmg, handleBuySniperDmg);
-    bindWholeCardTap(buySniperDmg.closest('.upgrade-box'), buySniperDmg);
+    buySniperDmg.addEventListener('click', handleBuySniperDmg);
 
-    bindFastTap(deleteSniperBtn, () => {
+    deleteSniperBtn.addEventListener('click', () => {
       if (countBricksByType('sniper') <= 0) return;
       const now = performance.now();
       if (now < deleteSniperArmedUntil) {
@@ -4171,8 +4393,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyScatterBrick, handleBuyScatterBrick);
-    bindWholeCardTap(buyScatterBrick.closest('.upgrade-box'), buyScatterBrick);
+    buyScatterBrick.addEventListener('click', handleBuyScatterBrick);
 
     function handleBuyScatterCluster() {
       if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) return;
@@ -4183,8 +4404,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyScatterCluster, handleBuyScatterCluster);
-    bindWholeCardTap(buyScatterCluster.closest('.upgrade-box'), buyScatterCluster);
+    buyScatterCluster.addEventListener('click', handleBuyScatterCluster);
 
     function handleBuyScatterDmg() {
       const cost = scatterDamageCost();
@@ -4195,10 +4415,9 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyScatterDmg, handleBuyScatterDmg);
-    bindWholeCardTap(buyScatterDmg.closest('.upgrade-box'), buyScatterDmg);
+    buyScatterDmg.addEventListener('click', handleBuyScatterDmg);
 
-    bindFastTap(deleteScatterBtn, () => {
+    deleteScatterBtn.addEventListener('click', () => {
       if (countBricksByType('scatter') <= 0) return;
       const now = performance.now();
       if (now < deleteScatterArmedUntil) {
@@ -4221,8 +4440,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyCannonBrick, handleBuyCannonBrick);
-    bindWholeCardTap(buyCannonBrick.closest('.upgrade-box'), buyCannonBrick);
+    buyCannonBrick.addEventListener('click', handleBuyCannonBrick);
 
     function handleBuyCannonSpeed() {
       if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) return;
@@ -4233,8 +4451,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyCannonSpeed, handleBuyCannonSpeed);
-    bindWholeCardTap(buyCannonSpeed.closest('.upgrade-box'), buyCannonSpeed);
+    buyCannonSpeed.addEventListener('click', handleBuyCannonSpeed);
 
     function handleBuyCannonDmg() {
       const cost = cannonDamageCost();
@@ -4245,10 +4462,9 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyCannonDmg, handleBuyCannonDmg);
-    bindWholeCardTap(buyCannonDmg.closest('.upgrade-box'), buyCannonDmg);
+    buyCannonDmg.addEventListener('click', handleBuyCannonDmg);
 
-    bindFastTap(deleteCannonBtn, () => {
+    deleteCannonBtn.addEventListener('click', () => {
       if (countBricksByType('cannon') <= 0) return;
       const now = performance.now();
       if (now < deleteCannonArmedUntil) {
@@ -4271,8 +4487,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPoisonBrick, handleBuyPoisonBrick);
-    bindWholeCardTap(buyPoisonBrick.closest('.upgrade-box'), buyPoisonBrick);
+    buyPoisonBrick.addEventListener('click', handleBuyPoisonBrick);
 
     function handleBuyPoisonBonus() {
       if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) return;
@@ -4283,8 +4498,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPoisonBonus, handleBuyPoisonBonus);
-    bindWholeCardTap(buyPoisonBonus.closest('.upgrade-box'), buyPoisonBonus);
+    buyPoisonBonus.addEventListener('click', handleBuyPoisonBonus);
 
     function handleBuyPoisonDmg() {
       const cost = poisonDamageCost();
@@ -4295,10 +4509,9 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPoisonDmg, handleBuyPoisonDmg);
-    bindWholeCardTap(buyPoisonDmg.closest('.upgrade-box'), buyPoisonDmg);
+    buyPoisonDmg.addEventListener('click', handleBuyPoisonDmg);
 
-    bindFastTap(deletePoisonBtn, () => {
+    deletePoisonBtn.addEventListener('click', () => {
       if (countBricksByType('poison') <= 0) return;
       const now = performance.now();
       if (now < deletePoisonArmedUntil) {
@@ -4320,10 +4533,8 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyDmg, handleBuyDmg);
-    bindWholeCardTap(buyDmg.closest('.upgrade-box'), buyDmg);
-
-    bindFastTap(claimPrestigeBtn, performPrestigeClaim);
+    buyDmg.addEventListener('click', handleBuyDmg);
+    claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
 
     function handleBuyPrestigeWaveMoney() {
       const cost = prestigeWaveMoneyCost();
@@ -4333,8 +4544,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPrestigeWaveMoney, handleBuyPrestigeWaveMoney);
-    bindWholeCardTap(buyPrestigeWaveMoney.closest('.prestige-card'), buyPrestigeWaveMoney);
+    buyPrestigeWaveMoney.addEventListener('click', handleBuyPrestigeWaveMoney);
 
     function handleBuyPrestigeAllMoney() {
       const cost = prestigeAllMoneyCost();
@@ -4344,8 +4554,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPrestigeAllMoney, handleBuyPrestigeAllMoney);
-    bindWholeCardTap(buyPrestigeAllMoney.closest('.prestige-card'), buyPrestigeAllMoney);
+    buyPrestigeAllMoney.addEventListener('click', handleBuyPrestigeAllMoney);
 
     function handleBuyPrestigeDmg() {
       const cost = prestigeDamageCost();
@@ -4355,8 +4564,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPrestigeDmg, handleBuyPrestigeDmg);
-    bindWholeCardTap(buyPrestigeDmg.closest('.prestige-card'), buyPrestigeDmg);
+    buyPrestigeDmg.addEventListener('click', handleBuyPrestigeDmg);
 
     function handleBuyPrestigeFirerate() {
       const cost = prestigeFirerateCost();
@@ -4366,8 +4574,7 @@
       saveGame();
       updateHud();
     }
-    bindFastTap(buyPrestigeFirerate, handleBuyPrestigeFirerate);
-    bindWholeCardTap(buyPrestigeFirerate.closest('.prestige-card'), buyPrestigeFirerate);
+    buyPrestigeFirerate.addEventListener('click', handleBuyPrestigeFirerate);
 
     // ---------- HUD & Buffs ----------
     const activeBuffsBar = document.getElementById('activeBuffsBar');
@@ -4416,8 +4623,11 @@
           bbp,
           sp,
           bossFightsCount,
-          bulletSpeedSkillLevel,
-          blackBallDmgSkillLevel,
+          prestigeDmgLevel,
+          selectedSkillBrickType || 'none',
+          basicRootUnlocked ? 1 : 0,
+          basicSkillPath || 'none',
+          basicSkillPathStep,
           hasActiveBoss() ? 1 : 0,
           bricks.length,
           powerupPurchases,
