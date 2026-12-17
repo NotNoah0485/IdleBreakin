@@ -562,7 +562,7 @@
             </div>
             <button class="action-btn no-buy" id="buyBasicBrick">Buy ($34)</button>
           </div>
-          <div class="note-text" id="noteBasicBrick">Max 12 total bricks along bottom.</div>
+          <div class="note-text" id="noteBasicBrick">Max 20 total bricks along bottom.</div>
 
           <div class="sub-block" id="basicSubcategories">
             <div class="sub-label">Sub-Category: Fire Rate</div>
@@ -890,8 +890,9 @@
     const SAVE_KEY = 'click_balls_retro_prestige_v13';
     const ARENA_W = 1000;
     const ARENA_H = 650;
-    const CHEAT_CODE_BILLION = '0485';
-    const CHEAT_CODE_TEN_MILLION_GOLD = '311';
+    const CHEAT_CODE_MEGA = '0485';
+    const CHEAT_MONEY_AMOUNT = 999999999999999;
+    const CHEAT_GOLD_AMOUNT = 999999999999;
     const MAX_TOTAL_BRICKS = 20;
     const BRICK_W = 74;
     const BRICK_H = 42;
@@ -939,7 +940,7 @@
     let highestWave = 1;
     let waveActive = false;
 
-    // ---------- Bricks (Basic + Plasma + Sniper, Max 12 Combined) ----------
+    // ---------- Bricks (Up to 20 Combined) ----------
     let bricks = [];
 
     let basicRate = 0.80;
@@ -1493,7 +1494,7 @@
       }
     });
 
-    // ---------- Bricks Along Bottom (Up to 12) ----------
+    // ---------- Bricks Along Bottom (Up to 20) ----------
     function repositionBricks() {
       if (bricks.length === 0) return;
       const gap = 6;
@@ -1824,23 +1825,16 @@
 
     function redeemCheatCode() {
       const code = cheatCodeInput.value.trim();
-      if (code === CHEAT_CODE_BILLION) {
-        money += 1000000000;
+      if (code === CHEAT_CODE_MEGA) {
+        money += CHEAT_MONEY_AMOUNT;
+        gold += CHEAT_GOLD_AMOUNT;
+        totalGoldEarned += CHEAT_GOLD_AMOUNT;
         saveGame();
         updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: +$1,000,000,000 added!';
+        cheatStatus.textContent = 'Cheat redeemed: +$999,999,999,999,999 & +999,999,999,999 Gold!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 0485 Redeemed: +$1,000,000,000');
-      } else if (code === CHEAT_CODE_TEN_MILLION_GOLD) {
-        gold += 10000000;
-        totalGoldEarned += 10000000;
-        saveGame();
-        updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: +10,000,000 Gold added!';
-        cheatStatus.classList.remove('error');
-        cheatCodeInput.value = '';
-        showBanner('Cheat Code 311 Redeemed: +10,000,000 Gold');
+        showBanner('Cheat Code 0485 Redeemed: +$999,999,999,999,999 & +999,999,999,999 Gold');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
