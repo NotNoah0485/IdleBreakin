@@ -370,6 +370,12 @@
       border: 2px solid var(--border);
       background: var(--row-grey);
       margin-bottom: 5px;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .upgrade-box.locked-box {
+      cursor: not-allowed;
     }
 
     .upgrade-info {
@@ -479,6 +485,12 @@
       width: min(400px, 100%);
       border: 2px solid var(--border);
       background: var(--panel-cream);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .powerup-purchase-card.locked-box {
+      cursor: not-allowed;
     }
 
     .powerup-purchase-body {
@@ -703,6 +715,12 @@
       width: 185px;
       border: 2px solid var(--border);
       background: var(--row-grey);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .prestige-card.locked-box {
+      cursor: not-allowed;
     }
 
     .prestige-card-body {
@@ -899,17 +917,17 @@
       <span>Total Damage Done</span>
       <strong id="brickInfoTotalDmg">0</strong>
     </div>
-    <button class="close-box-btn" id="closeBrickInfoBtn">Close</button>
+    <button type="button" class="close-box-btn" id="closeBrickInfoBtn">Close</button>
   </div>
 
   <!-- Shop & Tabs Modal -->
   <div class="retro-modal" id="shopModal">
     <div class="top-tabs">
-      <button class="tab-btn active" data-tab="upgrades">Upgrades</button>
-      <button class="tab-btn" data-tab="powerups">Power Ups</button>
-      <button class="tab-btn" data-tab="achievements">Achievements</button>
-      <button class="tab-btn" data-tab="prestige">Prestige</button>
-      <button class="tab-btn" data-tab="skills">Skills</button>
+      <button type="button" class="tab-btn active" data-tab="upgrades">Upgrades</button>
+      <button type="button" class="tab-btn" data-tab="powerups">Power Ups</button>
+      <button type="button" class="tab-btn" data-tab="achievements">Achievements</button>
+      <button type="button" class="tab-btn" data-tab="prestige">Prestige</button>
+      <button type="button" class="tab-btn" data-tab="skills">Skills</button>
     </div>
 
     <!-- UPGRADES / SHOP TAB -->
@@ -926,7 +944,7 @@
               <span>Basic Brick</span>
               <strong id="shopBasicOwned">0 Owned</strong>
             </div>
-            <button class="action-btn no-buy" id="buyBasicBrick">Buy ($34)</button>
+            <button type="button" class="action-btn no-buy" id="buyBasicBrick">Buy ($34)</button>
           </div>
           <div class="note-text" id="noteBasicBrick">Max 20 total bricks.</div>
 
@@ -937,7 +955,7 @@
                 <span>Cooldown</span>
                 <strong id="shopBasicRate">0.80s</strong>
               </div>
-              <button class="action-btn no-buy" id="buyBasicRate">Buy ($26)</button>
+              <button type="button" class="action-btn no-buy" id="buyBasicRate">Buy ($26)</button>
             </div>
 
             <div class="sub-label">Brick Power</div>
@@ -946,10 +964,10 @@
                 <span>Shot Damage</span>
                 <strong id="shopBasicDmg">1</strong>
               </div>
-              <button class="action-btn no-buy" id="buyBasicDmg">Buy ($23)</button>
+              <button type="button" class="action-btn no-buy" id="buyBasicDmg">Buy ($23)</button>
             </div>
 
-            <button class="delete-btn" id="deleteBasicBtn">2-Click: Delete x1</button>
+            <button type="button" class="delete-btn" id="deleteBasicBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deleteBasicHint">2 clicks to remove 1.</div>
           </div>
         </div>
@@ -965,7 +983,7 @@
               <span>Slow Splash</span>
               <strong id="shopPlasmaOwned">0 Owned</strong>
             </div>
-            <button class="action-btn no-buy" id="buyPlasmaBrick">Buy ($75)</button>
+            <button type="button" class="action-btn no-buy" id="buyPlasmaBrick">Buy ($75)</button>
           </div>
           <div class="note-text" id="notePlasmaBrick">1.50s splash shot.</div>
 
@@ -976,7 +994,7 @@
                 <span>Splash Radius</span>
                 <strong id="shopPlasmaRange">Range 3</strong>
               </div>
-              <button class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
+              <button type="button" class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
             </div>
 
             <div class="sub-label">Brick Power (+3)</div>
@@ -985,10 +1003,10 @@
                 <span>Splash Damage</span>
                 <strong id="shopPlasmaDmg">3</strong>
               </div>
-              <button class="action-btn no-buy" id="buyPlasmaDmg">Buy ($48)</button>
+              <button type="button" class="action-btn no-buy" id="buyPlasmaDmg">Buy ($48)</button>
             </div>
 
-            <button class="delete-btn" id="deletePlasmaBtn">2-Click: Delete x1</button>
+            <button type="button" class="delete-btn" id="deletePlasmaBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deletePlasmaHint">2 clicks to remove 1.</div>
           </div>
         </div>
@@ -1004,7 +1022,7 @@
               <span>3-Hit Ricochet</span>
               <strong id="shopSniperOwned">0 Owned</strong>
             </div>
-            <button class="action-btn no-buy" id="buySniperBrick">Buy ($120)</button>
+            <button type="button" class="action-btn no-buy" id="buySniperBrick">Buy ($120)</button>
           </div>
           <div class="note-text" id="noteSniperBrick">Up to 3 hits/shot.</div>
 
@@ -1015,7 +1033,7 @@
                 <span>Cooldown</span>
                 <strong id="shopSniperRate">1.20s</strong>
               </div>
-              <button class="action-btn no-buy" id="buySniperRate">Buy ($135)</button>
+              <button type="button" class="action-btn no-buy" id="buySniperRate">Buy ($135)</button>
             </div>
 
             <div class="sub-label">Sniper Power (+5)</div>
@@ -1024,10 +1042,10 @@
                 <span>Ricochet Dmg</span>
                 <strong id="shopSniperDmg">4</strong>
               </div>
-              <button class="action-btn no-buy" id="buySniperDmg">Buy ($52)</button>
+              <button type="button" class="action-btn no-buy" id="buySniperDmg">Buy ($52)</button>
             </div>
 
-            <button class="delete-btn" id="deleteSniperBtn">2-Click: Delete x1</button>
+            <button type="button" class="delete-btn" id="deleteSniperBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deleteSniperHint">2 clicks to remove 1.</div>
           </div>
         </div>
@@ -1043,7 +1061,7 @@
               <span>Cluster Shot</span>
               <strong id="shopScatterOwned">0 Owned</strong>
             </div>
-            <button class="action-btn no-buy" id="buyScatterBrick">Buy ($165)</button>
+            <button type="button" class="action-btn no-buy" id="buyScatterBrick">Buy ($165)</button>
           </div>
           <div class="note-text" id="noteScatterBrick">1.15s pellet spread.</div>
 
@@ -1054,7 +1072,7 @@
                 <span>Pellets/Shot</span>
                 <strong id="shopScatterCluster">2 Pellets</strong>
               </div>
-              <button class="action-btn no-buy" id="buyScatterCluster">Buy ($140)</button>
+              <button type="button" class="action-btn no-buy" id="buyScatterCluster">Buy ($140)</button>
             </div>
 
             <div class="sub-label">Scatter Power (+2)</div>
@@ -1063,10 +1081,10 @@
                 <span>Pellet Damage</span>
                 <strong id="shopScatterDmg">2</strong>
               </div>
-              <button class="action-btn no-buy" id="buyScatterDmg">Buy ($58)</button>
+              <button type="button" class="action-btn no-buy" id="buyScatterDmg">Buy ($58)</button>
             </div>
 
-            <button class="delete-btn" id="deleteScatterBtn">2-Click: Delete x1</button>
+            <button type="button" class="delete-btn" id="deleteScatterBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deleteScatterHint">2 clicks to remove 1.</div>
           </div>
         </div>
@@ -1082,7 +1100,7 @@
               <span>Bouncing Shot</span>
               <strong id="shopCannonOwned">0 Owned</strong>
             </div>
-            <button class="action-btn no-buy" id="buyCannonBrick">Buy ($220)</button>
+            <button type="button" class="action-btn no-buy" id="buyCannonBrick">Buy ($220)</button>
           </div>
           <div class="note-text" id="noteCannonBrick">2.50s • 3s bounce.</div>
 
@@ -1093,7 +1111,7 @@
                 <span>Cannon Speed</span>
                 <strong id="shopCannonSpeed">1.00x</strong>
               </div>
-              <button class="action-btn no-buy" id="buyCannonSpeed">Buy ($150)</button>
+              <button type="button" class="action-btn no-buy" id="buyCannonSpeed">Buy ($150)</button>
             </div>
 
             <div class="sub-label">Cannon Power (+10)</div>
@@ -1102,10 +1120,10 @@
                 <span>Cannon Damage</span>
                 <strong id="shopCannonDmg">10</strong>
               </div>
-              <button class="action-btn no-buy" id="buyCannonDmg">Buy ($95)</button>
+              <button type="button" class="action-btn no-buy" id="buyCannonDmg">Buy ($95)</button>
             </div>
 
-            <button class="delete-btn" id="deleteCannonBtn">2-Click: Delete x1</button>
+            <button type="button" class="delete-btn" id="deleteCannonBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deleteCannonHint">2 clicks to remove 1.</div>
           </div>
         </div>
@@ -1121,7 +1139,7 @@
               <span>Toxic Splash</span>
               <strong id="shopPoisonOwned">0 Owned</strong>
             </div>
-            <button class="action-btn no-buy" id="buyPoisonBrick">Buy ($280)</button>
+            <button type="button" class="action-btn no-buy" id="buyPoisonBrick">Buy ($280)</button>
           </div>
           <div class="note-text" id="notePoisonBrick">1.35s toxic orb.</div>
 
@@ -1132,7 +1150,7 @@
                 <span>Bonus (+5%/lv)</span>
                 <strong id="shopPoisonBonus">+20%</strong>
               </div>
-              <button class="action-btn no-buy" id="buyPoisonBonus">Buy ($160)</button>
+              <button type="button" class="action-btn no-buy" id="buyPoisonBonus">Buy ($160)</button>
             </div>
 
             <div class="sub-label">Poison Power (+3)</div>
@@ -1141,10 +1159,10 @@
                 <span>Poison Damage</span>
                 <strong id="shopPoisonDmg">6</strong>
               </div>
-              <button class="action-btn no-buy" id="buyPoisonDmg">Buy ($85)</button>
+              <button type="button" class="action-btn no-buy" id="buyPoisonDmg">Buy ($85)</button>
             </div>
 
-            <button class="delete-btn" id="deletePoisonBtn">2-Click: Delete x1</button>
+            <button type="button" class="delete-btn" id="deletePoisonBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deletePoisonHint">2 clicks to remove 1.</div>
           </div>
         </div>
@@ -1159,12 +1177,12 @@
               <span>Current Power</span>
               <strong id="shopDmg">1</strong>
             </div>
-            <button class="action-btn no-buy" id="buyDmg">Buy ($6)</button>
+            <button type="button" class="action-btn no-buy" id="buyDmg">Buy ($6)</button>
           </div>
           <div class="note-text" id="noteDmg">Adds +1 base click damage.</div>
         </div>
 
-        <button class="close-box-btn" id="closeShopUpgrades">Close</button>
+        <button type="button" class="close-box-btn" id="closeShopUpgrades">Close</button>
       </div>
     </div>
 
@@ -1177,7 +1195,7 @@
               <strong>Buy Random Power-Up (+30s Stack)</strong>
               <span id="powerupPurchaseInfo">Purchases: 0 • Starts at $5,000 (5x/buy, resets on Prestige)</span>
             </div>
-            <button class="action-btn no-buy" id="buyPowerupBtn">Buy ($5,000)</button>
+            <button type="button" class="action-btn no-buy" id="buyPowerupBtn">Buy ($5,000)</button>
           </div>
         </div>
 
@@ -1229,7 +1247,7 @@
           Lucky Block spawns every 15 levels (max 1 at a time; 8s solid + 2s fade) • Demon Core Damage: 0.05 × Wave
         </p>
 
-        <button class="close-box-btn" id="closeShopPowerups">Close</button>
+        <button type="button" class="close-box-btn" id="closeShopPowerups">Close</button>
       </div>
     </div>
 
@@ -1244,7 +1262,7 @@
         <div class="achievements-grid" id="achievementsGrid"></div>
 
         <div style="text-align:center; margin-top:10px;">
-          <button class="close-box-btn" id="closeShopAchievements">Close</button>
+          <button type="button" class="close-box-btn" id="closeShopAchievements">Close</button>
         </div>
       </div>
     </div>
@@ -1258,7 +1276,7 @@
 
         <div class="claim-panel">
           <div class="claim-title" id="claimGoldLabel">CLAIM 0 GOLD ON RESET</div>
-          <button class="claim-btn" id="claimPrestigeBtn" disabled>Claim</button>
+          <button type="button" class="claim-btn" id="claimPrestigeBtn" disabled>Claim</button>
         </div>
 
         <div class="gold-counter-box">
@@ -1272,7 +1290,7 @@
               <span id="prestigeWaveMoneyBonusText">+0% Wave Bonus</span>
               <div id="prestigeWaveMoneyLevel">Level 0 (1.00x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeWaveMoney">5 Gold</button>
+            <button type="button" class="action-btn no-buy" id="buyPrestigeWaveMoney">5 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -1281,7 +1299,7 @@
               <span id="prestigeAllMoneyBonusText">+0% All Money</span>
               <div id="prestigeAllMoneyLevel">Level 0 (1.00x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeAllMoney">8 Gold</button>
+            <button type="button" class="action-btn no-buy" id="buyPrestigeAllMoney">8 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -1290,7 +1308,7 @@
               <span>Prestige Power Boost</span>
               <div id="prestigeDmgLevel">Level 0 (1x)</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeDmg">8 Gold</button>
+            <button type="button" class="action-btn no-buy" id="buyPrestigeDmg">8 Gold</button>
           </div>
 
           <div class="prestige-card">
@@ -1299,7 +1317,7 @@
               <span id="prestigeFirerateText">100% Cooldown (1.00x Speed)</span>
               <div id="prestigeFirerateLevel">Level 0</div>
             </div>
-            <button class="action-btn no-buy" id="buyPrestigeFirerate">5 Gold</button>
+            <button type="button" class="action-btn no-buy" id="buyPrestigeFirerate">5 Gold</button>
           </div>
         </div>
 
@@ -1307,7 +1325,7 @@
           Prestige resets money, wave, click damage, bricks, and power-up purchases to claim Gold.
         </div>
 
-        <button class="close-box-btn" id="closeShopPrestige">Close</button>
+        <button type="button" class="close-box-btn" id="closeShopPrestige">Close</button>
       </div>
     </div>
 
@@ -1315,7 +1333,7 @@
     <div id="tab-skills" style="display:none; text-align:center; padding:8px; font-size:12px;">
       <p style="font-weight:700; margin:6px 0;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
       <p style="font-weight:700; margin:6px 0 10px;" id="skillDmgText">Effective Click Damage: 1</p>
-      <button class="close-box-btn" id="closeShopSkills">Close</button>
+      <button type="button" class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
   </div>
 
@@ -1325,7 +1343,7 @@
       <h2 class="settings-heading">Settings</h2>
 
       <div class="sub-menu-nav">
-        <button class="sub-menu-btn active" id="subMenuCheatsBtn">Cheats</button>
+        <button type="button" class="sub-menu-btn active" id="subMenuCheatsBtn">Cheats</button>
       </div>
 
       <div class="settings-panel" id="cheatsSubMenu">
@@ -1343,7 +1361,7 @@
             maxlength="16"
             autocomplete="off"
           />
-          <button class="cheat-submit-btn" id="cheatSubmitBtn">Redeem</button>
+          <button type="button" class="cheat-submit-btn" id="cheatSubmitBtn">Redeem</button>
         </div>
 
         <div class="cheat-status" id="cheatStatus"></div>
@@ -1358,7 +1376,7 @@
         <div class="cheat-status" id="resetStatsStatus"></div>
       </div>
 
-      <button class="close-box-btn" id="closeSettingsBtn">Close</button>
+      <button type="button" class="close-box-btn" id="closeSettingsBtn">Close</button>
     </div>
   </div>
 
@@ -1369,8 +1387,8 @@
         <div class="stat">💰 Money: <span id="money">$0</span></div>
       </div>
       <div class="hud-right">
-        <button class="hud-btn" id="openShopBtn">Shop</button>
-        <button class="hud-btn" id="openSettingsBtn">Settings</button>
+        <button type="button" class="hud-btn" id="openShopBtn">Shop</button>
+        <button type="button" class="hud-btn" id="openSettingsBtn">Settings</button>
       </div>
     </div>
     <div id="activeBuffsBar"></div>
@@ -1399,6 +1417,39 @@
       }
       lastTouchEndTime = now;
     }, { passive: false });
+
+    // Instant tap helper so iPad doesn't wait for delayed click events
+    function bindFastTap(el, handler) {
+      if (!el) return;
+      let suppressNextClick = false;
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.stopPropagation();
+        if (e.pointerType !== 'mouse') {
+          e.preventDefault();
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 350);
+        }
+        handler(e);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        handler(e);
+      });
+    }
+
+    function bindWholeCardTap(cardEl, actionBtnEl) {
+      if (!cardEl || !actionBtnEl) return;
+      bindFastTap(cardEl, () => {
+        if (!actionBtnEl.disabled && actionBtnEl.classList.contains('can-buy')) {
+          actionBtnEl.click();
+        }
+      });
+    }
 
     // ---------- Setup ----------
     const canvas = document.getElementById('c');
@@ -1446,26 +1497,10 @@
     const POWERUP_COST_MULT = 5;
 
     const ACHIEVEMENTS = [
-      {
-        id: 'wave_10',
-        title: 'Complete Level 10',
-        targetWave: 10,
-      },
-      {
-        id: 'wave_100',
-        title: 'Complete Level 100',
-        targetWave: 100,
-      },
-      {
-        id: 'wave_1000',
-        title: 'Complete Level 1000',
-        targetWave: 1000,
-      },
-      {
-        id: 'wave_10000',
-        title: 'Complete Level 10000',
-        targetWave: 10000,
-      },
+      { id: 'wave_10', title: 'Complete Level 10', targetWave: 10 },
+      { id: 'wave_100', title: 'Complete Level 100', targetWave: 100 },
+      { id: 'wave_1000', title: 'Complete Level 1000', targetWave: 1000 },
+      { id: 'wave_10000', title: 'Complete Level 10000', targetWave: 10000 },
     ];
 
     const BRICK_META = {
@@ -1994,7 +2029,6 @@
       }
       saveGame();
       startWave();
-      refreshShopModal();
       updateHud();
       showBanner('All stats reset!');
     }
@@ -2710,7 +2744,6 @@
 
       saveGame();
       startWave();
-      refreshShopModal();
       updateHud();
       showBanner('Prestige Complete! Gold claimed and progress reset.');
     }
@@ -2826,27 +2859,24 @@
       refreshResetStatsButton();
     }
 
-    openShopBtn.addEventListener('click', () => openShop('upgrades'));
-    openSettingsBtn.addEventListener('click', openSettings);
-    modalBackdrop.addEventListener('click', closeAllModals);
-    document.getElementById('closeBrickInfoBtn').addEventListener('click', closeBrickInfo);
+    bindFastTap(openShopBtn, () => openShop('upgrades'));
+    bindFastTap(openSettingsBtn, openSettings);
+    bindFastTap(modalBackdrop, closeAllModals);
+    bindFastTap(document.getElementById('closeBrickInfoBtn'), closeBrickInfo);
 
     document.querySelectorAll('.info-icon-btn[data-brick-info]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openBrickInfo(btn.dataset.brickInfo);
-      });
+      bindFastTap(btn, () => openBrickInfo(btn.dataset.brickInfo));
     });
 
-    document.getElementById('closeShopUpgrades').addEventListener('click', closeAllModals);
-    document.getElementById('closeShopPrestige').addEventListener('click', closeAllModals);
-    document.getElementById('closeShopPowerups').addEventListener('click', closeAllModals);
-    document.getElementById('closeShopAchievements').addEventListener('click', closeAllModals);
-    document.getElementById('closeShopSkills').addEventListener('click', closeAllModals);
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeAllModals);
+    bindFastTap(document.getElementById('closeShopUpgrades'), closeAllModals);
+    bindFastTap(document.getElementById('closeShopPrestige'), closeAllModals);
+    bindFastTap(document.getElementById('closeShopPowerups'), closeAllModals);
+    bindFastTap(document.getElementById('closeShopAchievements'), closeAllModals);
+    bindFastTap(document.getElementById('closeShopSkills'), closeAllModals);
+    bindFastTap(document.getElementById('closeSettingsBtn'), closeAllModals);
 
     tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => setShopTab(btn.dataset.tab));
+      bindFastTap(btn, () => setShopTab(btn.dataset.tab));
     });
 
     // ---------- Achievements ----------
@@ -2901,7 +2931,7 @@
         : 'Requires 2 clicks to wipe all money, waves, bricks, gold, and upgrades.';
     }
 
-    resetStatsBtn.addEventListener('click', () => {
+    bindFastTap(resetStatsBtn, () => {
       const now = performance.now();
       if (now < resetStatsArmedUntil) {
         resetStatsArmedUntil = 0;
@@ -2933,7 +2963,7 @@
       }
     }
 
-    cheatSubmitBtn.addEventListener('click', redeemCheatCode);
+    bindFastTap(cheatSubmitBtn, redeemCheatCode);
     cheatCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') redeemCheatCode();
     });
@@ -3124,6 +3154,20 @@
       btn.disabled = !canBuy;
       btn.classList.remove('can-buy', 'no-buy', 'sold-out');
       btn.classList.add(canBuy ? 'can-buy' : 'no-buy');
+      const box = btn.closest('.upgrade-box, .prestige-card, .powerup-purchase-card');
+      if (box) {
+        box.classList.toggle('locked-box', !canBuy);
+      }
+    }
+
+    function markBoxSoldOut(btn, label) {
+      btn.textContent = label;
+      btn.disabled = true;
+      btn.className = 'action-btn sold-out';
+      const box = btn.closest('.upgrade-box, .prestige-card, .powerup-purchase-card');
+      if (box) {
+        box.classList.add('locked-box');
+      }
     }
 
     function refreshShopModal() {
@@ -3164,9 +3208,7 @@
       shopDmg.textContent = String(getEffectiveClickDamage());
 
       if (atBrickCap) {
-        buyBasicBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
-        buyBasicBrick.disabled = true;
-        buyBasicBrick.className = 'action-btn sold-out';
+        markBoxSoldOut(buyBasicBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
         noteBasicBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cb = basicBrickCost();
@@ -3176,9 +3218,7 @@
 
       if (basicCount > 0) {
         if (basicRateUpgrades >= 10) {
-          buyBasicRate.textContent = 'Sold Out';
-          buyBasicRate.disabled = true;
-          buyBasicRate.className = 'action-btn sold-out';
+          markBoxSoldOut(buyBasicRate, 'Sold Out');
         } else {
           const cr = basicRateCost();
           styleActionButton(buyBasicRate, money >= cr, 'Buy ($' + cr + ')');
@@ -3198,9 +3238,7 @@
       }
 
       if (atBrickCap) {
-        buyPlasmaBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
-        buyPlasmaBrick.disabled = true;
-        buyPlasmaBrick.className = 'action-btn sold-out';
+        markBoxSoldOut(buyPlasmaBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
         notePlasmaBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cp = plasmaBrickCost();
@@ -3211,9 +3249,7 @@
 
       if (plasmaCount > 0) {
         if (plasmaRangeUpgrades >= PLASMA_RANGE_UPGRADES_MAX) {
-          buyPlasmaRange.textContent = 'Max (8)';
-          buyPlasmaRange.disabled = true;
-          buyPlasmaRange.className = 'action-btn sold-out';
+          markBoxSoldOut(buyPlasmaRange, 'Max (8)');
         } else {
           const pr = plasmaRangeCost();
           styleActionButton(buyPlasmaRange, money >= pr, 'Buy ($' + pr + ')');
@@ -3233,9 +3269,7 @@
       }
 
       if (atBrickCap) {
-        buySniperBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
-        buySniperBrick.disabled = true;
-        buySniperBrick.className = 'action-btn sold-out';
+        markBoxSoldOut(buySniperBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
         noteSniperBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cs = sniperBrickCost();
@@ -3245,9 +3279,7 @@
 
       if (sniperCount > 0) {
         if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) {
-          buySniperRate.textContent = 'Max (0.40s)';
-          buySniperRate.disabled = true;
-          buySniperRate.className = 'action-btn sold-out';
+          markBoxSoldOut(buySniperRate, 'Max (0.40s)');
         } else {
           const sr = sniperRateCost();
           styleActionButton(buySniperRate, money >= sr, 'Buy ($' + sr + ')');
@@ -3272,9 +3304,7 @@
       shopScatterDmg.textContent = String(getEffectiveScatterDamage());
 
       if (atBrickCap) {
-        buyScatterBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
-        buyScatterBrick.disabled = true;
-        buyScatterBrick.className = 'action-btn sold-out';
+        markBoxSoldOut(buyScatterBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
         noteScatterBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const scb = scatterBrickCost();
@@ -3285,9 +3315,7 @@
 
       if (scatterCount > 0) {
         if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) {
-          buyScatterCluster.textContent = 'Max (10)';
-          buyScatterCluster.disabled = true;
-          buyScatterCluster.className = 'action-btn sold-out';
+          markBoxSoldOut(buyScatterCluster, 'Max (10)');
         } else {
           const scc = scatterClusterCost();
           styleActionButton(buyScatterCluster, money >= scc, 'Buy ($' + scc + ')');
@@ -3312,9 +3340,7 @@
       shopCannonDmg.textContent = String(getEffectiveCannonDamage());
 
       if (atBrickCap) {
-        buyCannonBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
-        buyCannonBrick.disabled = true;
-        buyCannonBrick.className = 'action-btn sold-out';
+        markBoxSoldOut(buyCannonBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
         noteCannonBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const ccb = cannonBrickCost();
@@ -3325,9 +3351,7 @@
 
       if (cannonCount > 0) {
         if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) {
-          buyCannonSpeed.textContent = 'Max (2.00x)';
-          buyCannonSpeed.disabled = true;
-          buyCannonSpeed.className = 'action-btn sold-out';
+          markBoxSoldOut(buyCannonSpeed, 'Max (2.00x)');
         } else {
           const csc = cannonSpeedCost();
           styleActionButton(buyCannonSpeed, money >= csc, 'Buy ($' + csc + ')');
@@ -3352,9 +3376,7 @@
       shopPoisonDmg.textContent = String(getEffectivePoisonDamage());
 
       if (atBrickCap) {
-        buyPoisonBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
-        buyPoisonBrick.disabled = true;
-        buyPoisonBrick.className = 'action-btn sold-out';
+        markBoxSoldOut(buyPoisonBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
         notePoisonBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const pcb = poisonBrickCost();
@@ -3365,9 +3387,7 @@
 
       if (poisonCount > 0) {
         if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) {
-          buyPoisonBonus.textContent = 'Max (+80%)';
-          buyPoisonBonus.disabled = true;
-          buyPoisonBonus.className = 'action-btn sold-out';
+          markBoxSoldOut(buyPoisonBonus, 'Max (+80%)');
         } else {
           const pbc = poisonBonusCost();
           styleActionButton(buyPoisonBonus, money >= pbc, 'Buy ($' + pbc + ')');
@@ -3482,7 +3502,7 @@
       refreshBrickInfoModal();
     }
 
-    buyPowerupBtn.addEventListener('click', () => {
+    function handleBuyPowerup() {
       const cost = getPowerupPurchaseCost();
       if (money < cost) return;
       money -= cost;
@@ -3490,22 +3510,24 @@
       const pickedKind = POWERUP_POOL[Math.floor(Math.random() * POWERUP_POOL.length)];
       activatePowerup(pickedKind);
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPowerupBtn, handleBuyPowerup);
+    bindWholeCardTap(buyPowerupBtn.closest('.powerup-purchase-card'), buyPowerupBtn);
 
-    buyBasicBrick.addEventListener('click', () => {
+    function handleBuyBasicBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
       const cost = basicBrickCost();
       if (money < cost) return;
       money -= cost;
       createBrick('basic');
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyBasicBrick, handleBuyBasicBrick);
+    bindWholeCardTap(buyBasicBrick.closest('.upgrade-box'), buyBasicBrick);
 
-    buyBasicRate.addEventListener('click', () => {
+    function handleBuyBasicRate() {
       if (basicRateUpgrades >= 10) return;
       const cost = basicRateCost();
       if (money < cost) return;
@@ -3513,29 +3535,30 @@
       basicRateUpgrades++;
       basicRate = Math.max(BASIC_RATE_MIN, +(basicRate - 0.05).toFixed(2));
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyBasicRate, handleBuyBasicRate);
+    bindWholeCardTap(buyBasicRate.closest('.upgrade-box'), buyBasicRate);
 
-    buyBasicDmg.addEventListener('click', () => {
+    function handleBuyBasicDmg() {
       const cost = basicDamageCost();
       if (money < cost) return;
       money -= cost;
       basicDamageUpgrades++;
       basicDamage += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyBasicDmg, handleBuyBasicDmg);
+    bindWholeCardTap(buyBasicDmg.closest('.upgrade-box'), buyBasicDmg);
 
-    deleteBasicBtn.addEventListener('click', () => {
+    bindFastTap(deleteBasicBtn, () => {
       if (countBricksByType('basic') <= 0) return;
       const now = performance.now();
       if (now < deleteBasicArmedUntil) {
         deleteBasicArmedUntil = 0;
         deleteOneBrickOfType('basic');
         saveGame();
-        refreshShopModal();
         updateHud();
       } else {
         deleteBasicArmedUntil = now + 1400;
@@ -3543,47 +3566,49 @@
       }
     });
 
-    buyPlasmaBrick.addEventListener('click', () => {
+    function handleBuyPlasmaBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
       const cost = plasmaBrickCost();
       if (money < cost) return;
       money -= cost;
       createBrick('plasma');
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPlasmaBrick, handleBuyPlasmaBrick);
+    bindWholeCardTap(buyPlasmaBrick.closest('.upgrade-box'), buyPlasmaBrick);
 
-    buyPlasmaRange.addEventListener('click', () => {
+    function handleBuyPlasmaRange() {
       if (plasmaRangeUpgrades >= PLASMA_RANGE_UPGRADES_MAX) return;
       const cost = plasmaRangeCost();
       if (money < cost) return;
       money -= cost;
       plasmaRangeUpgrades++;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPlasmaRange, handleBuyPlasmaRange);
+    bindWholeCardTap(buyPlasmaRange.closest('.upgrade-box'), buyPlasmaRange);
 
-    buyPlasmaDmg.addEventListener('click', () => {
+    function handleBuyPlasmaDmg() {
       const cost = plasmaDamageCost();
       if (money < cost) return;
       money -= cost;
       plasmaDamageUpgrades++;
       plasmaDamage += 3;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPlasmaDmg, handleBuyPlasmaDmg);
+    bindWholeCardTap(buyPlasmaDmg.closest('.upgrade-box'), buyPlasmaDmg);
 
-    deletePlasmaBtn.addEventListener('click', () => {
+    bindFastTap(deletePlasmaBtn, () => {
       if (countBricksByType('plasma') <= 0) return;
       const now = performance.now();
       if (now < deletePlasmaArmedUntil) {
         deletePlasmaArmedUntil = 0;
         deleteOneBrickOfType('plasma');
         saveGame();
-        refreshShopModal();
         updateHud();
       } else {
         deletePlasmaArmedUntil = now + 1400;
@@ -3591,18 +3616,19 @@
       }
     });
 
-    buySniperBrick.addEventListener('click', () => {
+    function handleBuySniperBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
       const cost = sniperBrickCost();
       if (money < cost) return;
       money -= cost;
       createBrick('sniper');
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buySniperBrick, handleBuySniperBrick);
+    bindWholeCardTap(buySniperBrick.closest('.upgrade-box'), buySniperBrick);
 
-    buySniperRate.addEventListener('click', () => {
+    function handleBuySniperRate() {
       if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) return;
       const cost = sniperRateCost();
       if (money < cost) return;
@@ -3610,29 +3636,30 @@
       sniperRateUpgrades++;
       sniperRate = Math.max(SNIPER_RATE_MIN, +(1.20 - sniperRateUpgrades * 0.10).toFixed(2));
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buySniperRate, handleBuySniperRate);
+    bindWholeCardTap(buySniperRate.closest('.upgrade-box'), buySniperRate);
 
-    buySniperDmg.addEventListener('click', () => {
+    function handleBuySniperDmg() {
       const cost = sniperDamageCost();
       if (money < cost) return;
       money -= cost;
       sniperDamageUpgrades++;
       sniperDamage += 5;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buySniperDmg, handleBuySniperDmg);
+    bindWholeCardTap(buySniperDmg.closest('.upgrade-box'), buySniperDmg);
 
-    deleteSniperBtn.addEventListener('click', () => {
+    bindFastTap(deleteSniperBtn, () => {
       if (countBricksByType('sniper') <= 0) return;
       const now = performance.now();
       if (now < deleteSniperArmedUntil) {
         deleteSniperArmedUntil = 0;
         deleteOneBrickOfType('sniper');
         saveGame();
-        refreshShopModal();
         updateHud();
       } else {
         deleteSniperArmedUntil = now + 1400;
@@ -3640,47 +3667,49 @@
       }
     });
 
-    buyScatterBrick.addEventListener('click', () => {
+    function handleBuyScatterBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
       const cost = scatterBrickCost();
       if (money < cost) return;
       money -= cost;
       createBrick('scatter');
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyScatterBrick, handleBuyScatterBrick);
+    bindWholeCardTap(buyScatterBrick.closest('.upgrade-box'), buyScatterBrick);
 
-    buyScatterCluster.addEventListener('click', () => {
+    function handleBuyScatterCluster() {
       if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) return;
       const cost = scatterClusterCost();
       if (money < cost) return;
       money -= cost;
       scatterClusterUpgrades += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyScatterCluster, handleBuyScatterCluster);
+    bindWholeCardTap(buyScatterCluster.closest('.upgrade-box'), buyScatterCluster);
 
-    buyScatterDmg.addEventListener('click', () => {
+    function handleBuyScatterDmg() {
       const cost = scatterDamageCost();
       if (money < cost) return;
       money -= cost;
       scatterDamageUpgrades += 1;
       scatterDamage += 2;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyScatterDmg, handleBuyScatterDmg);
+    bindWholeCardTap(buyScatterDmg.closest('.upgrade-box'), buyScatterDmg);
 
-    deleteScatterBtn.addEventListener('click', () => {
+    bindFastTap(deleteScatterBtn, () => {
       if (countBricksByType('scatter') <= 0) return;
       const now = performance.now();
       if (now < deleteScatterArmedUntil) {
         deleteScatterArmedUntil = 0;
         deleteOneBrickOfType('scatter');
         saveGame();
-        refreshShopModal();
         updateHud();
       } else {
         deleteScatterArmedUntil = now + 1400;
@@ -3688,47 +3717,49 @@
       }
     });
 
-    buyCannonBrick.addEventListener('click', () => {
+    function handleBuyCannonBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
       const cost = cannonBrickCost();
       if (money < cost) return;
       money -= cost;
       createBrick('cannon');
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyCannonBrick, handleBuyCannonBrick);
+    bindWholeCardTap(buyCannonBrick.closest('.upgrade-box'), buyCannonBrick);
 
-    buyCannonSpeed.addEventListener('click', () => {
+    function handleBuyCannonSpeed() {
       if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) return;
       const cost = cannonSpeedCost();
       if (money < cost) return;
       money -= cost;
       cannonSpeedUpgrades += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyCannonSpeed, handleBuyCannonSpeed);
+    bindWholeCardTap(buyCannonSpeed.closest('.upgrade-box'), buyCannonSpeed);
 
-    buyCannonDmg.addEventListener('click', () => {
+    function handleBuyCannonDmg() {
       const cost = cannonDamageCost();
       if (money < cost) return;
       money -= cost;
       cannonDamageUpgrades += 1;
       cannonDamage += 10;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyCannonDmg, handleBuyCannonDmg);
+    bindWholeCardTap(buyCannonDmg.closest('.upgrade-box'), buyCannonDmg);
 
-    deleteCannonBtn.addEventListener('click', () => {
+    bindFastTap(deleteCannonBtn, () => {
       if (countBricksByType('cannon') <= 0) return;
       const now = performance.now();
       if (now < deleteCannonArmedUntil) {
         deleteCannonArmedUntil = 0;
         deleteOneBrickOfType('cannon');
         saveGame();
-        refreshShopModal();
         updateHud();
       } else {
         deleteCannonArmedUntil = now + 1400;
@@ -3736,47 +3767,49 @@
       }
     });
 
-    buyPoisonBrick.addEventListener('click', () => {
+    function handleBuyPoisonBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
       const cost = poisonBrickCost();
       if (money < cost) return;
       money -= cost;
       createBrick('poison');
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPoisonBrick, handleBuyPoisonBrick);
+    bindWholeCardTap(buyPoisonBrick.closest('.upgrade-box'), buyPoisonBrick);
 
-    buyPoisonBonus.addEventListener('click', () => {
+    function handleBuyPoisonBonus() {
       if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) return;
       const cost = poisonBonusCost();
       if (money < cost) return;
       money -= cost;
       poisonBonusUpgrades += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPoisonBonus, handleBuyPoisonBonus);
+    bindWholeCardTap(buyPoisonBonus.closest('.upgrade-box'), buyPoisonBonus);
 
-    buyPoisonDmg.addEventListener('click', () => {
+    function handleBuyPoisonDmg() {
       const cost = poisonDamageCost();
       if (money < cost) return;
       money -= cost;
       poisonDamageUpgrades += 1;
       poisonDamage += 3;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPoisonDmg, handleBuyPoisonDmg);
+    bindWholeCardTap(buyPoisonDmg.closest('.upgrade-box'), buyPoisonDmg);
 
-    deletePoisonBtn.addEventListener('click', () => {
+    bindFastTap(deletePoisonBtn, () => {
       if (countBricksByType('poison') <= 0) return;
       const now = performance.now();
       if (now < deletePoisonArmedUntil) {
         deletePoisonArmedUntil = 0;
         deleteOneBrickOfType('poison');
         saveGame();
-        refreshShopModal();
         updateHud();
       } else {
         deletePoisonArmedUntil = now + 1400;
@@ -3784,57 +3817,62 @@
       }
     });
 
-    buyDmg.addEventListener('click', () => {
+    function handleBuyDmg() {
       const cost = clickUpgradeCost();
       if (money < cost) return;
       money -= cost;
       damagePerClick += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyDmg, handleBuyDmg);
+    bindWholeCardTap(buyDmg.closest('.upgrade-box'), buyDmg);
 
-    claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
+    bindFastTap(claimPrestigeBtn, performPrestigeClaim);
 
-    buyPrestigeWaveMoney.addEventListener('click', () => {
+    function handleBuyPrestigeWaveMoney() {
       const cost = prestigeWaveMoneyCost();
       if (gold < cost) return;
       gold -= cost;
       prestigeWaveMoneyLevel += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPrestigeWaveMoney, handleBuyPrestigeWaveMoney);
+    bindWholeCardTap(buyPrestigeWaveMoney.closest('.prestige-card'), buyPrestigeWaveMoney);
 
-    buyPrestigeAllMoney.addEventListener('click', () => {
+    function handleBuyPrestigeAllMoney() {
       const cost = prestigeAllMoneyCost();
       if (gold < cost) return;
       gold -= cost;
       prestigeAllMoneyLevel += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPrestigeAllMoney, handleBuyPrestigeAllMoney);
+    bindWholeCardTap(buyPrestigeAllMoney.closest('.prestige-card'), buyPrestigeAllMoney);
 
-    buyPrestigeDmg.addEventListener('click', () => {
+    function handleBuyPrestigeDmg() {
       const cost = prestigeDamageCost();
       if (gold < cost) return;
       gold -= cost;
       prestigeDmgLevel += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPrestigeDmg, handleBuyPrestigeDmg);
+    bindWholeCardTap(buyPrestigeDmg.closest('.prestige-card'), buyPrestigeDmg);
 
-    buyPrestigeFirerate.addEventListener('click', () => {
+    function handleBuyPrestigeFirerate() {
       const cost = prestigeFirerateCost();
       if (gold < cost) return;
       gold -= cost;
       prestigeFirerateLevel += 1;
       saveGame();
-      refreshShopModal();
       updateHud();
-    });
+    }
+    bindFastTap(buyPrestigeFirerate, handleBuyPrestigeFirerate);
+    bindWholeCardTap(buyPrestigeFirerate.closest('.prestige-card'), buyPrestigeFirerate);
 
     // ---------- HUD & Buffs ----------
     const activeBuffsBar = document.getElementById('activeBuffsBar');
@@ -3863,11 +3901,34 @@
       }
     }
 
+    let lastRenderedHudKey = '';
     function updateHud() {
-      document.getElementById('wave').textContent = Math.max(1, wave);
-      document.getElementById('money').textContent = '$' + formatCompactNumber(money);
+      const waveVal = Math.max(1, wave);
+      const moneyText = '$' + formatCompactNumber(money);
+      document.getElementById('wave').textContent = waveVal;
+      document.getElementById('money').textContent = moneyText;
       renderActiveBuffsBar();
-      if (shopModal.style.display === 'block') refreshShopModal();
+
+      if (shopModal.style.display === 'block') {
+        const hudKey = [
+          waveVal,
+          money,
+          gold,
+          pendingPrestigeGold,
+          bricks.length,
+          powerupPurchases,
+          gold2xCharges,
+          money150TimeLeft.toFixed(1),
+          click10xTimeLeft.toFixed(1),
+          demonCoreTimeLeft.toFixed(1),
+        ].join('|');
+        if (hudKey !== lastRenderedHudKey) {
+          lastRenderedHudKey = hudKey;
+          refreshShopModal();
+        }
+      } else {
+        lastRenderedHudKey = '';
+      }
     }
 
     function drawDemonCoreSphere() {
