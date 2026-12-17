@@ -968,11 +968,7 @@
       touch-action: manipulation;
     }
 
-    .downgrade-btn:hover {
-      background: var(--warn-red);
-      color: #fff;
-    }
-
+    .downgrade-btn:hover,
     .downgrade-btn.armed {
       background: var(--warn-red);
       color: #fff;
@@ -1585,7 +1581,7 @@
         <div class="boss-compact-bar">
           <div class="boss-compact-info">
             <div><strong>Boss: Ball Head</strong> • Costs <span id="bossCostText">300</span> BBP (+200/fight) • Rewards: <strong>+1 SP</strong> • Fought: <span id="bossFightsCountText">0</span></div>
-            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 5,000,000</div>
+            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 1,500,000</div>
           </div>
           <div class="boss-compact-btn-wrap">
             <button type="button" class="action-btn no-buy" id="enterBossBattleBtn">Fight Boss (300 BBP)</button>
@@ -1671,7 +1667,7 @@
     const ctx = canvas.getContext('2d');
     const gameStage = document.getElementById('gameStage');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v26';
+    const SAVE_KEY = 'click_balls_retro_prestige_v27';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1707,13 +1703,10 @@
     const SP_PER_BOSS_KILL = 1;
     const BOSS_BASE_BBP_COST = 300;
     const BOSS_BBP_COST_STEP = 200;
-    const BOSS_BASE_HP = 5000000;
-    const BOSS_HP_LINEAR_STEP = 1000000;
+    const BOSS_BASE_HP = 1500000;
+    const BOSS_HP_LINEAR_STEP = 500000;
 
     // Basic Brick Skill Tree Constants
-    // Root: 110% damage multiplier for 1 SP
-    // Path A ('dmg'): 125% (2 SP), 145% (3 SP), 170% (4 SP), 200% (5 SP)
-    // Path B ('wave'): 0.02*Wave (2 SP), 0.03*Wave (3 SP), 0.05*Wave (4 SP), 0.08*Wave (5 SP)
     const BASIC_ROOT_COST = 1;
     const BASIC_ROOT_PCT = 110;
 
@@ -1812,6 +1805,7 @@
     let basicRootUnlocked = false;
     let basicSkillPath = null; // null | 'dmg' | 'wave'
     let basicSkillPathStep = 0; // 0..4
+    let unupgradeSkillArmedUntil = 0;
 
     let balls = [];
     let bullets = [];
@@ -1911,7 +1905,7 @@
     }
 
     function getBossPrestigeHealthMultiplier() {
-      return Math.pow(1.5, Math.max(0, prestigeDmgLevel));
+      return Math.pow(1.25, Math.max(0, prestigeDmgLevel));
     }
 
     function getBossHpForFightsCount(bossNumber) {
@@ -2149,7 +2143,7 @@
 
     function loadGame() {
       try {
-        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v25', 'click_balls_retro_prestige_v24'];
+        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v26', 'click_balls_retro_prestige_v25', 'click_balls_retro_prestige_v24'];
         let raw = null;
         for (const k of keys) {
           raw = localStorage.getItem(k);
@@ -2290,6 +2284,7 @@
       basicRootUnlocked = false;
       basicSkillPath = null;
       basicSkillPathStep = 0;
+      unupgradeSkillArmedUntil = 0;
 
       balls = [];
       bullets = [];
@@ -3272,11 +3267,13 @@
       deleteScatterArmedUntil = 0;
       deleteCannonArmedUntil = 0;
       deletePoisonArmedUntil = 0;
+      unupgradeSkillArmedUntil = 0;
       resetStatsArmedUntil = 0;
       refreshResetStatsButton();
     }
 
     function setShopTab(tabName) {
+      unupgradeSkillArmedUntil = 0;
       tabButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
@@ -3332,6 +3329,7 @@
 
     backToBrickCardsBtn.addEventListener('click', () => {
       selectedSkillBrickType = null;
+      unupgradeSkillArmedUntil = 0;
       renderSkillsTab();
     });
 
@@ -3340,6 +3338,7 @@
       if (sp < BASIC_ROOT_COST) return;
       sp -= BASIC_ROOT_COST;
       basicRootUnlocked = true;
+      unupgradeSkillArmedUntil = 0;
       saveGame();
       updateHud();
       showBanner('Basic Brick Skill: 110% Damage Unlocked!');
@@ -3358,6 +3357,7 @@
       sp -= tier.cost;
       basicSkillPath = pathKey;
       basicSkillPathStep = tier.step;
+      unupgradeSkillArmedUntil = 0;
       saveGame();
       updateHud();
       const labelText = pathKey === 'dmg'
@@ -3372,6 +3372,7 @@
       if (basicSkillPathStep === 0) {
         basicSkillPath = null;
       }
+      unupgradeSkillArmedUntil = 0;
       saveGame();
       updateHud();
       showBanner('Skill un-upgraded (no SP refunded).');
@@ -3386,14 +3387,31 @@
       basicRootUnlocked = false;
       basicSkillPath = null;
       basicSkillPathStep = 0;
+      unupgradeSkillArmedUntil = 0;
       saveGame();
       updateHud();
       showBanner('110% Damage skill un-upgraded (no SP refunded).');
     }
 
+    function handleTwoClickSkillAction(btn, actionFn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const now = performance.now();
+        if (now < unupgradeSkillArmedUntil) {
+          unupgradeSkillArmedUntil = 0;
+          actionFn();
+        } else {
+          unupgradeSkillArmedUntil = now + 1500;
+          renderSkillsTab();
+        }
+      });
+    }
+
     function renderBasicSkillDetail() {
       brickSkillDetailView.innerHTML = '';
       const currentW = Math.max(1, wave);
+      const now = performance.now();
+      const unupgradeArmed = now < unupgradeSkillArmedUntil;
 
       // Root Node: 110% damage for 1 SP
       const rootRow = document.createElement('div');
@@ -3426,9 +3444,9 @@
       if (basicRootUnlocked && basicSkillPathStep === 0) {
         const rootDownBtn = document.createElement('button');
         rootDownBtn.type = 'button';
-        rootDownBtn.className = 'downgrade-btn';
-        rootDownBtn.textContent = '2x Click: Un-Upgrade';
-        rootDownBtn.addEventListener('dblclick', unupgradeBasicRoot);
+        rootDownBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+        rootDownBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+        handleTwoClickSkillAction(rootDownBtn, unupgradeBasicRoot);
         rootCard.appendChild(rootDownBtn);
       }
 
@@ -3516,9 +3534,9 @@
           if (inThisPath && basicSkillPathStep === tier.step) {
             const downBtn = document.createElement('button');
             downBtn.type = 'button';
-            downBtn.className = 'downgrade-btn';
-            downBtn.textContent = '2x Click: Un-Upgrade';
-            downBtn.addEventListener('dblclick', unupgradeBasicPathStep);
+            downBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+            downBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+            handleTwoClickSkillAction(downBtn, unupgradeBasicPathStep);
             nodeCard.appendChild(downBtn);
           }
 
@@ -3549,7 +3567,7 @@
         markBoxSoldOut(enterBossBattleBtn, 'Boss Active');
       } else {
         bossStatusEl.textContent =
-          'Next HP: ' + formatCompactNumber(nextBossHp) + ' (1.5^' + prestigeDmgLevel + ' = ' + bossHealthMult.toFixed(2) + 'x Prestige HP)';
+          'Next HP: ' + formatCompactNumber(nextBossHp) + ' (1.25^' + prestigeDmgLevel + ' = ' + bossHealthMult.toFixed(2) + 'x Prestige HP)';
         styleActionButton(
           enterBossBattleBtn,
           bbp >= bossCost,
@@ -3578,6 +3596,7 @@
             '<div class="brick-skill-card-sub">' + statusLine + '</div>';
           card.addEventListener('click', () => {
             selectedSkillBrickType = bType;
+            unupgradeSkillArmedUntil = 0;
             renderSkillsTab();
           });
           grid.appendChild(card);
@@ -4628,6 +4647,7 @@
           basicRootUnlocked ? 1 : 0,
           basicSkillPath || 'none',
           basicSkillPathStep,
+          unupgradeSkillArmedUntil > performance.now() ? 1 : 0,
           hasActiveBoss() ? 1 : 0,
           bricks.length,
           powerupPurchases,
@@ -4776,6 +4796,13 @@
       if (resetStatsArmedUntil > 0 && now >= resetStatsArmedUntil) {
         resetStatsArmedUntil = 0;
         refreshResetStatsButton();
+      }
+
+      if (unupgradeSkillArmedUntil > 0 && now >= unupgradeSkillArmedUntil) {
+        unupgradeSkillArmedUntil = 0;
+        if (shopModal.style.display === 'block' && tabPanels.skills.style.display === 'block') {
+          renderSkillsTab();
+        }
       }
 
       if (!waveActive) {
