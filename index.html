@@ -745,6 +745,143 @@
       margin: 2px 0 8px;
     }
 
+    /* Skills Tab & Boss Arena */
+    .skills-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 2px 4px;
+      font-size: 11px;
+    }
+
+    .skills-top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bbp-badge {
+      display: inline-block;
+      border: 2px solid var(--border);
+      background: #1b1b1d;
+      color: #ffffff;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .skills-mini-note {
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .boss-compact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .boss-compact-info {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .boss-compact-info strong {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .boss-compact-btn-wrap {
+      width: 210px;
+      max-width: 100%;
+    }
+
+    .skill-tree-panel {
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .skill-tree-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .skill-paths-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .skill-paths-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .skill-path-col {
+      border: 2px solid var(--border);
+      background: var(--bg-parchment);
+      padding: 6px;
+    }
+
+    .skill-path-heading {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .skill-node-card {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      margin-bottom: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .skill-node-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .skill-node-card.locked-box {
+      cursor: not-allowed;
+    }
+
+    .skill-node-body {
+      padding: 4px 6px;
+      border-bottom: 2px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .skill-node-body strong {
+      font-weight: 900;
+    }
+
     .close-box-btn {
       border: 2px solid var(--border);
       background: var(--row-grey);
@@ -1330,10 +1467,42 @@
     </div>
 
     <!-- SKILLS TAB -->
-    <div id="tab-skills" style="display:none; text-align:center; padding:8px; font-size:12px;">
-      <p style="font-weight:700; margin:6px 0;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
-      <p style="font-weight:700; margin:6px 0 10px;" id="skillDmgText">Effective Click Damage: 1</p>
-      <button type="button" class="close-box-btn" id="closeShopSkills">Close</button>
+    <div id="tab-skills" style="display:none;">
+      <div class="skills-wrap">
+        <div class="skills-top-strip">
+          <div class="bbp-badge" id="bbpDisplayBadge">BBP: 0</div>
+          <div class="bbp-badge" id="spDisplayBadge" style="background:#2b6cb0;">SP: 0</div>
+          <div class="skills-mini-note">+1 BBP / Black Ball • +1 SP / Boss (Kept on Prestige)</div>
+          <div class="skills-mini-note" id="skillDmgText">Click Dmg: 1</div>
+          <div class="skills-mini-note" id="skillSummaryText">Bullet Spd: +0% • Black Dmg: +0%</div>
+        </div>
+
+        <div class="boss-compact-bar">
+          <div class="boss-compact-info">
+            <div><strong>Boss: Ball Head</strong> • Costs 300 BBP • Rewards: <strong>+1 SP</strong> • Fought: <span id="bossFightsCountText">0</span></div>
+            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 1,000,000 (+250,000/fight)</div>
+          </div>
+          <div class="boss-compact-btn-wrap">
+            <button type="button" class="action-btn no-buy" id="enterBossBattleBtn">Fight Boss (300 BBP)</button>
+          </div>
+        </div>
+
+        <div class="skill-tree-panel">
+          <div class="skill-tree-title">Skill Tree (Costs SP)</div>
+          <div class="skill-paths-grid">
+            <div class="skill-path-col">
+              <div class="skill-path-heading">Path 1: Bullet Speed</div>
+              <div id="bulletSpeedTreeList"></div>
+            </div>
+            <div class="skill-path-col">
+              <div class="skill-path-heading">Path 2: Black Ball Damage</div>
+              <div id="blackBallDmgTreeList"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="close-box-btn" id="closeShopSkills">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1370,7 +1539,7 @@
       <div class="settings-panel">
         <div style="font-size:14px; font-weight:900; text-transform:uppercase;">Reset Stats</div>
         <div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:3px;" id="resetStatsHint">
-          Requires 2 clicks to wipe all money, waves, bricks, gold, and upgrades.
+          Requires 2 clicks to wipe all money, waves, bricks, gold, BBP, SP, and upgrades.
         </div>
         <button type="button" class="reset-stats-btn" id="resetStatsBtn">2-Click: Reset All Stats</button>
         <div class="cheat-status" id="resetStatsStatus"></div>
@@ -1418,13 +1587,14 @@
       lastTouchEndTime = now;
     }, { passive: false });
 
-    // Instant tap helper with per-element duplicate-press guard
-    function bindFastTap(el, handler, minGapMs = 140) {
+    // Responsive tap/click helper that preserves fast/double clicks
+    function bindFastTap(el, handler, minGapMs = 45) {
       if (!el) return;
-      let suppressNextClick = false;
+      let touchHandled = false;
       let lastFiredAt = 0;
 
       const runOnce = (e) => {
+        if (el.disabled) return;
         const now = performance.now();
         if (now - lastFiredAt < minGapMs) return;
         lastFiredAt = now;
@@ -1436,16 +1606,16 @@
         e.stopPropagation();
         if (e.pointerType !== 'mouse') {
           e.preventDefault();
-          suppressNextClick = true;
-          setTimeout(() => { suppressNextClick = false; }, 350);
+          touchHandled = true;
+          runOnce(e);
+          setTimeout(() => { touchHandled = false; }, 180);
         }
-        runOnce(e);
       });
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (suppressNextClick) {
-          suppressNextClick = false;
+        if (touchHandled) {
+          touchHandled = false;
           return;
         }
         runOnce(e);
@@ -1467,7 +1637,7 @@
     const ctx = canvas.getContext('2d');
     const gameStage = document.getElementById('gameStage');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v20';
+    const SAVE_KEY = 'click_balls_retro_prestige_v24';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1495,6 +1665,27 @@
     const POISON_FIRE_RATE = 1.35;
     const POISON_BONUS_UPGRADES_MAX = 12;
     const POISON_SPLASH_RADIUS_PX = 66;
+
+    // BBP, SP & Boss Constants
+    const BBP_PER_BLACK_BALL = 1;
+    const SP_PER_BOSS_KILL = 1;
+    const BOSS_ENTRY_BBP_COST = 300;
+    const BOSS_BASE_HP = 1000000;
+    const BOSS_HP_LINEAR_STEP = 250000;
+
+    const BULLET_SPEED_TIERS = [
+      { level: 1, cost: 1, bonusPct: 15 },
+      { level: 2, cost: 2, bonusPct: 30 },
+      { level: 3, cost: 4, bonusPct: 45 },
+      { level: 4, cost: 8, bonusPct: 60 },
+    ];
+
+    const BLACK_BALL_DMG_TIERS = [
+      { level: 1, cost: 1, bonusPct: 20 },
+      { level: 2, cost: 2, bonusPct: 40 },
+      { level: 3, cost: 4, bonusPct: 60 },
+      { level: 4, cost: 8, bonusPct: 80 },
+    ];
 
     // Power-Up Lucky Block Constants (every 15 levels, max 1 block at a time)
     const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core'];
@@ -1566,6 +1757,11 @@
     let money = 0;
     let moneyRemainder = 0;
     let damagePerClick = 1;
+    let bbp = 0;
+    let sp = 0;
+    let bossFightsCount = 0;
+    let bulletSpeedSkillLevel = 0;
+    let blackBallDmgSkillLevel = 0;
 
     let balls = [];
     let bullets = [];
@@ -1650,6 +1846,34 @@
       let n = 0;
       for (const b of bricks) if (b.type === type) n++;
       return n;
+    }
+
+    function hasActiveBoss() {
+      return balls.some((b) => !b.dying && b.isBoss);
+    }
+
+    function getBossHpForFightsCount(bossNumber) {
+      return BOSS_BASE_HP + BOSS_HP_LINEAR_STEP * Math.max(0, bossNumber);
+    }
+
+    function getBulletSpeedBonusPercent() {
+      if (bulletSpeedSkillLevel <= 0) return 0;
+      const tier = BULLET_SPEED_TIERS[Math.min(BULLET_SPEED_TIERS.length, bulletSpeedSkillLevel) - 1];
+      return tier ? tier.bonusPct : 0;
+    }
+
+    function getBulletSpeedMultiplier() {
+      return 1 + getBulletSpeedBonusPercent() / 100;
+    }
+
+    function getBlackBallDmgBonusPercent() {
+      if (blackBallDmgSkillLevel <= 0) return 0;
+      const tier = BLACK_BALL_DMG_TIERS[Math.min(BLACK_BALL_DMG_TIERS.length, blackBallDmgSkillLevel) - 1];
+      return tier ? tier.bonusPct : 0;
+    }
+
+    function getBlackBallDmgMultiplier() {
+      return 1 + getBlackBallDmgBonusPercent() / 100;
     }
 
     function getPlasmaRangeTier() {
@@ -1801,6 +2025,11 @@
           money,
           moneyRemainder,
           damagePerClick,
+          bbp,
+          sp,
+          bossFightsCount,
+          bulletSpeedSkillLevel,
+          blackBallDmgSkillLevel,
           wave: Math.max(0, wave - 1),
           highestWave: Math.max(highestWave, completedWaveToSave + 1),
           highestCompletedWave: completedWaveToSave,
@@ -1848,7 +2077,12 @@
 
     function loadGame() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v23', 'click_balls_retro_prestige_v22', 'click_balls_retro_prestige_v21'];
+        let raw = null;
+        for (const k of keys) {
+          raw = localStorage.getItem(k);
+          if (raw) break;
+        }
         if (!raw) return false;
         const d = JSON.parse(raw);
         if (!d || typeof d !== 'object') return false;
@@ -1856,6 +2090,15 @@
         money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
         moneyRemainder = Number.isFinite(d.moneyRemainder) ? Math.max(0, d.moneyRemainder) : 0;
         damagePerClick = Number.isFinite(d.damagePerClick) ? Math.max(1, Math.floor(d.damagePerClick)) : 1;
+        bbp = Number.isFinite(d.bbp) ? Math.max(0, Math.floor(d.bbp)) : 0;
+        sp = Number.isFinite(d.sp) ? Math.max(0, Math.floor(d.sp)) : 0;
+        bossFightsCount = Number.isFinite(d.bossFightsCount) ? Math.max(0, Math.floor(d.bossFightsCount)) : 0;
+        bulletSpeedSkillLevel = Number.isFinite(d.bulletSpeedSkillLevel)
+          ? Math.max(0, Math.min(BULLET_SPEED_TIERS.length, Math.floor(d.bulletSpeedSkillLevel)))
+          : 0;
+        blackBallDmgSkillLevel = Number.isFinite(d.blackBallDmgSkillLevel)
+          ? Math.max(0, Math.min(BLACK_BALL_DMG_TIERS.length, Math.floor(d.blackBallDmgSkillLevel)))
+          : 0;
         wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
         highestWave = Number.isFinite(d.highestWave) ? Math.max(1, Math.floor(d.highestWave)) : 1;
         highestCompletedWave = Number.isFinite(d.highestCompletedWave)
@@ -1968,6 +2211,11 @@
       money = 0;
       moneyRemainder = 0;
       damagePerClick = 1;
+      bbp = 0;
+      sp = 0;
+      bossFightsCount = 0;
+      bulletSpeedSkillLevel = 0;
+      blackBallDmgSkillLevel = 0;
 
       balls = [];
       bullets = [];
@@ -2055,7 +2303,7 @@
     function showBanner(text) {
       bannerEl.textContent = text;
       bannerEl.style.opacity = '1';
-      bannerTimer = 1.65;
+      bannerTimer = 1.85;
     }
 
     // ---------- Money ----------
@@ -2212,11 +2460,11 @@
       }
     }
 
-    // ---------- Arena & Ball Spawning ----------
+    // ---------- Arena & Ball / Boss Spawning ----------
     function getArenaBounds(r) {
       const minX = Math.min(r + 12, canvas.width * 0.5);
       const maxX = Math.max(minX + 10, canvas.width - r - 12);
-      const minY = Math.min(r + 64, canvas.height * 0.5);
+      const minY = Math.min(r + 92, canvas.height * 0.5);
       const maxY = Math.max(minY + 10, canvas.height - BOTTOM_CLEARANCE - r);
       return { minX, maxX, minY, maxY };
     }
@@ -2267,6 +2515,9 @@
         maxHp: hp,
         clicksLeft: hp,
         isGolden,
+        isBlack: false,
+        isBoss: false,
+        bossName: '',
         color: isGolden ? '#f5b800' : normalColors[Math.floor(Math.random() * normalColors.length)],
         popAnim: 0,
         dying: false,
@@ -2303,10 +2554,59 @@
         clicksLeft: hp,
         isGolden: false,
         isBlack: true,
+        isBoss: false,
+        bossName: '',
         color: '#1b1b1d',
         popAnim: 0,
         dying: false,
       });
+    }
+
+    function spawnBallHeadBoss(bossHp) {
+      const r = 68;
+      const { minX, maxX, minY, maxY } = getArenaBounds(r);
+      const x = Math.max(minX, Math.min(maxX, canvas.width * 0.5));
+      const y = Math.max(minY + 12, Math.min(maxY - 24, 210));
+      const angle = (Math.random() < 0.5 ? 1 : -1) * (Math.PI * 0.22);
+      const speed = 78;
+
+      balls.push({
+        id: 'boss_ball_head_' + Math.random().toString(36).slice(2, 7),
+        x,
+        y,
+        r,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        maxHp: bossHp,
+        clicksLeft: bossHp,
+        isGolden: false,
+        isBlack: false,
+        isBoss: true,
+        bossName: 'Ball Head',
+        color: '#d9483b',
+        popAnim: 0,
+        dying: false,
+      });
+    }
+
+    function enterBossBattle() {
+      if (bbp < BOSS_ENTRY_BBP_COST || hasActiveBoss()) return;
+      bbp -= BOSS_ENTRY_BBP_COST;
+      const bossHp = getBossHpForFightsCount(bossFightsCount);
+      bossFightsCount += 1;
+      wave = Math.max(1, wave);
+      waveActive = true;
+      spawnBallHeadBoss(bossHp);
+
+      const now = performance.now();
+      for (const br of bricks) {
+        br.nextShotAt = now + 40;
+      }
+
+      saveGame();
+      closeAllModals();
+      updateHud();
+      showBanner('BOSS BATTLE: "Ball Head" (' + formatCompactNumber(bossHp) + ' HP) spawned!');
     }
 
     function ballCountForWave(w) {
@@ -2381,6 +2681,50 @@
       startWave();
     }
 
+    function destroySingleBrickAtIndex(idx, blackBall) {
+      if (idx < 0 || idx >= bricks.length) return false;
+      const removed = bricks[idx];
+      bricks.splice(idx, 1);
+      repositionBricks();
+
+      splashEffects.push({
+        x: removed.x,
+        y: removed.y,
+        maxRadius: 46,
+        age: 0,
+        duration: 0.25,
+        style: 'black_brick',
+      });
+
+      if (blackBall && !blackBall.dying) {
+        blackBall.vy = -Math.abs(blackBall.vy || 120) * 0.85;
+      }
+
+      saveGame();
+      updateHud();
+      showBanner('Black Ball destroyed a ' + (BRICK_META[removed.type]?.name || 'Brick') + '!');
+      return true;
+    }
+
+    function checkBlackBallBrickCollisions() {
+      for (const b of balls) {
+        if (b.dying || !b.isBlack) continue;
+        for (let i = 0; i < bricks.length; i++) {
+          const br = bricks[i];
+          const halfW = br.width * 0.5;
+          const halfH = br.height * 0.5;
+          const closestX = Math.max(br.x - halfW, Math.min(b.x, br.x + halfW));
+          const closestY = Math.max(br.y - halfH, Math.min(b.y, br.y + halfH));
+          const dx = b.x - closestX;
+          const dy = b.y - closestY;
+          if (dx * dx + dy * dy <= b.r * b.r) {
+            destroySingleBrickAtIndex(i, b);
+            break;
+          }
+        }
+      }
+    }
+
     function updateBalls(dt) {
       for (const b of balls) {
         if (b.dying) continue;
@@ -2405,19 +2749,34 @@
           b.vy = -Math.abs(b.vy);
         }
       }
+
+      checkBlackBallBrickCollisions();
     }
 
     function applyDamageToBall(b, amount, sourceBrickType = null) {
       if (b.dying || amount <= 0) return;
-      const actualDmg = Math.min(Math.max(0, b.clicksLeft), amount);
+      const finalAmount = b.isBlack ? amount * getBlackBallDmgMultiplier() : amount;
+      const actualDmg = Math.min(Math.max(0, b.clicksLeft), finalAmount);
       if (sourceBrickType && Object.prototype.hasOwnProperty.call(brickDamageStats, sourceBrickType)) {
         brickDamageStats[sourceBrickType] += actualDmg;
       }
 
-      b.clicksLeft -= amount;
+      b.clicksLeft -= finalAmount;
       if (b.clicksLeft <= 0) {
-        const basePayout = Math.max(1, Math.floor(b.maxHp / 2));
+        const basePayout = b.isBoss ? 2500 : Math.max(1, Math.floor(b.maxHp / 2));
         awardMoney(basePayout, false);
+
+        if (b.isBlack) {
+          bbp += BBP_PER_BLACK_BALL;
+          saveGame();
+          showBanner('Black Ball Defeated! +' + BBP_PER_BLACK_BALL + ' BBP');
+        }
+
+        if (b.isBoss) {
+          sp += SP_PER_BOSS_KILL;
+          saveGame();
+          showBanner('BOSS DEFEATED! "Ball Head" fell! +' + SP_PER_BOSS_KILL + ' SP & +$' + formatCompactNumber(basePayout));
+        }
 
         if (b.isGolden) {
           const rewardGold = getGoldRewardPerGoldenKill();
@@ -2459,7 +2818,7 @@
     let lastCanvasDownAt = 0;
     canvas.addEventListener('pointerdown', (e) => {
       const now = performance.now();
-      if (now - lastCanvasDownAt < 60) return;
+      if (now - lastCanvasDownAt < 35) return;
       lastCanvasDownAt = now;
 
       const rect = canvas.getBoundingClientRect();
@@ -2551,12 +2910,13 @@
     }
 
     function getProjectileSpeedForBrickType(type) {
-      if (type === 'sniper') return SNIPER_SPEED;
-      if (type === 'plasma') return PLASMA_SPEED;
-      if (type === 'scatter') return SCATTER_SPEED;
-      if (type === 'cannon') return getCannonSpeed();
-      if (type === 'poison') return POISON_SPEED;
-      return BULLET_SPEED;
+      let baseSpeed = BULLET_SPEED;
+      if (type === 'sniper') baseSpeed = SNIPER_SPEED;
+      else if (type === 'plasma') baseSpeed = PLASMA_SPEED;
+      else if (type === 'scatter') baseSpeed = SCATTER_SPEED;
+      else if (type === 'cannon') baseSpeed = getCannonSpeed();
+      else if (type === 'poison') baseSpeed = POISON_SPEED;
+      return baseSpeed * getBulletSpeedMultiplier();
     }
 
     function computeInterceptPoint(fromX, fromY, target, speed) {
@@ -2711,7 +3071,7 @@
       p.life = Math.max(p.life, 1.4);
     }
 
-    // ---------- Prestige Reset ----------
+    // ---------- Prestige Reset (BBP, SP & Skill Tree Preserved!) ----------
     function performPrestigeClaim() {
       if (pendingPrestigeGold <= 0) return;
 
@@ -2719,6 +3079,7 @@
       totalGoldEarned += pendingPrestigeGold;
       pendingPrestigeGold = 0;
 
+      // Note: `bbp`, `sp`, `bulletSpeedSkillLevel`, `blackBallDmgSkillLevel`, and `bossFightsCount` persist through Prestige
       money = 0;
       moneyRemainder = 0;
       damagePerClick = 1;
@@ -2761,7 +3122,7 @@
       saveGame();
       startWave();
       updateHud();
-      showBanner('Prestige Complete! Gold claimed and progress reset.');
+      showBanner('Prestige Complete! Gold claimed, BBP, SP & Skills kept!');
     }
 
     // ---------- Modals & Tabs ----------
@@ -2895,6 +3256,119 @@
       bindFastTap(btn, () => setShopTab(btn.dataset.tab));
     });
 
+    // ---------- Skill Tree Rendering & Purchase (SP) ----------
+    const bulletSpeedTreeList = document.getElementById('bulletSpeedTreeList');
+    const blackBallDmgTreeList = document.getElementById('blackBallDmgTreeList');
+
+    function buyBulletSpeedTier(tierIndex) {
+      const tier = BULLET_SPEED_TIERS[tierIndex];
+      if (!tier) return;
+      if (bulletSpeedSkillLevel !== tierIndex) return;
+      if (sp < tier.cost) return;
+
+      sp -= tier.cost;
+      bulletSpeedSkillLevel = tier.level;
+      saveGame();
+      updateHud();
+      showBanner('Skill Unlocked: +' + tier.bonusPct + '% Total Bullet Speed!');
+    }
+
+    function buyBlackBallDmgTier(tierIndex) {
+      const tier = BLACK_BALL_DMG_TIERS[tierIndex];
+      if (!tier) return;
+      if (blackBallDmgSkillLevel !== tierIndex) return;
+      if (sp < tier.cost) return;
+
+      sp -= tier.cost;
+      blackBallDmgSkillLevel = tier.level;
+      saveGame();
+      updateHud();
+      showBanner('Skill Unlocked: +' + tier.bonusPct + '% Total Black Ball Damage!');
+    }
+
+    function renderSkillPathNodes(container, tiers, currentLevel, effectFormatter, onBuyTier) {
+      container.innerHTML = '';
+      for (let i = 0; i < tiers.length; i++) {
+        const tier = tiers[i];
+        const unlocked = currentLevel >= tier.level;
+        const isNext = currentLevel === i;
+        const canAfford = isNext && sp >= tier.cost;
+
+        const card = document.createElement('div');
+        card.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+
+        const body = document.createElement('div');
+        body.className = 'skill-node-body';
+        body.innerHTML =
+          '<strong>Tier ' + tier.level + ':</strong> ' + effectFormatter(tier.bonusPct) +
+          ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (unlocked) {
+          btn.className = 'action-btn sold-out';
+          btn.disabled = true;
+          btn.textContent = 'Unlocked';
+        } else if (!isNext) {
+          btn.className = 'action-btn no-buy';
+          btn.disabled = true;
+          btn.textContent = 'Locked (Tier ' + i + ' Req)';
+        } else {
+          btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
+          btn.disabled = !canAfford;
+          btn.textContent = 'Buy (' + tier.cost + ' SP)';
+        }
+
+        bindFastTap(btn, () => onBuyTier(i));
+        bindWholeCardTap(card, btn);
+
+        card.appendChild(body);
+        card.appendChild(btn);
+        container.appendChild(card);
+      }
+    }
+
+    function renderSkillsTab() {
+      const nextBossHp = getBossHpForFightsCount(bossFightsCount);
+      document.getElementById('bbpDisplayBadge').textContent = 'BBP: ' + formatCompactNumber(bbp);
+      document.getElementById('spDisplayBadge').textContent = 'SP: ' + formatCompactNumber(sp);
+      document.getElementById('skillDmgText').textContent = 'Click Dmg: ' + getEffectiveClickDamage();
+      document.getElementById('skillSummaryText').textContent =
+        'Bullet Spd: +' + getBulletSpeedBonusPercent() + '% • Black Dmg: +' + getBlackBallDmgBonusPercent() + '%';
+      document.getElementById('bossFightsCountText').textContent = String(bossFightsCount);
+
+      const bossActive = hasActiveBoss();
+      const bossStatusEl = document.getElementById('bossStatusText');
+      if (bossActive) {
+        bossStatusEl.textContent = 'Ball Head is active in arena!';
+        markBoxSoldOut(enterBossBattleBtn, 'Boss Active');
+      } else {
+        bossStatusEl.textContent =
+          'Next HP: ' + formatCompactNumber(nextBossHp) + ' (1,000,000 + 250,000 × ' + bossFightsCount + ')';
+        styleActionButton(
+          enterBossBattleBtn,
+          bbp >= BOSS_ENTRY_BBP_COST,
+          'Fight Boss (' + BOSS_ENTRY_BBP_COST + ' BBP)'
+        );
+      }
+
+      renderSkillPathNodes(
+        bulletSpeedTreeList,
+        BULLET_SPEED_TIERS,
+        bulletSpeedSkillLevel,
+        (pct) => '+' + pct + '% Total Bullet Speed',
+        buyBulletSpeedTier
+      );
+
+      renderSkillPathNodes(
+        blackBallDmgTreeList,
+        BLACK_BALL_DMG_TIERS,
+        blackBallDmgSkillLevel,
+        (pct) => '+' + pct + '% Total Black Ball Dmg',
+        buyBlackBallDmgTier
+      );
+    }
+
     // ---------- Achievements ----------
     const achievementsGrid = document.getElementById('achievementsGrid');
 
@@ -2944,7 +3418,7 @@
       resetStatsBtn.textContent = armed ? 'Click Again: Confirm Reset' : '2-Click: Reset All Stats';
       resetStatsHint.textContent = armed
         ? 'Click once more to permanently reset all stats!'
-        : 'Requires 2 clicks to wipe all money, waves, bricks, gold, and upgrades.';
+        : 'Requires 2 clicks to wipe all money, waves, bricks, gold, BBP, SP, and upgrades.';
     }
 
     bindFastTap(resetStatsBtn, () => {
@@ -2967,12 +3441,14 @@
         money += CHEAT_MONEY_AMOUNT;
         gold += CHEAT_GOLD_AMOUNT;
         totalGoldEarned += CHEAT_GOLD_AMOUNT;
+        bbp += 1000;
+        sp += 20;
         saveGame();
         updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: +$999,999,999,999,999 & +999,999,999,999 Gold!';
+        cheatStatus.textContent = 'Cheat redeemed: +$999,999,999,999,999, +999,999,999,999 Gold, +1,000 BBP & +20 SP!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 0485 Redeemed: +$999,999,999,999,999 & +999,999,999,999 Gold');
+        showBanner('Cheat Code 0485 Redeemed!');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
@@ -3068,6 +3544,7 @@
     const noteDmg = document.getElementById('noteDmg');
 
     const buyPowerupBtn = document.getElementById('buyPowerupBtn');
+    const enterBossBattleBtn = document.getElementById('enterBossBattleBtn');
 
     const prestigeNextHint = document.getElementById('prestigeNextHint');
     const claimGoldLabel = document.getElementById('claimGoldLabel');
@@ -3170,7 +3647,7 @@
       btn.disabled = !canBuy;
       btn.classList.remove('can-buy', 'no-buy', 'sold-out');
       btn.classList.add(canBuy ? 'can-buy' : 'no-buy');
-      const box = btn.closest('.upgrade-box, .prestige-card, .powerup-purchase-card');
+      const box = btn.closest('.upgrade-box, .prestige-card, .powerup-purchase-card, .boss-compact-btn-wrap');
       if (box) {
         box.classList.toggle('locked-box', !canBuy);
       }
@@ -3180,7 +3657,7 @@
       btn.textContent = label;
       btn.disabled = true;
       btn.className = 'action-btn sold-out';
-      const box = btn.closest('.upgrade-box, .prestige-card, .powerup-purchase-card');
+      const box = btn.closest('.upgrade-box, .prestige-card, .powerup-purchase-card, .boss-compact-btn-wrap');
       if (box) {
         box.classList.add('locked-box');
       }
@@ -3512,8 +3989,8 @@
         ' base (' +
         formatCompactNumber(dcBlast) +
         ' w/ Prestige)/s';
-      document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
 
+      renderSkillsTab();
       renderAchievementsTab();
       refreshBrickInfoModal();
     }
@@ -3530,6 +4007,8 @@
     }
     bindFastTap(buyPowerupBtn, handleBuyPowerup);
     bindWholeCardTap(buyPowerupBtn.closest('.powerup-purchase-card'), buyPowerupBtn);
+
+    bindFastTap(enterBossBattleBtn, enterBossBattle);
 
     function handleBuyBasicBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
@@ -3907,6 +4386,9 @@
       if (gold2xCharges > 0) {
         pills.push('🪙 2x Gold: ' + gold2xCharges + 'x Next');
       }
+      if (hasActiveBoss()) {
+        pills.push('👑 BOSS: Ball Head');
+      }
 
       activeBuffsBar.innerHTML = '';
       for (const text of pills) {
@@ -3931,6 +4413,12 @@
           money,
           gold,
           pendingPrestigeGold,
+          bbp,
+          sp,
+          bossFightsCount,
+          bulletSpeedSkillLevel,
+          blackBallDmgSkillLevel,
+          hasActiveBoss() ? 1 : 0,
           bricks.length,
           powerupPurchases,
           gold2xCharges,
@@ -4339,6 +4827,12 @@
           ctx.lineWidth = 2.5;
           ctx.strokeStyle = '#0c4a9e';
           ctx.stroke();
+        } else if (s.style === 'black_brick') {
+          ctx.fillStyle = 'rgba(224, 83, 71, 0.30)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#171717';
+          ctx.stroke();
         } else {
           ctx.fillStyle = 'rgba(155, 109, 255, 0.22)';
           ctx.fill();
@@ -4475,7 +4969,12 @@
         ctx.save();
         ctx.globalAlpha = alpha;
 
-        if (b.isGolden) {
+        if (b.isBoss) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(140, 29, 24, 0.25)';
+          ctx.fill();
+        } else if (b.isGolden) {
           ctx.beginPath();
           ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(242, 190, 0, 0.35)';
@@ -4491,15 +4990,37 @@
         ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
         ctx.fillStyle = b.color;
         ctx.fill();
-        ctx.lineWidth = b.isGolden ? 3 : 2;
+        ctx.lineWidth = b.isBoss ? 4 : (b.isGolden ? 3 : 2);
         ctx.strokeStyle = '#171717';
         ctx.stroke();
 
-        ctx.font = 'bold ' + Math.max(11, Math.round(r * 0.8)) + 'px system-ui';
+        if (b.isBoss && !b.dying) {
+          const barW = 128;
+          const barH = 10;
+          const bx = b.x - barW / 2;
+          const by = b.y - r - 22;
+          const hpPct = Math.max(0, Math.min(1, b.clicksLeft / Math.max(1, b.maxHp)));
+
+          ctx.font = '900 12px "Trebuchet MS", sans-serif';
+          ctx.fillStyle = '#171717';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(b.bossName || 'Ball Head', b.x, by - 3);
+
+          ctx.fillStyle = '#e6e7e9';
+          ctx.fillRect(bx, by, barW, barH);
+          ctx.fillStyle = '#e05347';
+          ctx.fillRect(bx, by, barW * hpPct, barH);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#171717';
+          ctx.strokeRect(bx, by, barW, barH);
+        }
+
+        ctx.font = 'bold ' + (b.isBoss ? 18 : Math.max(11, Math.round(r * 0.8))) + 'px system-ui';
         ctx.fillStyle = b.isGolden ? '#171717' : '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(Math.max(0, b.clicksLeft), b.x, b.y);
+        ctx.fillText(formatCompactNumber(Math.max(0, b.clicksLeft)), b.x, b.y);
 
         ctx.restore();
       }
