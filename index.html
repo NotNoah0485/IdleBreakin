@@ -1418,10 +1418,19 @@
       lastTouchEndTime = now;
     }, { passive: false });
 
-    // Instant tap helper so iPad doesn't wait for delayed click events
-    function bindFastTap(el, handler) {
+    // Instant tap helper with per-element duplicate-press guard
+    function bindFastTap(el, handler, minGapMs = 140) {
       if (!el) return;
       let suppressNextClick = false;
+      let lastFiredAt = 0;
+
+      const runOnce = (e) => {
+        const now = performance.now();
+        if (now - lastFiredAt < minGapMs) return;
+        lastFiredAt = now;
+        handler(e);
+      };
+
       el.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.stopPropagation();
@@ -1430,21 +1439,23 @@
           suppressNextClick = true;
           setTimeout(() => { suppressNextClick = false; }, 350);
         }
-        handler(e);
+        runOnce(e);
       });
+
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         if (suppressNextClick) {
           suppressNextClick = false;
           return;
         }
-        handler(e);
+        runOnce(e);
       });
     }
 
     function bindWholeCardTap(cardEl, actionBtnEl) {
       if (!cardEl || !actionBtnEl) return;
-      bindFastTap(cardEl, () => {
+      bindFastTap(cardEl, (e) => {
+        if (e.target === actionBtnEl || actionBtnEl.contains(e.target)) return;
         if (!actionBtnEl.disabled && actionBtnEl.classList.contains('can-buy')) {
           actionBtnEl.click();
         }
@@ -2445,7 +2456,12 @@
     }
 
     // ---------- Click Input ----------
+    let lastCanvasDownAt = 0;
     canvas.addEventListener('pointerdown', (e) => {
+      const now = performance.now();
+      if (now - lastCanvasDownAt < 60) return;
+      lastCanvasDownAt = now;
+
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / (rect.width || ARENA_W);
       const scaleY = canvas.height / (rect.height || ARENA_H);
