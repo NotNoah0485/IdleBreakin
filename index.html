@@ -139,13 +139,13 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(1420px, calc(100vw - 24px));
-      max-height: 88vh;
+      width: min(960px, calc(100vw - 24px));
+      max-height: min(610px, calc(100vh - 24px));
       overflow-y: auto;
       background: var(--bg-parchment);
       border: 3px solid var(--border);
-      padding: 16px 18px 20px;
-      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+      padding: 10px 12px 12px;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
       display: none;
       z-index: 4;
     }
@@ -155,21 +155,21 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(460px, calc(100vw - 24px));
+      width: min(440px, calc(100vw - 24px));
       max-height: 85vh;
       overflow-y: auto;
       background: var(--panel-cream);
       border: 3px solid var(--border);
-      padding: 16px 18px 18px;
-      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+      padding: 14px 16px;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
       display: none;
       z-index: 6;
       text-align: center;
     }
 
     .info-title {
-      margin: 0 0 10px;
-      font-size: 18px;
+      margin: 0 0 8px;
+      font-size: 16px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -178,55 +178,55 @@
     .info-section {
       border: 2px solid var(--border);
       background: var(--row-grey);
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
       text-align: left;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .info-section-label {
       display: block;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .info-total-box {
       border: 2px solid var(--border);
       background: var(--bg-parchment);
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
       font-weight: 900;
     }
 
     .info-total-box strong {
       display: block;
-      font-size: 17px;
+      font-size: 15px;
       margin-top: 2px;
       color: #8c1d18;
     }
 
     .top-tabs {
       display: grid;
-      grid-template-columns: repeat(5, minmax(90px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(5, minmax(70px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .tab-btn {
       background: var(--bg-parchment);
       color: var(--ink);
       border: 2px solid var(--border);
-      padding: 7px 8px;
-      font-size: 15px;
+      padding: 4px 6px;
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
       cursor: pointer;
       text-align: center;
@@ -235,77 +235,80 @@
     .tab-btn:hover,
     .tab-btn.active {
       background: var(--panel-cream);
-      box-shadow: inset 0 -3px 0 var(--border);
+      box-shadow: inset 0 -2px 0 var(--border);
     }
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(165px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 7px;
       align-items: start;
     }
 
     .click-damage-row {
-      margin-top: 16px;
-      padding-top: 14px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 2px solid var(--border);
       display: flex;
-      justify-content: flex-start;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .click-damage-card {
-      width: 240px;
+      width: 210px;
       max-width: 100%;
     }
 
     @media (max-width: 880px) {
       .top-tabs {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
       .shop-grid {
-        grid-template-columns: repeat(2, minmax(180px, 1fr));
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
       }
     }
 
     @media (max-width: 560px) {
-      .shop-grid {
-        grid-template-columns: 1fr;
+      .top-tabs {
+        grid-template-columns: repeat(2, 1fr);
       }
-      .click-damage-card {
-        width: 100%;
+      .shop-grid {
+        grid-template-columns: repeat(2, minmax(110px, 1fr));
       }
     }
 
     .col-card {
       background: transparent;
-      padding: 4px;
+      padding: 2px;
     }
 
     .col-title {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       text-align: center;
-      font-size: 15px;
+      font-size: 11px;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.2px;
       text-transform: uppercase;
-      margin: 0 0 8px;
+      margin: 0 0 5px;
     }
 
     .info-icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--border);
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid var(--border);
       border-radius: 50%;
       background: var(--panel-cream);
       color: var(--ink);
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       font-style: italic;
       line-height: 1;
@@ -319,51 +322,51 @@
     }
 
     .sub-block {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 6px;
+      padding-top: 6px;
       border-top: 2px dashed rgba(23, 23, 23, 0.35);
       display: none;
     }
 
     .sub-label {
       text-align: center;
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 5px;
+      letter-spacing: 0.2px;
+      margin-bottom: 3px;
       color: var(--muted);
     }
 
     .upgrade-box {
       border: 2px solid var(--border);
       background: var(--row-grey);
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
 
     .upgrade-info {
-      padding: 7px 8px;
+      padding: 4px 5px;
       text-align: center;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       border-bottom: 2px solid var(--border);
     }
 
     .upgrade-info strong {
       display: block;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 900;
     }
 
     .action-btn {
       width: 100%;
       border: none;
-      padding: 6px 8px;
-      font-size: 13px;
+      padding: 4px 5px;
+      font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       cursor: pointer;
       color: var(--ink);
     }
@@ -393,12 +396,12 @@
       border: 2px solid var(--border);
       background: var(--row-grey);
       color: var(--ink);
-      padding: 6px 8px;
-      margin-top: 4px;
-      font-size: 12px;
+      padding: 4px 5px;
+      margin-top: 3px;
+      font-size: 10px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       cursor: pointer;
     }
 
@@ -419,17 +422,17 @@
     }
 
     .note-text {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--muted);
       text-align: center;
-      line-height: 1.3;
-      margin-top: 4px;
+      line-height: 1.2;
+      margin-top: 2px;
     }
 
     /* Power Ups Tab Layout */
     .powerups-wrap {
-      padding: 4px 8px;
+      padding: 2px 4px;
       text-align: center;
     }
 
@@ -438,26 +441,26 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .powerup-purchase-card {
-      width: min(440px, 100%);
+      width: min(400px, 100%);
       border: 2px solid var(--border);
       background: var(--panel-cream);
     }
 
     .powerup-purchase-body {
-      padding: 10px 12px;
+      padding: 7px 10px;
       border-bottom: 2px solid var(--border);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
     }
 
     .powerup-purchase-body strong {
       display: block;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 900;
       text-transform: uppercase;
       margin-bottom: 2px;
@@ -465,70 +468,63 @@
 
     .powerup-cards-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(190px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
       align-items: stretch;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 720px) {
       .powerup-cards-grid {
-        grid-template-columns: repeat(2, minmax(180px, 1fr));
-      }
-    }
-
-    @media (max-width: 560px) {
-      .powerup-cards-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
       }
     }
 
     .idle-power-card {
       border: 2px solid var(--border);
       background: var(--row-grey);
-      padding: 12px 10px;
+      padding: 8px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 5px;
     }
 
     .idle-power-title {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
       line-height: 1.1;
     }
 
     .idle-power-icon-box {
-      width: 64px;
-      height: 44px;
+      width: 48px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 2px 0;
     }
 
     .idle-power-desc {
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 900;
       text-transform: uppercase;
-      line-height: 1.25;
+      line-height: 1.2;
       color: var(--ink);
     }
 
     .idle-power-status {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--muted);
-      min-height: 15px;
+      min-height: 13px;
     }
 
     /* Achievements Tab Layout */
     .achievements-wrap {
-      padding: 4px 8px;
+      padding: 2px 4px;
     }
 
     .achievements-header {
@@ -536,34 +532,28 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
       font-weight: 900;
     }
 
     .achievement-stat-pill {
       border: 2px solid var(--border);
       background: var(--panel-cream);
-      padding: 5px 12px;
+      padding: 4px 10px;
     }
 
     .achievements-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(180px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 8px;
       align-items: stretch;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 720px) {
       .achievements-grid {
-        grid-template-columns: repeat(2, minmax(180px, 1fr));
-      }
-    }
-
-    @media (max-width: 560px) {
-      .achievements-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
       }
     }
 
@@ -576,24 +566,24 @@
     }
 
     .achievement-body {
-      padding: 10px 10px 12px;
+      padding: 8px 6px;
       text-align: center;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.25;
       border-bottom: 2px solid var(--border);
     }
 
     .achievement-body strong {
       display: block;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 900;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .achievement-progress {
-      margin-top: 6px;
-      font-size: 11px;
+      margin-top: 4px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--muted);
     }
@@ -604,41 +594,41 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 4px 8px;
+      padding: 2px 4px;
     }
 
     .prestige-next-hint {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       color: var(--ink);
     }
 
     .claim-panel {
-      width: min(320px, 100%);
+      width: min(290px, 100%);
       border: 2px solid var(--border);
       background: var(--panel-cream);
-      padding: 12px 16px;
-      margin-bottom: 12px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
     }
 
     .claim-title {
-      font-size: 17px;
+      font-size: 14px;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .claim-btn {
       border: 2px solid var(--border);
       background: var(--green-buy);
       color: var(--ink);
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
-      padding: 6px 24px;
+      padding: 4px 18px;
       cursor: pointer;
     }
 
@@ -655,16 +645,16 @@
     .gold-counter-box {
       border: 2px solid var(--border);
       background: var(--panel-cream);
-      padding: 4px;
-      margin-bottom: 18px;
-      min-width: 112px;
+      padding: 3px;
+      margin-bottom: 10px;
+      min-width: 96px;
     }
 
     .gold-counter-inner {
       border: 2px solid var(--border);
       background: var(--gold-badge);
-      padding: 4px 14px;
-      font-size: 18px;
+      padding: 2px 10px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--ink);
     }
@@ -672,49 +662,49 @@
     .prestige-upgrades-row {
       display: flex;
       justify-content: center;
-      gap: 14px;
+      gap: 8px;
       flex-wrap: wrap;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .prestige-card {
-      width: 222px;
+      width: 185px;
       border: 2px solid var(--border);
       background: var(--row-grey);
     }
 
     .prestige-card-body {
-      padding: 10px 8px;
-      font-size: 13px;
+      padding: 6px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       border-bottom: 2px solid var(--border);
     }
 
     .prestige-card-body strong {
       display: block;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 900;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .prestige-subnote {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--ink);
-      margin: 4px 0 14px;
+      margin: 2px 0 8px;
     }
 
     .close-box-btn {
       border: 2px solid var(--border);
       background: var(--row-grey);
       color: var(--ink);
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
-      padding: 6px 26px;
+      padding: 5px 20px;
       cursor: pointer;
     }
 
@@ -730,26 +720,26 @@
     }
 
     .settings-heading {
-      margin: 0 0 12px;
-      font-size: 20px;
+      margin: 0 0 10px;
+      font-size: 18px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
     }
 
     .sub-menu-nav {
       display: flex;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .sub-menu-btn {
       border: 2px solid var(--border);
       background: var(--bg-parchment);
       color: var(--ink);
-      padding: 6px 14px;
-      font-size: 13px;
+      padding: 5px 12px;
+      font-size: 12px;
       font-weight: 900;
       text-transform: uppercase;
       cursor: pointer;
@@ -758,32 +748,32 @@
     .sub-menu-btn.active,
     .sub-menu-btn:hover {
       background: var(--panel-cream);
-      box-shadow: inset 0 -3px 0 var(--border);
+      box-shadow: inset 0 -2px 0 var(--border);
     }
 
     .settings-panel {
       border: 2px solid var(--border);
       background: var(--panel-cream);
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
 
     .cheat-input-row {
       display: flex;
       gap: 8px;
       justify-content: center;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .cheat-input {
       border: 2px solid var(--border);
       background: #fff;
       color: var(--ink);
-      padding: 7px 10px;
-      font-size: 14px;
+      padding: 6px 10px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 1px;
-      width: 160px;
+      width: 150px;
       text-align: center;
     }
 
@@ -791,8 +781,8 @@
       border: 2px solid var(--border);
       background: var(--green-buy);
       color: var(--ink);
-      padding: 7px 14px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 900;
       text-transform: uppercase;
       cursor: pointer;
@@ -803,15 +793,34 @@
     }
 
     .cheat-status {
-      margin-top: 10px;
-      font-size: 12px;
+      margin-top: 8px;
+      font-size: 11px;
       font-weight: 900;
-      min-height: 16px;
+      min-height: 15px;
       color: #1b6b12;
     }
 
     .cheat-status.error {
       color: #8c1d18;
+    }
+
+    .reset-stats-btn {
+      margin-top: 8px;
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      color: var(--ink);
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .reset-stats-btn:hover,
+    .reset-stats-btn.armed {
+      background: var(--warn-red);
+      color: #fff;
     }
 
     #banner {
@@ -871,7 +880,7 @@
         <!-- Column 1: Basic Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">
-            <span>Basic Brick (<span id="shopBasicCount">0</span>)</span>
+            <span>Basic (<span id="shopBasicCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="basic" title="Basic Brick Info" aria-label="Basic Brick Info">i</button>
           </h3>
           <div class="upgrade-box">
@@ -881,19 +890,19 @@
             </div>
             <button class="action-btn no-buy" id="buyBasicBrick">Buy ($34)</button>
           </div>
-          <div class="note-text" id="noteBasicBrick">Max 20 total bricks along bottom.</div>
+          <div class="note-text" id="noteBasicBrick">Max 20 total bricks.</div>
 
           <div class="sub-block" id="basicSubcategories">
-            <div class="sub-label">Sub-Category: Fire Rate</div>
+            <div class="sub-label">Fire Rate</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
-                <span>Shot Cooldown</span>
+                <span>Cooldown</span>
                 <strong id="shopBasicRate">0.80s</strong>
               </div>
               <button class="action-btn no-buy" id="buyBasicRate">Buy ($26)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Brick Power</div>
+            <div class="sub-label">Brick Power</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Shot Damage</span>
@@ -902,28 +911,28 @@
               <button class="action-btn no-buy" id="buyBasicDmg">Buy ($23)</button>
             </div>
 
-            <button class="delete-btn" id="deleteBasicBtn">Double-Click: Delete x1</button>
-            <div class="note-text" id="deleteBasicHint">Double-click to remove 1 Basic Brick.</div>
+            <button class="delete-btn" id="deleteBasicBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deleteBasicHint">2 clicks to remove 1.</div>
           </div>
         </div>
 
         <!-- Column 2: Plasma Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">
-            <span>Plasma Brick (<span id="shopPlasmaCount">0</span>)</span>
+            <span>Plasma (<span id="shopPlasmaCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="plasma" title="Plasma Brick Info" aria-label="Plasma Brick Info">i</button>
           </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
-              <span>Slow Splash Brick</span>
+              <span>Slow Splash</span>
               <strong id="shopPlasmaOwned">0 Owned</strong>
             </div>
             <button class="action-btn no-buy" id="buyPlasmaBrick">Buy ($75)</button>
           </div>
-          <div class="note-text" id="notePlasmaBrick">Fires every 1.50s with splash damage.</div>
+          <div class="note-text" id="notePlasmaBrick">1.50s splash shot.</div>
 
           <div class="sub-block" id="plasmaSubcategories">
-            <div class="sub-label">Sub-Category: Splash Range</div>
+            <div class="sub-label">Splash Range</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Splash Radius</span>
@@ -932,7 +941,7 @@
               <button class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Brick Power (+3)</div>
+            <div class="sub-label">Brick Power (+3)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Splash Damage</span>
@@ -941,76 +950,76 @@
               <button class="action-btn no-buy" id="buyPlasmaDmg">Buy ($48)</button>
             </div>
 
-            <button class="delete-btn" id="deletePlasmaBtn">Double-Click: Delete x1</button>
-            <div class="note-text" id="deletePlasmaHint">Double-click to remove 1 Plasma Brick.</div>
+            <button class="delete-btn" id="deletePlasmaBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deletePlasmaHint">2 clicks to remove 1.</div>
           </div>
         </div>
 
         <!-- Column 3: Sniper Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">
-            <span>Sniper Brick (<span id="shopSniperCount">0</span>)</span>
+            <span>Sniper (<span id="shopSniperCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="sniper" title="Sniper Brick Info" aria-label="Sniper Brick Info">i</button>
           </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
-              <span>3-Hit Ricochet Brick</span>
+              <span>3-Hit Ricochet</span>
               <strong id="shopSniperOwned">0 Owned</strong>
             </div>
             <button class="action-btn no-buy" id="buySniperBrick">Buy ($120)</button>
           </div>
-          <div class="note-text" id="noteSniperBrick">Bounces up to 2 times (3 hits/shot).</div>
+          <div class="note-text" id="noteSniperBrick">Up to 3 hits/shot.</div>
 
           <div class="sub-block" id="sniperSubcategories">
-            <div class="sub-label">Sub-Category: Fire Rate</div>
+            <div class="sub-label">Fire Rate</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
-                <span>Shot Cooldown</span>
+                <span>Cooldown</span>
                 <strong id="shopSniperRate">1.20s</strong>
               </div>
               <button class="action-btn no-buy" id="buySniperRate">Buy ($135)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Sniper Power (+5)</div>
+            <div class="sub-label">Sniper Power (+5)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
-                <span>Ricochet Damage</span>
+                <span>Ricochet Dmg</span>
                 <strong id="shopSniperDmg">4</strong>
               </div>
               <button class="action-btn no-buy" id="buySniperDmg">Buy ($52)</button>
             </div>
 
-            <button class="delete-btn" id="deleteSniperBtn">Double-Click: Delete x1</button>
-            <div class="note-text" id="deleteSniperHint">Double-click to remove 1 Sniper Brick.</div>
+            <button class="delete-btn" id="deleteSniperBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deleteSniperHint">2 clicks to remove 1.</div>
           </div>
         </div>
 
         <!-- Column 4: Scatter Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">
-            <span>Scatter Brick (<span id="shopScatterCount">0</span>)</span>
+            <span>Scatter (<span id="shopScatterCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="scatter" title="Scatter Brick Info" aria-label="Scatter Brick Info">i</button>
           </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
-              <span>Cluster Shot Brick</span>
+              <span>Cluster Shot</span>
               <strong id="shopScatterOwned">0 Owned</strong>
             </div>
             <button class="action-btn no-buy" id="buyScatterBrick">Buy ($165)</button>
           </div>
-          <div class="note-text" id="noteScatterBrick">Fires a spread of cluster pellets every 1.15s.</div>
+          <div class="note-text" id="noteScatterBrick">1.15s pellet spread.</div>
 
           <div class="sub-block" id="scatterSubcategories">
-            <div class="sub-label">Sub-Category: Cluster Count</div>
+            <div class="sub-label">Cluster Count</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
-                <span>Pellets Per Shot</span>
+                <span>Pellets/Shot</span>
                 <strong id="shopScatterCluster">2 Pellets</strong>
               </div>
               <button class="action-btn no-buy" id="buyScatterCluster">Buy ($140)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Scatter Power (+2)</div>
+            <div class="sub-label">Scatter Power (+2)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Pellet Damage</span>
@@ -1019,28 +1028,28 @@
               <button class="action-btn no-buy" id="buyScatterDmg">Buy ($58)</button>
             </div>
 
-            <button class="delete-btn" id="deleteScatterBtn">Double-Click: Delete x1</button>
-            <div class="note-text" id="deleteScatterHint">Double-click to remove 1 Scatter Brick.</div>
+            <button class="delete-btn" id="deleteScatterBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deleteScatterHint">2 clicks to remove 1.</div>
           </div>
         </div>
 
         <!-- Column 5: Cannon Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">
-            <span>Cannon Brick (<span id="shopCannonCount">0</span>)</span>
+            <span>Cannon (<span id="shopCannonCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="cannon" title="Cannon Brick Info" aria-label="Cannon Brick Info">i</button>
           </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
-              <span>Bouncing Cannon Brick</span>
+              <span>Bouncing Shot</span>
               <strong id="shopCannonOwned">0 Owned</strong>
             </div>
             <button class="action-btn no-buy" id="buyCannonBrick">Buy ($220)</button>
           </div>
-          <div class="note-text" id="noteCannonBrick">Fires bouncing 3s projectiles every 2.50s.</div>
+          <div class="note-text" id="noteCannonBrick">2.50s • 3s bounce.</div>
 
           <div class="sub-block" id="cannonSubcategories">
-            <div class="sub-label">Sub-Category: Projectile Speed</div>
+            <div class="sub-label">Proj. Speed</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Cannon Speed</span>
@@ -1049,7 +1058,7 @@
               <button class="action-btn no-buy" id="buyCannonSpeed">Buy ($150)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Cannon Power (+10)</div>
+            <div class="sub-label">Cannon Power (+10)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Cannon Damage</span>
@@ -1058,37 +1067,37 @@
               <button class="action-btn no-buy" id="buyCannonDmg">Buy ($95)</button>
             </div>
 
-            <button class="delete-btn" id="deleteCannonBtn">Double-Click: Delete x1</button>
-            <div class="note-text" id="deleteCannonHint">Double-click to remove 1 Cannon Brick.</div>
+            <button class="delete-btn" id="deleteCannonBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deleteCannonHint">2 clicks to remove 1.</div>
           </div>
         </div>
 
         <!-- Column 6: Poison Brick + Sub-Categories -->
         <div class="col-card">
           <h3 class="col-title">
-            <span>Poison Brick (<span id="shopPoisonCount">0</span>)</span>
+            <span>Poison (<span id="shopPoisonCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="poison" title="Poison Brick Info" aria-label="Poison Brick Info">i</button>
           </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
-              <span>Toxic Splash Brick</span>
+              <span>Toxic Splash</span>
               <strong id="shopPoisonOwned">0 Owned</strong>
             </div>
             <button class="action-btn no-buy" id="buyPoisonBrick">Buy ($280)</button>
           </div>
-          <div class="note-text" id="notePoisonBrick">Fires toxic splash orbs every 1.35s.</div>
+          <div class="note-text" id="notePoisonBrick">1.35s toxic orb.</div>
 
           <div class="sub-block" id="poisonSubcategories">
-            <div class="sub-label">Sub-Category: Increased Damage</div>
+            <div class="sub-label">Damage Bonus</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
-                <span>Damage Bonus (+5%/lv)</span>
+                <span>Bonus (+5%/lv)</span>
                 <strong id="shopPoisonBonus">+20%</strong>
               </div>
               <button class="action-btn no-buy" id="buyPoisonBonus">Buy ($160)</button>
             </div>
 
-            <div class="sub-label">Sub-Category: Poison Power (+3)</div>
+            <div class="sub-label">Poison Power (+3)</div>
             <div class="upgrade-box">
               <div class="upgrade-info">
                 <span>Poison Damage</span>
@@ -1097,13 +1106,13 @@
               <button class="action-btn no-buy" id="buyPoisonDmg">Buy ($85)</button>
             </div>
 
-            <button class="delete-btn" id="deletePoisonBtn">Double-Click: Delete x1</button>
-            <div class="note-text" id="deletePoisonHint">Double-click to remove 1 Poison Brick.</div>
+            <button class="delete-btn" id="deletePoisonBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deletePoisonHint">2 clicks to remove 1.</div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom-Left Row: Click Damage -->
+      <!-- Bottom Row: Click Damage & Close -->
       <div class="click-damage-row">
         <div class="col-card click-damage-card">
           <h3 class="col-title">Click Damage</h3>
@@ -1114,11 +1123,9 @@
             </div>
             <button class="action-btn no-buy" id="buyDmg">Buy ($6)</button>
           </div>
-          <div class="note-text" id="noteDmg">Adds +1 base click damage per upgrade.</div>
+          <div class="note-text" id="noteDmg">Adds +1 base click damage.</div>
         </div>
-      </div>
 
-      <div style="text-align:center; margin-top:16px;">
         <button class="close-box-btn" id="closeShopUpgrades">Close</button>
       </div>
     </div>
@@ -1141,9 +1148,9 @@
           <div class="idle-power-card">
             <div class="idle-power-title">150% MONEY</div>
             <div class="idle-power-icon-box">
-              <span style="font-size:32px; font-weight:900; color:#45b818; -webkit-text-stroke:1.5px #171717;">$</span>
+              <span style="font-size:26px; font-weight:900; color:#45b818; -webkit-text-stroke:1.2px #171717;">$</span>
             </div>
-            <div class="idle-power-desc">+150% MONEY (+30S PER PICKUP)</div>
+            <div class="idle-power-desc">+150% MONEY (+30S/PICKUP)</div>
             <div class="idle-power-status" id="statusMoney150">Inactive</div>
           </div>
 
@@ -1151,11 +1158,11 @@
           <div class="idle-power-card">
             <div class="idle-power-title">10X CLICK POWER</div>
             <div class="idle-power-icon-box">
-              <svg width="34" height="38" viewBox="0 0 28 32" aria-hidden="true">
+              <svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true">
                 <path d="M10 2v12l-2.5-2a2 2 0 0 0-2.8 2.8L10 21l2 7h10l2-9V13a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0V2a2 2 0 0 0-4 0z" fill="#171717" stroke="#171717" stroke-width="1.5"/>
               </svg>
             </div>
-            <div class="idle-power-desc">10X CLICK POWER (+30S PER PICKUP)</div>
+            <div class="idle-power-desc">10X CLICK POWER (+30S/PICKUP)</div>
             <div class="idle-power-status" id="statusClick10x">Inactive</div>
           </div>
 
@@ -1163,7 +1170,7 @@
           <div class="idle-power-card">
             <div class="idle-power-title">DEMON CORE</div>
             <div class="idle-power-icon-box">
-              <div style="width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 32% 32%, #9be7ff, #1e90ff 65%, #0c4a9e); border:2px solid #171717;"></div>
+              <div style="width:24px; height:24px; border-radius:50%; background:radial-gradient(circle at 32% 32%, #9be7ff, #1e90ff 65%, #0c4a9e); border:2px solid #171717;"></div>
             </div>
             <div class="idle-power-desc" id="descDemonCore">PULSES EVERY 1S FOR 0.05 × WAVE DMG (+30S)</div>
             <div class="idle-power-status" id="statusDemonCore">Inactive</div>
@@ -1173,14 +1180,14 @@
           <div class="idle-power-card">
             <div class="idle-power-title">2X GOLD</div>
             <div class="idle-power-icon-box">
-              <div style="width:48px; height:24px; background:#f2be00; border:2px solid #171717;"></div>
+              <div style="width:40px; height:20px; background:#f2be00; border:2px solid #171717;"></div>
             </div>
             <div class="idle-power-desc">2X GOLD FOR NEXT GOLD BALL</div>
             <div class="idle-power-status" id="statusGold2x">0x Queued</div>
           </div>
         </div>
 
-        <p style="font-weight:700; margin:6px 0 12px;" id="powerupStatsText">
+        <p style="font-weight:700; font-size:11px; margin:4px 0 8px;" id="powerupStatsText">
           Lucky Block spawns every 15 levels (max 1 at a time; 8s solid + 2s fade) • Demon Core Damage: 0.05 × Wave
         </p>
 
@@ -1198,7 +1205,7 @@
 
         <div class="achievements-grid" id="achievementsGrid"></div>
 
-        <div style="text-align:center; margin-top:14px;">
+        <div style="text-align:center; margin-top:10px;">
           <button class="close-box-btn" id="closeShopAchievements">Close</button>
         </div>
       </div>
@@ -1225,7 +1232,7 @@
             <div class="prestige-card-body">
               <strong>Wave Money Bonus</strong>
               <span id="prestigeWaveMoneyBonusText">+0% Wave Bonus</span>
-              <div id="prestigeWaveMoneyLevel">Level 0/10 (1.00x)</div>
+              <div id="prestigeWaveMoneyLevel">Level 0 (1.00x)</div>
             </div>
             <button class="action-btn no-buy" id="buyPrestigeWaveMoney">5 Gold</button>
           </div>
@@ -1234,7 +1241,7 @@
             <div class="prestige-card-body">
               <strong>Money Bonus</strong>
               <span id="prestigeAllMoneyBonusText">+0% All Money</span>
-              <div id="prestigeAllMoneyLevel">Level 0/10 (1.00x)</div>
+              <div id="prestigeAllMoneyLevel">Level 0 (1.00x)</div>
             </div>
             <button class="action-btn no-buy" id="buyPrestigeAllMoney">8 Gold</button>
           </div>
@@ -1267,9 +1274,9 @@
     </div>
 
     <!-- SKILLS TAB -->
-    <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
-      <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
+    <div id="tab-skills" style="display:none; text-align:center; padding:8px; font-size:12px;">
+      <p style="font-weight:700; margin:6px 0;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
+      <p style="font-weight:700; margin:6px 0 10px;" id="skillDmgText">Effective Click Damage: 1</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
   </div>
@@ -1284,8 +1291,8 @@
       </div>
 
       <div class="settings-panel" id="cheatsSubMenu">
-        <div style="font-size:15px; font-weight:900; text-transform:uppercase;">Cheats Sub-Menu</div>
-        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:4px;">
+        <div style="font-size:14px; font-weight:900; text-transform:uppercase;">Cheats Sub-Menu</div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:3px;">
           Enter cheat code for testing:
         </div>
 
@@ -1302,6 +1309,15 @@
         </div>
 
         <div class="cheat-status" id="cheatStatus"></div>
+      </div>
+
+      <div class="settings-panel">
+        <div style="font-size:14px; font-weight:900; text-transform:uppercase;">Reset Stats</div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:3px;" id="resetStatsHint">
+          Requires 2 clicks to wipe all money, waves, bricks, gold, and upgrades.
+        </div>
+        <button type="button" class="reset-stats-btn" id="resetStatsBtn">2-Click: Reset All Stats</button>
+        <div class="cheat-status" id="resetStatsStatus"></div>
       </div>
 
       <button class="close-box-btn" id="closeSettingsBtn">Close</button>
@@ -1503,6 +1519,7 @@
     let deleteScatterArmedUntil = 0;
     let deleteCannonArmedUntil = 0;
     let deletePoisonArmedUntil = 0;
+    let resetStatsArmedUntil = 0;
 
     // ---------- Golden Ball, Achievements & Prestige State ----------
     let goldenKills = 0;
@@ -1600,12 +1617,10 @@
     }
 
     function getDemonCoreBaseDamage() {
-      // 0.05 * wave (e.g. wave 100 -> 5 damage)
       return +(0.05 * getCurrentWaveNumber()).toFixed(2);
     }
 
     function getDemonCoreBlastDamage() {
-      // Affected by prestige damage multipliers, NOT firerate
       return +(getDemonCoreBaseDamage() * getPrestigeDamageMultiplier()).toFixed(2);
     }
 
@@ -1836,6 +1851,87 @@
       }
     }
 
+    function resetAllStats() {
+      money = 0;
+      moneyRemainder = 0;
+      damagePerClick = 1;
+
+      balls = [];
+      bullets = [];
+      splashEffects = [];
+
+      wave = 0;
+      highestWave = 1;
+      highestCompletedWave = 0;
+      waveActive = false;
+
+      powerupPurchases = 0;
+      gold2xCharges = 0;
+      money150TimeLeft = 0;
+      click10xTimeLeft = 0;
+      demonCoreTimeLeft = 0;
+      demonCoreBlastTimer = 0;
+      demonCorePulseAnim = 0;
+      luckyCube = null;
+
+      bricks = [];
+
+      basicRate = 0.80;
+      basicRateUpgrades = 0;
+      basicDamage = 1;
+      basicDamageUpgrades = 0;
+
+      plasmaRangeUpgrades = 0;
+      plasmaDamage = 3;
+      plasmaDamageUpgrades = 0;
+
+      sniperRate = 1.20;
+      sniperRateUpgrades = 0;
+      sniperDamage = 4;
+      sniperDamageUpgrades = 0;
+
+      scatterClusterUpgrades = 0;
+      scatterDamage = 2;
+      scatterDamageUpgrades = 0;
+
+      cannonSpeedUpgrades = 0;
+      cannonDamage = 10;
+      cannonDamageUpgrades = 0;
+
+      poisonBonusUpgrades = 0;
+      poisonDamage = 6;
+      poisonDamageUpgrades = 0;
+
+      brickDamageStats = {
+        basic: 0,
+        plasma: 0,
+        sniper: 0,
+        scatter: 0,
+        cannon: 0,
+        poison: 0,
+      };
+
+      goldenKills = 0;
+      pendingPrestigeGold = 0;
+      gold = 0;
+      totalGoldEarned = 0;
+      prestigeWaveMoneyLevel = 0;
+      prestigeAllMoneyLevel = 0;
+      prestigeDmgLevel = 0;
+      prestigeFirerateLevel = 0;
+
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (err) {
+        // Ignore storage errors
+      }
+      saveGame();
+      startWave();
+      refreshShopModal();
+      updateHud();
+      showBanner('All stats reset!');
+    }
+
     window.addEventListener('pagehide', saveGame);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) saveGame();
@@ -1906,7 +2002,6 @@
     }
 
     function spawnLuckyCube() {
-      // Strictly never spawn a second Lucky Block while one already exists
       if (luckyCube) return false;
 
       const size = 56;
@@ -2632,6 +2727,8 @@
       deleteScatterArmedUntil = 0;
       deleteCannonArmedUntil = 0;
       deletePoisonArmedUntil = 0;
+      resetStatsArmedUntil = 0;
+      refreshResetStatsButton();
     }
 
     function setShopTab(tabName) {
@@ -2657,6 +2754,9 @@
       settingsModal.style.display = 'block';
       cheatStatus.textContent = '';
       cheatStatus.classList.remove('error');
+      resetStatsStatus.textContent = '';
+      resetStatsStatus.classList.remove('error');
+      refreshResetStatsButton();
     }
 
     openShopBtn.addEventListener('click', () => openShop('upgrades'));
@@ -2717,10 +2817,36 @@
       }
     }
 
-    // ---------- Cheats Sub-Menu ----------
+    // ---------- Cheats & Reset Stats Sub-Menus ----------
     const cheatCodeInput = document.getElementById('cheatCodeInput');
     const cheatSubmitBtn = document.getElementById('cheatSubmitBtn');
     const cheatStatus = document.getElementById('cheatStatus');
+    const resetStatsBtn = document.getElementById('resetStatsBtn');
+    const resetStatsHint = document.getElementById('resetStatsHint');
+    const resetStatsStatus = document.getElementById('resetStatsStatus');
+
+    function refreshResetStatsButton() {
+      const armed = performance.now() < resetStatsArmedUntil;
+      resetStatsBtn.classList.toggle('armed', armed);
+      resetStatsBtn.textContent = armed ? 'Click Again: Confirm Reset' : '2-Click: Reset All Stats';
+      resetStatsHint.textContent = armed
+        ? 'Click once more to permanently reset all stats!'
+        : 'Requires 2 clicks to wipe all money, waves, bricks, gold, and upgrades.';
+    }
+
+    resetStatsBtn.addEventListener('click', () => {
+      const now = performance.now();
+      if (now < resetStatsArmedUntil) {
+        resetStatsArmedUntil = 0;
+        refreshResetStatsButton();
+        resetAllStats();
+        resetStatsStatus.textContent = 'All stats have been reset.';
+        resetStatsStatus.classList.remove('error');
+      } else {
+        resetStatsArmedUntil = now + 1800;
+        refreshResetStatsButton();
+      }
+    });
 
     function redeemCheatCode() {
       const code = cheatCodeInput.value.trim();
@@ -2961,7 +3087,7 @@
       shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier();
       shopPlasmaDmg.textContent = String(getEffectivePlasmaDamage());
       notePlasmaBrick.textContent =
-        'Fires every ' + getEffectivePlasmaRate().toFixed(2) + 's with splash damage.';
+        getEffectivePlasmaRate().toFixed(2) + 's splash shot.';
 
       shopSniperCount.textContent = String(sniperCount);
       shopSniperOwned.textContent = sniperCount + ' Owned';
@@ -2974,11 +3100,11 @@
         buyBasicBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyBasicBrick.disabled = true;
         buyBasicBrick.className = 'action-btn sold-out';
-        noteBasicBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+        noteBasicBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cb = basicBrickCost();
         styleActionButton(buyBasicBrick, money >= cb, 'Buy ($' + cb + ')');
-        noteBasicBrick.textContent = 'Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteBasicBrick.textContent = 'Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (basicCount > 0) {
@@ -2997,8 +3123,8 @@
         deleteBasicBtn.disabled = false;
         const basicArmed = now < deleteBasicArmedUntil;
         deleteBasicBtn.classList.toggle('armed', basicArmed);
-        deleteBasicBtn.textContent = basicArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
-        deleteBasicHint.textContent = basicArmed ? 'Click once more to delete 1 Basic Brick.' : 'Double-click to remove 1 Basic Brick.';
+        deleteBasicBtn.textContent = basicArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deleteBasicHint.textContent = basicArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
       } else {
         deleteBasicBtn.disabled = true;
         deleteBasicBtn.classList.remove('armed');
@@ -3008,12 +3134,12 @@
         buyPlasmaBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyPlasmaBrick.disabled = true;
         buyPlasmaBrick.className = 'action-btn sold-out';
-        notePlasmaBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+        notePlasmaBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cp = plasmaBrickCost();
         styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + cp + ')');
         notePlasmaBrick.textContent =
-          getEffectivePlasmaRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+          getEffectivePlasmaRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (plasmaCount > 0) {
@@ -3032,8 +3158,8 @@
         deletePlasmaBtn.disabled = false;
         const plasmaArmed = now < deletePlasmaArmedUntil;
         deletePlasmaBtn.classList.toggle('armed', plasmaArmed);
-        deletePlasmaBtn.textContent = plasmaArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
-        deletePlasmaHint.textContent = plasmaArmed ? 'Click once more to delete 1 Plasma Brick.' : 'Double-click to remove 1 Plasma Brick.';
+        deletePlasmaBtn.textContent = plasmaArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deletePlasmaHint.textContent = plasmaArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
       } else {
         deletePlasmaBtn.disabled = true;
         deletePlasmaBtn.classList.remove('armed');
@@ -3043,16 +3169,16 @@
         buySniperBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buySniperBrick.disabled = true;
         buySniperBrick.className = 'action-btn sold-out';
-        noteSniperBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+        noteSniperBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cs = sniperBrickCost();
         styleActionButton(buySniperBrick, money >= cs, 'Buy ($' + cs + ')');
-        noteSniperBrick.textContent = 'Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteSniperBrick.textContent = 'Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (sniperCount > 0) {
         if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) {
-          buySniperRate.textContent = 'Max (Base 0.40s)';
+          buySniperRate.textContent = 'Max (0.40s)';
           buySniperRate.disabled = true;
           buySniperRate.className = 'action-btn sold-out';
         } else {
@@ -3066,8 +3192,8 @@
         deleteSniperBtn.disabled = false;
         const sniperArmed = now < deleteSniperArmedUntil;
         deleteSniperBtn.classList.toggle('armed', sniperArmed);
-        deleteSniperBtn.textContent = sniperArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
-        deleteSniperHint.textContent = sniperArmed ? 'Click once more to delete 1 Sniper Brick.' : 'Double-click to remove 1 Sniper Brick.';
+        deleteSniperBtn.textContent = sniperArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deleteSniperHint.textContent = sniperArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
       } else {
         deleteSniperBtn.disabled = true;
         deleteSniperBtn.classList.remove('armed');
@@ -3082,17 +3208,17 @@
         buyScatterBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyScatterBrick.disabled = true;
         buyScatterBrick.className = 'action-btn sold-out';
-        noteScatterBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+        noteScatterBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const scb = scatterBrickCost();
         styleActionButton(buyScatterBrick, money >= scb, 'Buy ($' + scb + ')');
         noteScatterBrick.textContent =
-          getEffectiveScatterRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+          getEffectiveScatterRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (scatterCount > 0) {
         if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) {
-          buyScatterCluster.textContent = 'Max (10 Pellets)';
+          buyScatterCluster.textContent = 'Max (10)';
           buyScatterCluster.disabled = true;
           buyScatterCluster.className = 'action-btn sold-out';
         } else {
@@ -3106,8 +3232,8 @@
         deleteScatterBtn.disabled = false;
         const scatterArmed = now < deleteScatterArmedUntil;
         deleteScatterBtn.classList.toggle('armed', scatterArmed);
-        deleteScatterBtn.textContent = scatterArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
-        deleteScatterHint.textContent = scatterArmed ? 'Click once more to delete 1 Scatter Brick.' : 'Double-click to remove 1 Scatter Brick.';
+        deleteScatterBtn.textContent = scatterArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deleteScatterHint.textContent = scatterArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
       } else {
         deleteScatterBtn.disabled = true;
         deleteScatterBtn.classList.remove('armed');
@@ -3122,17 +3248,17 @@
         buyCannonBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyCannonBrick.disabled = true;
         buyCannonBrick.className = 'action-btn sold-out';
-        noteCannonBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+        noteCannonBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const ccb = cannonBrickCost();
         styleActionButton(buyCannonBrick, money >= ccb, 'Buy ($' + ccb + ')');
         noteCannonBrick.textContent =
-          '2.50s cooldown • 3s bounce shot • Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+          '2.50s • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (cannonCount > 0) {
         if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) {
-          buyCannonSpeed.textContent = 'Max (2.00x Speed)';
+          buyCannonSpeed.textContent = 'Max (2.00x)';
           buyCannonSpeed.disabled = true;
           buyCannonSpeed.className = 'action-btn sold-out';
         } else {
@@ -3146,8 +3272,8 @@
         deleteCannonBtn.disabled = false;
         const cannonArmed = now < deleteCannonArmedUntil;
         deleteCannonBtn.classList.toggle('armed', cannonArmed);
-        deleteCannonBtn.textContent = cannonArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
-        deleteCannonHint.textContent = cannonArmed ? 'Click once more to delete 1 Cannon Brick.' : 'Double-click to remove 1 Cannon Brick.';
+        deleteCannonBtn.textContent = cannonArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deleteCannonHint.textContent = cannonArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
       } else {
         deleteCannonBtn.disabled = true;
         deleteCannonBtn.classList.remove('armed');
@@ -3162,12 +3288,12 @@
         buyPoisonBrick.textContent = 'Max (' + MAX_TOTAL_BRICKS + ')';
         buyPoisonBrick.disabled = true;
         buyPoisonBrick.className = 'action-btn sold-out';
-        notePoisonBrick.textContent = 'Total brick cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+        notePoisonBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const pcb = poisonBrickCost();
         styleActionButton(buyPoisonBrick, money >= pcb, 'Buy ($' + pcb + ')');
         notePoisonBrick.textContent =
-          getEffectivePoisonRate().toFixed(2) + 's cooldown • Total bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+          getEffectivePoisonRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (poisonCount > 0) {
@@ -3186,8 +3312,8 @@
         deletePoisonBtn.disabled = false;
         const poisonArmed = now < deletePoisonArmedUntil;
         deletePoisonBtn.classList.toggle('armed', poisonArmed);
-        deletePoisonBtn.textContent = poisonArmed ? 'Click Again: Confirm Delete' : 'Double-Click: Delete x1';
-        deletePoisonHint.textContent = poisonArmed ? 'Click once more to delete 1 Poison Brick.' : 'Double-click to remove 1 Poison Brick.';
+        deletePoisonBtn.textContent = poisonArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deletePoisonHint.textContent = poisonArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
       } else {
         deletePoisonBtn.disabled = true;
         deletePoisonBtn.classList.remove('armed');
@@ -3195,7 +3321,7 @@
 
       const c1 = clickUpgradeCost();
       styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
-      noteDmg.textContent = 'Base +1 click damage • Prestige mult: ' + getPrestigeDamageMultiplier() + 'x';
+      noteDmg.textContent = 'Base +1 • Prestige: ' + getPrestigeDamageMultiplier() + 'x';
 
       const puCost = getPowerupPurchaseCost();
       document.getElementById('powerupPurchaseInfo').textContent =
@@ -3805,6 +3931,11 @@
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
+      if (resetStatsArmedUntil > 0 && now >= resetStatsArmedUntil) {
+        resetStatsArmedUntil = 0;
+        refreshResetStatsButton();
+      }
+
       if (!waveActive) {
         startWave();
       }
@@ -4237,3 +4368,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
