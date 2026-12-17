@@ -129,6 +129,68 @@
       z-index: 4;
     }
 
+    .info-modal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(460px, calc(100vw - 24px));
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel-cream);
+      border: 3px solid var(--border);
+      padding: 16px 18px 18px;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 6;
+      text-align: center;
+    }
+
+    .info-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-section {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .info-section-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .info-total-box {
+      border: 2px solid var(--border);
+      background: var(--bg-parchment);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .info-total-box strong {
+      display: block;
+      font-size: 17px;
+      margin-top: 2px;
+      color: #8c1d18;
+    }
+
     .top-tabs {
       display: grid;
       grid-template-columns: repeat(5, minmax(90px, 1fr));
@@ -199,12 +261,40 @@
     }
 
     .col-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       text-align: center;
       font-size: 15px;
       font-weight: 900;
       letter-spacing: 0.5px;
       text-transform: uppercase;
       margin: 0 0 8px;
+    }
+
+    .info-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      background: var(--panel-cream);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .info-icon-btn:hover {
+      background: var(--gold-badge);
     }
 
     .sub-block {
@@ -314,6 +404,85 @@
       text-align: center;
       line-height: 1.3;
       margin-top: 4px;
+    }
+
+    /* Achievements Tab Layout */
+    .achievements-wrap {
+      padding: 4px 8px;
+    }
+
+    .achievements-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .achievement-stat-pill {
+      border: 2px solid var(--border);
+      background: var(--panel-cream);
+      padding: 5px 12px;
+    }
+
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .achievements-grid {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .achievements-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .achievement-card {
+      border: 2px solid var(--border);
+      background: var(--row-grey);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .achievement-body {
+      padding: 10px 10px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .achievement-body strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .achievement-reward {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #1b6b12;
+    }
+
+    .achievement-progress {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     /* Prestige Tab Layout */
@@ -555,6 +724,24 @@
 <body>
   <div id="modalBackdrop"></div>
 
+  <!-- Brick Info Modal -->
+  <div class="info-modal" id="brickInfoModal">
+    <h3 class="info-title" id="brickInfoTitle">Brick Info</h3>
+    <div class="info-section">
+      <span class="info-section-label">Description</span>
+      <div id="brickInfoDesc"></div>
+    </div>
+    <div class="info-section">
+      <span class="info-section-label">Abilities</span>
+      <div id="brickInfoAbilities"></div>
+    </div>
+    <div class="info-total-box">
+      <span>Total Damage Done</span>
+      <strong id="brickInfoTotalDmg">0</strong>
+    </div>
+    <button class="close-box-btn" id="closeBrickInfoBtn">Close</button>
+  </div>
+
   <!-- Shop & Tabs Modal -->
   <div class="retro-modal" id="shopModal">
     <div class="top-tabs">
@@ -570,7 +757,10 @@
       <div class="shop-grid">
         <!-- Column 1: Basic Brick + Sub-Categories -->
         <div class="col-card">
-          <h3 class="col-title">Basic Brick (<span id="shopBasicCount">0</span>)</h3>
+          <h3 class="col-title">
+            <span>Basic Brick (<span id="shopBasicCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="basic" title="Basic Brick Info" aria-label="Basic Brick Info">i</button>
+          </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
               <span>Basic Brick</span>
@@ -606,7 +796,10 @@
 
         <!-- Column 2: Plasma Brick + Sub-Categories -->
         <div class="col-card">
-          <h3 class="col-title">Plasma Brick (<span id="shopPlasmaCount">0</span>)</h3>
+          <h3 class="col-title">
+            <span>Plasma Brick (<span id="shopPlasmaCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="plasma" title="Plasma Brick Info" aria-label="Plasma Brick Info">i</button>
+          </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
               <span>Slow Splash Brick</span>
@@ -642,7 +835,10 @@
 
         <!-- Column 3: Sniper Brick + Sub-Categories -->
         <div class="col-card">
-          <h3 class="col-title">Sniper Brick (<span id="shopSniperCount">0</span>)</h3>
+          <h3 class="col-title">
+            <span>Sniper Brick (<span id="shopSniperCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="sniper" title="Sniper Brick Info" aria-label="Sniper Brick Info">i</button>
+          </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
               <span>3-Hit Ricochet Brick</span>
@@ -678,7 +874,10 @@
 
         <!-- Column 4: Scatter Brick + Sub-Categories -->
         <div class="col-card">
-          <h3 class="col-title">Scatter Brick (<span id="shopScatterCount">0</span>)</h3>
+          <h3 class="col-title">
+            <span>Scatter Brick (<span id="shopScatterCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="scatter" title="Scatter Brick Info" aria-label="Scatter Brick Info">i</button>
+          </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
               <span>Cluster Shot Brick</span>
@@ -714,7 +913,10 @@
 
         <!-- Column 5: Cannon Brick + Sub-Categories -->
         <div class="col-card">
-          <h3 class="col-title">Cannon Brick (<span id="shopCannonCount">0</span>)</h3>
+          <h3 class="col-title">
+            <span>Cannon Brick (<span id="shopCannonCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="cannon" title="Cannon Brick Info" aria-label="Cannon Brick Info">i</button>
+          </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
               <span>Bouncing Cannon Brick</span>
@@ -750,7 +952,10 @@
 
         <!-- Column 6: Poison Brick + Sub-Categories -->
         <div class="col-card">
-          <h3 class="col-title">Poison Brick (<span id="shopPoisonCount">0</span>)</h3>
+          <h3 class="col-title">
+            <span>Poison Brick (<span id="shopPoisonCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="poison" title="Poison Brick Info" aria-label="Poison Brick Info">i</button>
+          </h3>
           <div class="upgrade-box">
             <div class="upgrade-info">
               <span>Toxic Splash Brick</span>
@@ -802,6 +1007,27 @@
 
       <div style="text-align:center; margin-top:16px;">
         <button class="close-box-btn" id="closeShopUpgrades">Close</button>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS TAB -->
+    <div id="tab-achievements" style="display:none;">
+      <div class="achievements-wrap">
+        <div class="achievements-header">
+          <div class="achievement-stat-pill" id="achHighestWaveBadge">Highest Wave Completed: 0</div>
+          <div class="achievement-stat-pill" id="achSkillPointsBadge">Skill Points: 0</div>
+          <div class="achievement-stat-pill" id="achGoldBadge">Total Gold Earned: 0</div>
+        </div>
+
+        <div class="achievements-grid" id="achievementsGrid"></div>
+
+        <div class="prestige-subnote" style="text-align:center;">
+          Achievements &amp; rewards never reset on Prestige.
+        </div>
+
+        <div style="text-align:center;">
+          <button class="close-box-btn" id="closeShopAchievements">Close</button>
+        </div>
       </div>
     </div>
 
@@ -874,15 +1100,10 @@
       <button class="close-box-btn" id="closeShopPowerups">Close</button>
     </div>
 
-    <div id="tab-achievements" style="display:none; text-align:center; padding:12px;">
-      <p style="font-weight:700;" id="achWaveText">Highest Wave Reached: 1</p>
-      <p style="font-weight:700;" id="achGoldText">Total Gold Earned: 0</p>
-      <button class="close-box-btn" id="closeShopAchievements">Close</button>
-    </div>
-
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
       <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
+      <p style="font-weight:700;" id="skillPointsText">Skill Points Owned: 0</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
   </div>
@@ -941,7 +1162,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v14';
+    const SAVE_KEY = 'click_balls_retro_prestige_v15';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -970,6 +1191,72 @@
     const POISON_BONUS_UPGRADES_MAX = 12; // +20% base to +80% max (+5% each)
     const POISON_SPLASH_RADIUS_PX = 66;
 
+    const ACHIEVEMENTS = [
+      {
+        id: 'wave_10',
+        title: 'Complete Level 10',
+        targetWave: 10,
+        rewardText: '$1,000',
+        moneyReward: 1000,
+        goldReward: 0,
+        skillPointsReward: 0,
+      },
+      {
+        id: 'wave_100',
+        title: 'Complete Level 100',
+        targetWave: 100,
+        rewardText: '5 Gold',
+        moneyReward: 0,
+        goldReward: 5,
+        skillPointsReward: 0,
+      },
+      {
+        id: 'wave_1000',
+        title: 'Complete Level 1000',
+        targetWave: 1000,
+        rewardText: '100 Gold + 1 Skill Point',
+        moneyReward: 0,
+        goldReward: 100,
+        skillPointsReward: 1,
+      },
+      {
+        id: 'wave_10000',
+        title: 'Complete Level 10000',
+        targetWave: 10000,
+        rewardText: '500 Gold + 5 Skill Points',
+        moneyReward: 0,
+        goldReward: 500,
+        skillPointsReward: 5,
+      },
+    ];
+
+    const BRICK_META = {
+      basic: {
+        name: 'Basic Brick',
+        desc: 'A reliable starter turret placed along the bottom of the arena that tracks and fires straight at balls.',
+      },
+      plasma: {
+        name: 'Plasma Brick',
+        desc: 'Launches slower purple plasma orbs that detonate on impact to damage nearby balls in a splash radius.',
+      },
+      sniper: {
+        name: 'Sniper Brick',
+        desc: 'Fires high-velocity precision shots that ricochet onto additional unhit balls for up to 3 total hits per shot.',
+      },
+      scatter: {
+        name: 'Scatter Brick',
+        desc: 'Fires a fan spread of cluster pellets at once to blanket wide groups of moving balls.',
+      },
+      cannon: {
+        name: 'Cannon Brick',
+        desc: 'Launches heavy cannonballs that bounce off arena walls for 3 seconds and repeatedly hit balls on contact.',
+      },
+      poison: {
+        name: 'Poison Brick',
+        desc: 'Fires red-and-black toxic orbs that burst on impact to deal area damage amplified by its poison damage bonus.',
+      },
+    };
+
     // Uncapped Prestige Doubling Helpers
     function getWaveMoneyBonusForLevel(lvl) {
       return lvl <= 0 ? 0 : 50 * Math.pow(2, lvl - 1);
@@ -996,6 +1283,7 @@
 
     let wave = 0;
     let highestWave = 1;
+    let highestCompletedWave = 0;
     let waveActive = false;
 
     // ---------- Bricks (Up to 20 Combined) ----------
@@ -1029,6 +1317,15 @@
     let poisonDamage = 6;
     let poisonDamageUpgrades = 0;
 
+    let brickDamageStats = {
+      basic: 0,
+      plasma: 0,
+      sniper: 0,
+      scatter: 0,
+      cannon: 0,
+      poison: 0,
+    };
+
     let deleteBasicArmedUntil = 0;
     let deletePlasmaArmedUntil = 0;
     let deleteSniperArmedUntil = 0;
@@ -1036,11 +1333,13 @@
     let deleteCannonArmedUntil = 0;
     let deletePoisonArmedUntil = 0;
 
-    // ---------- Golden Ball & Prestige State ----------
+    // ---------- Golden Ball, Achievements & Prestige State ----------
     let goldenKills = 0;
     let pendingPrestigeGold = 0;
     let gold = 0;
     let totalGoldEarned = 0;
+    let skillPoints = 0;
+    let claimedAchievements = {};
     let prestigeWaveMoneyLevel = 0;
     let prestigeAllMoneyLevel = 0;
     let prestigeDmgLevel = 0;
@@ -1183,6 +1482,7 @@
           damagePerClick,
           wave: Math.max(0, wave - 1),
           highestWave,
+          highestCompletedWave,
           brickTypes,
           basicRate,
           basicRateUpgrades,
@@ -1204,10 +1504,13 @@
           poisonBonusUpgrades,
           poisonDamage,
           poisonDamageUpgrades,
+          brickDamageStats,
           goldenKills,
           pendingPrestigeGold,
           gold,
           totalGoldEarned,
+          skillPoints,
+          claimedAchievements,
           prestigeWaveMoneyLevel,
           prestigeAllMoneyLevel,
           prestigeDmgLevel,
@@ -1231,6 +1534,9 @@
         damagePerClick = Number.isFinite(d.damagePerClick) ? Math.max(1, Math.floor(d.damagePerClick)) : 1;
         wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
         highestWave = Number.isFinite(d.highestWave) ? Math.max(1, Math.floor(d.highestWave)) : 1;
+        highestCompletedWave = Number.isFinite(d.highestCompletedWave)
+          ? Math.max(0, Math.floor(d.highestCompletedWave))
+          : Math.max(0, wave);
 
         basicRateUpgrades = Number.isFinite(d.basicRateUpgrades)
           ? Math.max(0, Math.min(10, Math.floor(d.basicRateUpgrades)))
@@ -1288,6 +1594,14 @@
           : 0;
         poisonDamage = 6 + poisonDamageUpgrades * 3;
 
+        if (d.brickDamageStats && typeof d.brickDamageStats === 'object') {
+          for (const key of Object.keys(brickDamageStats)) {
+            brickDamageStats[key] = Number.isFinite(d.brickDamageStats[key])
+              ? Math.max(0, Math.floor(d.brickDamageStats[key]))
+              : 0;
+          }
+        }
+
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
           for (const t of d.brickTypes) {
@@ -1309,6 +1623,10 @@
         pendingPrestigeGold = Number.isFinite(d.pendingPrestigeGold) ? Math.max(0, Math.floor(d.pendingPrestigeGold)) : 0;
         gold = Number.isFinite(d.gold) ? Math.max(0, Math.floor(d.gold)) : 0;
         totalGoldEarned = Number.isFinite(d.totalGoldEarned) ? Math.max(0, Math.floor(d.totalGoldEarned)) : gold;
+        skillPoints = Number.isFinite(d.skillPoints) ? Math.max(0, Math.floor(d.skillPoints)) : 0;
+        claimedAchievements = d.claimedAchievements && typeof d.claimedAchievements === 'object'
+          ? { ...d.claimedAchievements }
+          : {};
         prestigeWaveMoneyLevel = Number.isFinite(d.prestigeWaveMoneyLevel) ? Math.max(0, Math.floor(d.prestigeWaveMoneyLevel)) : 0;
         prestigeAllMoneyLevel = Number.isFinite(d.prestigeAllMoneyLevel) ? Math.max(0, Math.floor(d.prestigeAllMoneyLevel)) : 0;
         prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
@@ -1497,6 +1815,9 @@
 
     function completeWave() {
       waveActive = false;
+      if (wave > highestCompletedWave) {
+        highestCompletedWave = wave;
+      }
       const earned = awardMoney(waveClearBonus(wave), true);
       saveGame();
 
@@ -1530,8 +1851,13 @@
       }
     }
 
-    function applyDamageToBall(b, amount) {
-      if (b.dying) return;
+    function applyDamageToBall(b, amount, sourceBrickType = null) {
+      if (b.dying || amount <= 0) return;
+      const actualDmg = Math.min(Math.max(0, b.clicksLeft), amount);
+      if (sourceBrickType && Object.prototype.hasOwnProperty.call(brickDamageStats, sourceBrickType)) {
+        brickDamageStats[sourceBrickType] += actualDmg;
+      }
+
       b.clicksLeft -= amount;
       if (b.clicksLeft <= 0) {
         const basePayout = Math.max(1, Math.floor(b.maxHp / 2));
@@ -1550,7 +1876,7 @@
       }
     }
 
-    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma') {
+    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma', sourceBrickType = null) {
       splashEffects.push({
         x: centerX,
         y: centerY,
@@ -1565,7 +1891,7 @@
         if (b.dying) continue;
         const dist = Math.hypot(b.x - centerX, b.y - centerY);
         if (dist <= radiusPx + b.r * 0.5) {
-          applyDamageToBall(b, dmg);
+          applyDamageToBall(b, dmg, sourceBrickType);
         }
       }
     }
@@ -1581,7 +1907,7 @@
         const b = balls[i];
         if (b.dying) continue;
         if (Math.hypot(b.x - mx, b.y - my) <= b.r + 3) {
-          applyDamageToBall(b, getEffectiveClickDamage());
+          applyDamageToBall(b, getEffectiveClickDamage(), null);
           break;
         }
       }
@@ -1860,19 +2186,69 @@
     const modalBackdrop = document.getElementById('modalBackdrop');
     const shopModal = document.getElementById('shopModal');
     const settingsModal = document.getElementById('settingsModal');
+    const brickInfoModal = document.getElementById('brickInfoModal');
     const openShopBtn = document.getElementById('openShopBtn');
     const openSettingsBtn = document.getElementById('openSettingsBtn');
     const tabButtons = document.querySelectorAll('.tab-btn');
 
+    let activeBrickInfoType = null;
+
     const tabPanels = {
       upgrades: document.getElementById('tab-upgrades'),
+      achievements: document.getElementById('tab-achievements'),
       prestige: document.getElementById('tab-prestige'),
       powerups: document.getElementById('tab-powerups'),
-      achievements: document.getElementById('tab-achievements'),
       skills: document.getElementById('tab-skills'),
     };
 
+    function formatCompactNumber(n) {
+      if (!Number.isFinite(n)) return 'Infinity';
+      if (Math.abs(n) < 1e6) return Math.round(n).toLocaleString();
+      return n.toExponential(2).replace('+', '');
+    }
+
+    function getBrickAbilitiesSummary(type) {
+      if (type === 'basic') {
+        return '• Aimed single shots every ' + getEffectiveBasicRate().toFixed(2) + 's<br>• Shot Damage: ' + formatCompactNumber(getEffectiveBasicDamage());
+      }
+      if (type === 'plasma') {
+        return '• Slow splash orbs every ' + getEffectivePlasmaRate().toFixed(2) + 's<br>• Splash Radius: Range ' + getPlasmaRangeTier() + ' (' + Math.round(getPlasmaSplashRadiusPx()) + 'px)<br>• Splash Damage: ' + formatCompactNumber(getEffectivePlasmaDamage());
+      }
+      if (type === 'sniper') {
+        return '• High-speed shots every ' + getEffectiveSniperRate().toFixed(2) + 's<br>• Ricochets up to 2 times (up to 3 hits/shot)<br>• Ricochet Damage: ' + formatCompactNumber(getEffectiveSniperDamage());
+      }
+      if (type === 'scatter') {
+        return '• Cluster volley every ' + getEffectiveScatterRate().toFixed(2) + 's<br>• Pellets Per Shot: ' + getScatterClusterCount() + '<br>• Pellet Damage: ' + formatCompactNumber(getEffectiveScatterDamage());
+      }
+      if (type === 'cannon') {
+        return '• Bouncing cannonball every ' + CANNON_FIRE_RATE.toFixed(2) + 's<br>• Bounces off walls for ' + CANNON_LIFE_SECONDS.toFixed(1) + 's at ' + getCannonSpeedMultiplier().toFixed(2) + 'x speed<br>• Cannon Damage: ' + formatCompactNumber(getEffectiveCannonDamage());
+      }
+      return '• Toxic splash orbs every ' + getEffectivePoisonRate().toFixed(2) + 's<br>• Splash Radius: ' + POISON_SPLASH_RADIUS_PX + 'px<br>• Increased Damage Bonus: +' + getPoisonIncreasedDamagePercent() + '%<br>• Poison Damage: ' + formatCompactNumber(getEffectivePoisonDamage());
+    }
+
+    function refreshBrickInfoModal() {
+      if (!activeBrickInfoType || !BRICK_META[activeBrickInfoType]) return;
+      const meta = BRICK_META[activeBrickInfoType];
+      document.getElementById('brickInfoTitle').textContent = meta.name + ' Info';
+      document.getElementById('brickInfoDesc').textContent = meta.desc;
+      document.getElementById('brickInfoAbilities').innerHTML = getBrickAbilitiesSummary(activeBrickInfoType);
+      document.getElementById('brickInfoTotalDmg').textContent = formatCompactNumber(brickDamageStats[activeBrickInfoType] || 0);
+    }
+
+    function openBrickInfo(type) {
+      if (!BRICK_META[type]) return;
+      activeBrickInfoType = type;
+      refreshBrickInfoModal();
+      brickInfoModal.style.display = 'block';
+    }
+
+    function closeBrickInfo() {
+      activeBrickInfoType = null;
+      brickInfoModal.style.display = 'none';
+    }
+
     function closeAllModals() {
+      closeBrickInfo();
       modalBackdrop.style.display = 'none';
       shopModal.style.display = 'none';
       settingsModal.style.display = 'none';
@@ -1912,6 +2288,14 @@
     openShopBtn.addEventListener('click', () => openShop('upgrades'));
     openSettingsBtn.addEventListener('click', openSettings);
     modalBackdrop.addEventListener('click', closeAllModals);
+    document.getElementById('closeBrickInfoBtn').addEventListener('click', closeBrickInfo);
+
+    document.querySelectorAll('.info-icon-btn[data-brick-info]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBrickInfo(btn.dataset.brickInfo);
+      });
+    });
 
     document.getElementById('closeShopUpgrades').addEventListener('click', closeAllModals);
     document.getElementById('closeShopPrestige').addEventListener('click', closeAllModals);
@@ -1923,6 +2307,81 @@
     tabButtons.forEach((btn) => {
       btn.addEventListener('click', () => setShopTab(btn.dataset.tab));
     });
+
+    // ---------- Achievements ----------
+    const achievementsGrid = document.getElementById('achievementsGrid');
+
+    function claimAchievement(achId) {
+      const ach = ACHIEVEMENTS.find((item) => item.id === achId);
+      if (!ach) return;
+      if (claimedAchievements[ach.id]) return;
+      if (highestCompletedWave < ach.targetWave) return;
+
+      claimedAchievements[ach.id] = true;
+      if (ach.moneyReward > 0) {
+        money += ach.moneyReward;
+      }
+      if (ach.goldReward > 0) {
+        gold += ach.goldReward;
+        totalGoldEarned += ach.goldReward;
+      }
+      if (ach.skillPointsReward > 0) {
+        skillPoints += ach.skillPointsReward;
+      }
+
+      saveGame();
+      refreshShopModal();
+      updateHud();
+      showBanner('Achievement Claimed: ' + ach.title + ' (' + ach.rewardText + ')');
+    }
+
+    function renderAchievementsTab() {
+      document.getElementById('achHighestWaveBadge').textContent =
+        'Highest Level Completed: ' + formatCompactNumber(highestCompletedWave);
+      document.getElementById('achSkillPointsBadge').textContent =
+        'Skill Points: ' + formatCompactNumber(skillPoints);
+      document.getElementById('achGoldBadge').textContent =
+        'Total Gold Earned: ' + formatCompactNumber(totalGoldEarned);
+
+      achievementsGrid.innerHTML = '';
+      for (const ach of ACHIEVEMENTS) {
+        const isClaimed = Boolean(claimedAchievements[ach.id]);
+        const isUnlocked = highestCompletedWave >= ach.targetWave;
+        const clampedProg = Math.min(highestCompletedWave, ach.targetWave);
+
+        const card = document.createElement('div');
+        card.className = 'achievement-card';
+
+        const body = document.createElement('div');
+        body.className = 'achievement-body';
+        body.innerHTML =
+          '<strong>' + ach.title + '</strong>' +
+          '<div>Reach &amp; clear Wave ' + ach.targetWave.toLocaleString() + '</div>' +
+          '<div class="achievement-reward">Reward: ' + ach.rewardText + '</div>' +
+          '<div class="achievement-progress">Progress: ' + formatCompactNumber(clampedProg) + ' / ' + ach.targetWave.toLocaleString() + '</div>';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (isClaimed) {
+          btn.className = 'action-btn sold-out';
+          btn.disabled = true;
+          btn.textContent = 'Claimed';
+        } else if (isUnlocked) {
+          btn.className = 'action-btn can-buy';
+          btn.disabled = false;
+          btn.textContent = 'Claim Reward';
+          btn.addEventListener('click', () => claimAchievement(ach.id));
+        } else {
+          btn.className = 'action-btn no-buy';
+          btn.disabled = true;
+          btn.textContent = 'Locked';
+        }
+
+        card.appendChild(body);
+        card.appendChild(btn);
+        achievementsGrid.appendChild(card);
+      }
+    }
 
     // ---------- Cheats Sub-Menu ----------
     const cheatCodeInput = document.getElementById('cheatCodeInput');
@@ -2129,12 +2588,6 @@
 
     function poisonDamageCost() {
       return Math.max(1, Math.round(85 * Math.pow(1.50, poisonDamageUpgrades)));
-    }
-
-    function formatCompactNumber(n) {
-      if (!Number.isFinite(n)) return 'Infinity';
-      if (Math.abs(n) < 1e6) return Math.round(n).toLocaleString();
-      return n.toExponential(2).replace('+', '');
     }
 
     function styleActionButton(btn, canBuy, label) {
@@ -2475,9 +2928,11 @@
 
       document.getElementById('powerupStatsText').textContent =
         'Golden Balls Defeated: ' + goldenKills + ' • Current Gold Per Golden Kill: ' + currentGoldPerKill;
-      document.getElementById('achWaveText').textContent = 'Highest Wave Reached: ' + highestWave;
-      document.getElementById('achGoldText').textContent = 'Total Gold Earned: ' + totalGoldEarned;
       document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
+      document.getElementById('skillPointsText').textContent = 'Skill Points Owned: ' + formatCompactNumber(skillPoints);
+
+      renderAchievementsTab();
+      refreshBrickInfoModal();
     }
 
     buyBasicBrick.addEventListener('click', () => {
@@ -2934,7 +3389,7 @@
             const dx = b.x - p.x, dy = b.y - p.y;
             if (dx * dx + dy * dy <= (b.r + cr) * (b.r + cr)) {
               p.hitCooldowns.set(b.id, 0.22);
-              applyDamageToBall(b, p.dmg);
+              applyDamageToBall(b, p.dmg, 'cannon');
             }
           }
           continue;
@@ -2957,16 +3412,16 @@
           const dx = b.x - p.x, dy = b.y - p.y;
           if (dx * dx + dy * dy <= (b.r + 5) * (b.r + 5)) {
             if (p.type === 'plasma') {
-              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma');
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma', 'plasma');
               consumed = true;
               break;
             } else if (p.type === 'poison') {
-              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison');
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison', 'poison');
               consumed = true;
               break;
             } else if (p.type === 'sniper') {
               p.hitBallIds.add(b.id);
-              applyDamageToBall(b, p.dmg);
+              applyDamageToBall(b, p.dmg, 'sniper');
               if (p.bouncesLeft > 0) {
                 p.bouncesLeft -= 1;
                 redirectSniperBullet(p, b);
@@ -2975,7 +3430,7 @@
               }
               break;
             } else {
-              applyDamageToBall(b, p.dmg);
+              applyDamageToBall(b, p.dmg, p.type);
               consumed = true;
               break;
             }
@@ -3071,7 +3526,7 @@
         ctx.lineTo(bx + br.width, by + br.height * 0.5);
         ctx.stroke();
 
-        ctx.fillStyle = isPoison ? '#ffffff' : '#171717';
+        ctx.fillStyle = '#171717';
         ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center';
         const label = isPoison
