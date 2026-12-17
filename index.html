@@ -591,15 +591,8 @@
       margin-bottom: 4px;
     }
 
-    .achievement-reward {
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 900;
-      color: #1b6b12;
-    }
-
     .achievement-progress {
-      margin-top: 4px;
+      margin-top: 6px;
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
@@ -1172,7 +1165,7 @@
             <div class="idle-power-icon-box">
               <div style="width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 32% 32%, #9be7ff, #1e90ff 65%, #0c4a9e); border:2px solid #171717;"></div>
             </div>
-            <div class="idle-power-desc" id="descDemonCore">PULSES EVERY 1S FOR 0.4 × WAVE DMG (+30S)</div>
+            <div class="idle-power-desc" id="descDemonCore">PULSES EVERY 1S FOR 0.05 × WAVE DMG (+30S)</div>
             <div class="idle-power-status" id="statusDemonCore">Inactive</div>
           </div>
 
@@ -1188,7 +1181,7 @@
         </div>
 
         <p style="font-weight:700; margin:6px 0 12px;" id="powerupStatsText">
-          Lucky Block spawns every 15 levels (max 1 at a time; 8s solid + 2s fade) • Demon Core Damage: 0.4 × Wave
+          Lucky Block spawns every 15 levels (max 1 at a time; 8s solid + 2s fade) • Demon Core Damage: 0.05 × Wave
         </p>
 
         <button class="close-box-btn" id="closeShopPowerups">Close</button>
@@ -1200,17 +1193,12 @@
       <div class="achievements-wrap">
         <div class="achievements-header">
           <div class="achievement-stat-pill" id="achHighestWaveBadge">Highest Level Completed: 0</div>
-          <div class="achievement-stat-pill" id="achSkillPointsBadge">Skill Points: 0</div>
-          <div class="achievement-stat-pill" id="achGoldBadge">Total Gold Earned: 0</div>
+          <div class="achievement-stat-pill" id="achCompletedCountBadge">Achievements Unlocked: 0 / 4</div>
         </div>
 
         <div class="achievements-grid" id="achievementsGrid"></div>
 
-        <div class="prestige-subnote" style="text-align:center;">
-          Achievements &amp; rewards never reset on Prestige.
-        </div>
-
-        <div style="text-align:center;">
+        <div style="text-align:center; margin-top:14px;">
           <button class="close-box-btn" id="closeShopAchievements">Close</button>
         </div>
       </div>
@@ -1282,7 +1270,6 @@
     <div id="tab-skills" style="display:none; text-align:center; padding:12px;">
       <p style="font-weight:700;">Basic aims directly; Plasma splashes; Sniper ricochets 3 hits; Scatter fires clusters; Cannon fires 3s wall-bouncing shots; Poison fires red/black toxic splash orbs.</p>
       <p style="font-weight:700;" id="skillDmgText">Effective Click Damage: 1</p>
-      <p style="font-weight:700;" id="skillPointsText">Skill Points Owned: 0</p>
       <button class="close-box-btn" id="closeShopSkills">Close</button>
     </div>
   </div>
@@ -1342,7 +1329,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v19';
+    const SAVE_KEY = 'click_balls_retro_prestige_v20';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1387,37 +1374,21 @@
         id: 'wave_10',
         title: 'Complete Level 10',
         targetWave: 10,
-        rewardText: '$1,000',
-        moneyReward: 1000,
-        goldReward: 0,
-        skillPointsReward: 0,
       },
       {
         id: 'wave_100',
         title: 'Complete Level 100',
         targetWave: 100,
-        rewardText: '5 Gold',
-        moneyReward: 0,
-        goldReward: 5,
-        skillPointsReward: 0,
       },
       {
         id: 'wave_1000',
         title: 'Complete Level 1000',
         targetWave: 1000,
-        rewardText: '100 Gold + 1 Skill Point',
-        moneyReward: 0,
-        goldReward: 100,
-        skillPointsReward: 1,
       },
       {
         id: 'wave_10000',
         title: 'Complete Level 10000',
         targetWave: 10000,
-        rewardText: '500 Gold + 5 Skill Points',
-        moneyReward: 0,
-        goldReward: 500,
-        skillPointsReward: 5,
       },
     ];
 
@@ -1538,8 +1509,6 @@
     let pendingPrestigeGold = 0;
     let gold = 0;
     let totalGoldEarned = 0;
-    let skillPoints = 0;
-    let claimedAchievements = {};
     let prestigeWaveMoneyLevel = 0;
     let prestigeAllMoneyLevel = 0;
     let prestigeDmgLevel = 0;
@@ -1631,8 +1600,8 @@
     }
 
     function getDemonCoreBaseDamage() {
-      // 0.4 * wave (e.g. wave 100 -> 40 damage)
-      return +(0.4 * getCurrentWaveNumber()).toFixed(2);
+      // 0.05 * wave (e.g. wave 100 -> 5 damage)
+      return +(0.05 * getCurrentWaveNumber()).toFixed(2);
     }
 
     function getDemonCoreBlastDamage() {
@@ -1738,8 +1707,6 @@
           pendingPrestigeGold,
           gold,
           totalGoldEarned,
-          skillPoints,
-          claimedAchievements,
           prestigeWaveMoneyLevel,
           prestigeAllMoneyLevel,
           prestigeDmgLevel,
@@ -1858,10 +1825,6 @@
         pendingPrestigeGold = Number.isFinite(d.pendingPrestigeGold) ? Math.max(0, Math.floor(d.pendingPrestigeGold)) : 0;
         gold = Number.isFinite(d.gold) ? Math.max(0, Math.floor(d.gold)) : 0;
         totalGoldEarned = Number.isFinite(d.totalGoldEarned) ? Math.max(0, Math.floor(d.totalGoldEarned)) : gold;
-        skillPoints = Number.isFinite(d.skillPoints) ? Math.max(0, Math.floor(d.skillPoints)) : 0;
-        claimedAchievements = d.claimedAchievements && typeof d.claimedAchievements === 'object'
-          ? { ...d.claimedAchievements }
-          : {};
         prestigeWaveMoneyLevel = Number.isFinite(d.prestigeWaveMoneyLevel) ? Math.max(0, Math.floor(d.prestigeWaveMoneyLevel)) : 0;
         prestigeAllMoneyLevel = Number.isFinite(d.prestigeAllMoneyLevel) ? Math.max(0, Math.floor(d.prestigeAllMoneyLevel)) : 0;
         prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
@@ -2722,41 +2685,15 @@
     // ---------- Achievements ----------
     const achievementsGrid = document.getElementById('achievementsGrid');
 
-    function claimAchievement(achId) {
-      const ach = ACHIEVEMENTS.find((item) => item.id === achId);
-      if (!ach) return;
-      if (claimedAchievements[ach.id]) return;
-      if (highestCompletedWave < ach.targetWave) return;
-
-      claimedAchievements[ach.id] = true;
-      if (ach.moneyReward > 0) {
-        money += ach.moneyReward;
-      }
-      if (ach.goldReward > 0) {
-        gold += ach.goldReward;
-        totalGoldEarned += ach.goldReward;
-      }
-      if (ach.skillPointsReward > 0) {
-        skillPoints += ach.skillPointsReward;
-      }
-
-      saveGame();
-      refreshShopModal();
-      updateHud();
-      showBanner('Achievement Claimed: ' + ach.title + ' (' + ach.rewardText + ')');
-    }
-
     function renderAchievementsTab() {
+      const unlockedCount = ACHIEVEMENTS.filter((ach) => highestCompletedWave >= ach.targetWave).length;
       document.getElementById('achHighestWaveBadge').textContent =
         'Highest Level Completed: ' + formatCompactNumber(highestCompletedWave);
-      document.getElementById('achSkillPointsBadge').textContent =
-        'Skill Points: ' + formatCompactNumber(skillPoints);
-      document.getElementById('achGoldBadge').textContent =
-        'Total Gold Earned: ' + formatCompactNumber(totalGoldEarned);
+      document.getElementById('achCompletedCountBadge').textContent =
+        'Achievements Unlocked: ' + unlockedCount + ' / ' + ACHIEVEMENTS.length;
 
       achievementsGrid.innerHTML = '';
       for (const ach of ACHIEVEMENTS) {
-        const isClaimed = Boolean(claimedAchievements[ach.id]);
         const isUnlocked = highestCompletedWave >= ach.targetWave;
         const clampedProg = Math.min(highestCompletedWave, ach.targetWave);
 
@@ -2767,29 +2704,15 @@
         body.className = 'achievement-body';
         body.innerHTML =
           '<strong>' + ach.title + '</strong>' +
-          '<div>Complete Wave ' + ach.targetWave.toLocaleString() + '</div>' +
-          '<div class="achievement-reward">Reward: ' + ach.rewardText + '</div>' +
+          '<div>Reach &amp; clear Wave ' + ach.targetWave.toLocaleString() + '</div>' +
           '<div class="achievement-progress">Progress: ' + formatCompactNumber(clampedProg) + ' / ' + ach.targetWave.toLocaleString() + '</div>';
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        if (isClaimed) {
-          btn.className = 'action-btn sold-out';
-          btn.disabled = true;
-          btn.textContent = 'Claimed';
-        } else if (isUnlocked) {
-          btn.className = 'action-btn can-buy';
-          btn.disabled = false;
-          btn.textContent = 'Claim Reward';
-          btn.addEventListener('click', () => claimAchievement(ach.id));
-        } else {
-          btn.className = 'action-btn no-buy';
-          btn.disabled = true;
-          btn.textContent = 'Locked';
-        }
+        const statusBar = document.createElement('div');
+        statusBar.className = isUnlocked ? 'action-btn can-buy' : 'action-btn no-buy';
+        statusBar.textContent = isUnlocked ? 'Unlocked' : 'Locked';
 
         card.appendChild(body);
-        card.appendChild(btn);
+        card.appendChild(statusBar);
         achievementsGrid.appendChild(card);
       }
     }
@@ -3282,7 +3205,7 @@
       const dcBase = getDemonCoreBaseDamage();
       const dcBlast = getDemonCoreBlastDamage();
       document.getElementById('descDemonCore').textContent =
-        'PULSES EVERY 1S FOR ' + formatCompactNumber(dcBlast) + ' DMG (0.4×WAVE)';
+        'PULSES EVERY 1S FOR ' + formatCompactNumber(dcBlast) + ' DMG (0.05×WAVE)';
       document.getElementById('statusMoney150').textContent =
         money150TimeLeft > 0 ? 'Active (' + money150TimeLeft.toFixed(1) + 's left)' : 'Inactive';
       document.getElementById('statusClick10x').textContent =
@@ -3361,7 +3284,6 @@
         formatCompactNumber(dcBlast) +
         ' w/ Prestige)/s';
       document.getElementById('skillDmgText').textContent = 'Effective Click Damage: ' + getEffectiveClickDamage();
-      document.getElementById('skillPointsText').textContent = 'Skill Points Owned: ' + formatCompactNumber(skillPoints);
 
       renderAchievementsTab();
       refreshBrickInfoModal();
