@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -535,43 +534,6 @@
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
       white-space: nowrap;
     }
-  
-    .time-control-box {
-      border: 2px solid var(--border);
-      background: var(--panel-cream);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .time-control-title {
-      font-size: 14px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-    }
-
-    .time-speed-buttons {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-
-    .time-speed-btn {
-      border: 2px solid var(--border);
-      background: var(--row-grey);
-      color: var(--ink);
-      padding: 6px 4px;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .time-speed-btn:hover,
-    .time-speed-btn.active {
-      background: var(--green-buy);
-    }
-
   </style>
 </head>
 <body>
@@ -901,18 +863,6 @@
         <div class="cheat-status" id="cheatStatus"></div>
       </div>
 
-
-      <div class="time-control-box" id="timeControlBox">
-        <div class="time-control-title">Game Speed: <span id="gameSpeedReadout">1x</span></div>
-        <div class="time-speed-buttons" id="gameSpeedButtons">
-          <button type="button" class="time-speed-btn" data-speed="0.5">0.5x</button>
-          <button type="button" class="time-speed-btn active" data-speed="1">1x</button>
-          <button type="button" class="time-speed-btn" data-speed="2">2x</button>
-          <button type="button" class="time-speed-btn" data-speed="3">3x</button>
-          <button type="button" class="time-speed-btn" data-speed="5">5x</button>
-        </div>
-      </div>
-
       <button class="close-box-btn" id="closeSettingsBtn">Close</button>
     </div>
   </div>
@@ -940,8 +890,8 @@
     const SAVE_KEY = 'click_balls_retro_prestige_v13';
     const ARENA_W = 1000;
     const ARENA_H = 650;
-    const CHEAT_CODE_INF = '0485';
-    let gameSpeed = 1;
+    const CHEAT_CODE_BILLION = '0485';
+    const CHEAT_CODE_TEN_MILLION_GOLD = '311';
     const MAX_TOTAL_BRICKS = 20;
     const BRICK_W = 74;
     const BRICK_H = 42;
@@ -1872,34 +1822,25 @@
     const cheatSubmitBtn = document.getElementById('cheatSubmitBtn');
     const cheatStatus = document.getElementById('cheatStatus');
 
-    function setGameSpeed(speedVal) {
-      const allowed = [0.5, 1, 2, 3, 5];
-      gameSpeed = allowed.includes(speedVal) ? speedVal : 1;
-      const readout = document.getElementById('gameSpeedReadout');
-      if (readout) readout.textContent = gameSpeed + 'x';
-      document.querySelectorAll('.time-speed-btn').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.speed) === gameSpeed);
-      });
-    }
-
-    document.querySelectorAll('.time-speed-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setGameSpeed(Number(btn.dataset.speed));
-      });
-    });
-
     function redeemCheatCode() {
       const code = cheatCodeInput.value.trim();
-      if (code === CHEAT_CODE_INF) {
-        money = Infinity;
-        gold = Infinity;
-        totalGoldEarned = Infinity;
+      if (code === CHEAT_CODE_BILLION) {
+        money += 1000000000;
         saveGame();
         updateHud();
-        cheatStatus.textContent = 'Cheat redeemed: Infinite Money & Infinite Gold!';
+        cheatStatus.textContent = 'Cheat redeemed: +$1,000,000,000 added!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 0485 Redeemed: Infinite Money & Gold');
+        showBanner('Cheat Code 0485 Redeemed: +$1,000,000,000');
+      } else if (code === CHEAT_CODE_TEN_MILLION_GOLD) {
+        gold += 10000000;
+        totalGoldEarned += 10000000;
+        saveGame();
+        updateHud();
+        cheatStatus.textContent = 'Cheat redeemed: +10,000,000 Gold added!';
+        cheatStatus.classList.remove('error');
+        cheatCodeInput.value = '';
+        showBanner('Cheat Code 311 Redeemed: +10,000,000 Gold');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
@@ -2682,8 +2623,7 @@
     let lastTime = performance.now();
 
     function loop(now) {
-      const rawDt = Math.min((now - lastTime) / 1000, 0.05);
-      const dt = rawDt * gameSpeed;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
       if (!waveActive) {
@@ -2730,7 +2670,7 @@
           if (br.type === 'sniper') cooldown = getEffectiveSniperRate();
           if (br.type === 'scatter') cooldown = getEffectiveScatterRate();
           if (br.type === 'cannon') cooldown = CANNON_FIRE_RATE;
-          br.nextShotAt = now + (cooldown * 1000) / gameSpeed;
+          br.nextShotAt = now + cooldown * 1000;
         }
       }
 
@@ -3006,4 +2946,70 @@
 
           ctx.fillStyle = '#171717';
           ctx.beginPath();
-          ctx.move
+          ctx.moveTo(9, 0);
+          ctx.lineTo(-6, -4.5);
+          ctx.lineTo(-4, 0);
+          ctx.lineTo(-6, 4.5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffe066';
+          ctx.beginPath();
+          ctx.moveTo(6.5, 0);
+          ctx.lineTo(-4, -2.5);
+          ctx.lineTo(-2.5, 0);
+          ctx.lineTo(-4, 2.5);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      for (const b of balls) {
+        let r = b.r;
+        let alpha = 1;
+        if (b.dying) {
+          r = b.r * (1 + b.popAnim * 0.9);
+          alpha = 1 - b.popAnim;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (b.isGolden) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(242, 190, 0, 0.35)';
+          ctx.fill();
+        } else if (b.isBlack) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(27, 27, 29, 0.28)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+        ctx.lineWidth = b.isGolden ? 3 : 2;
+        ctx.strokeStyle = '#171717';
+        ctx.stroke();
+
+        ctx.font = 'bold ' + Math.max(11, Math.round(r * 0.8)) + 'px system-ui';
+        ctx.fillStyle = b.isGolden ? '#171717' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(Math.max(0, b.clicksLeft), b.x, b.y);
+
+        ctx.restore();
+      }
+
+      updateHud();
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
