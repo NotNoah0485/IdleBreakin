@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Click Balls — Wave Game + Shop + Prestige</title>
+  <title>Idle Breakin</title>
   <style>
     :root {
       --bg-parchment: #e7dec3;
@@ -1682,6 +1682,8 @@
     const PLASMA_SPEED = 490;
     const SNIPER_SPEED = 860;
     const PLASMA_FIRE_RATE = 1.50;
+    const PLASMA_MIN_COOLDOWN = 0.10;
+    const PLASMA_DOUBLE_BLAST_DELAY = 0.50;
     const PLASMA_RANGE_UPGRADES_MAX = 5;
     const SNIPER_RATE_UPGRADES_MAX = 8;
     const SCATTER_SPEED = 560;
@@ -1723,6 +1725,24 @@
       { step: 2, cost: 3, coeff: 0.03 },
       { step: 3, cost: 4, coeff: 0.05 },
       { step: 4, cost: 5, coeff: 0.08 },
+    ];
+
+    // Plasma Brick Skill Tree Constants
+    const PLASMA_ROOT_COST = 1;
+    const PLASMA_ROOT_FIRERATE_REDUCTION = 0.10;
+
+    const PLASMA_FIRERATE_PATH_TIERS = [
+      { step: 1, cost: 2, reduction: 0.20, label: '-.20 Firerate (Total)' },
+      { step: 2, cost: 3, reduction: 0.30, label: '-.30 Firerate (Total)' },
+      { step: 3, cost: 4, reduction: 0.40, label: '-.40 Firerate (Total)' },
+      { step: 4, cost: 5, reduction: 0.50, label: '-.50 Firerate (Total)' },
+    ];
+
+    const PLASMA_DMG_PATH_TIERS = [
+      { step: 1, cost: 2, dmgMult: 1.10, label: '+10% Damage', isDoubleBlast: false },
+      { step: 2, cost: 3, dmgMult: 1.20, label: '+20% Damage', isDoubleBlast: false },
+      { step: 3, cost: 4, dmgMult: 1.30, label: '+30% Damage', isDoubleBlast: false },
+      { step: 4, cost: 5, dmgMult: 1.30, label: 'Double Blast (+0.5s Aftershock)', isDoubleBlast: true },
     ];
 
     const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison'];
@@ -1801,16 +1821,22 @@
     let sp = 0;
     let bossFightsCount = 0;
 
-    // Basic Brick Skill Tree State
+    // Brick Skill Tree State
     let selectedSkillBrickType = null;
     let basicRootUnlocked = false;
     let basicSkillPath = null;
     let basicSkillPathStep = 0;
+
+    let plasmaRootUnlocked = false;
+    let plasmaSkillPath = null; // 'firerate' or 'dmg'
+    let plasmaSkillPathStep = 0; // 0..4
+
     let unupgradeSkillArmedUntil = 0;
 
     let balls = [];
     let bullets = [];
     let splashEffects = [];
+    let pendingPlasmaBlasts = [];
 
     let wave = 0;
     let highestWave = 1;
@@ -1946,6 +1972,40 @@
       return 'Basic Skill: ' + formatCompactNumber(totalPct) + '% Damage';
     }
 
+    function getPlasmaFirerateReduction() {
+      if (!plasmaRootUnlocked) return 0;
+      let reduction = PLASMA_ROOT_FIRERATE_REDUCTION;
+      if (plasmaSkillPath === 'firerate' && plasmaSkillPathStep > 0) {
+        const tier = PLASMA_FIRERATE_PATH_TIERS[Math.min(PLASMA_FIRERATE_PATH_TIERS.length, plasmaSkillPathStep) - 1];
+        if (tier) reduction = tier.reduction;
+      }
+      return reduction;
+    }
+
+    function getPlasmaSkillDamageMultiplier() {
+      if (!plasmaRootUnlocked || plasmaSkillPath !== 'dmg' || plasmaSkillPathStep <= 0) return 1;
+      const tier = PLASMA_DMG_PATH_TIERS[Math.min(PLASMA_DMG_PATH_TIERS.length, plasmaSkillPathStep) - 1];
+      return tier ? tier.dmgMult : 1;
+    }
+
+    function hasPlasmaDoubleBlast() {
+      return plasmaRootUnlocked && plasmaSkillPath === 'dmg' && plasmaSkillPathStep >= 4;
+    }
+
+    function getPlasmaSkillSummaryText() {
+      if (!plasmaRootUnlocked) return 'Plasma Skill: None';
+      if (plasmaSkillPath === 'firerate' && plasmaSkillPathStep > 0) {
+        const tier = PLASMA_FIRERATE_PATH_TIERS[Math.min(PLASMA_FIRERATE_PATH_TIERS.length, plasmaSkillPathStep) - 1];
+        return 'Plasma Skill: -' + tier.reduction.toFixed(2) + 's Rate';
+      }
+      if (plasmaSkillPath === 'dmg' && plasmaSkillPathStep > 0) {
+        const tier = PLASMA_DMG_PATH_TIERS[Math.min(PLASMA_DMG_PATH_TIERS.length, plasmaSkillPathStep) - 1];
+        if (tier.isDoubleBlast) return 'Plasma Skill: +30% Dmg & 2x Blast';
+        return 'Plasma Skill: +' + Math.round((tier.dmgMult - 1) * 100) + '% Dmg';
+      }
+      return 'Plasma Skill: -0.10s Rate';
+    }
+
     function getPlasmaRangeTier() {
       return 3 + plasmaRangeUpgrades;
     }
@@ -1995,7 +2055,8 @@
     }
 
     function getEffectivePlasmaRate() {
-      return PLASMA_FIRE_RATE * getPrestigeFirerateMultiplier();
+      const baseAfterReduction = Math.max(PLASMA_MIN_COOLDOWN, PLASMA_FIRE_RATE - getPlasmaFirerateReduction());
+      return Math.max(PLASMA_MIN_COOLDOWN, baseAfterReduction * getPrestigeFirerateMultiplier());
     }
 
     function getEffectiveSniperRate() {
@@ -2037,7 +2098,7 @@
     }
 
     function getEffectivePlasmaDamage() {
-      return plasmaDamage * getPrestigeDamageMultiplier();
+      return plasmaDamage * getPrestigeDamageMultiplier() * getPlasmaSkillDamageMultiplier();
     }
 
     function getEffectiveSniperDamage() {
@@ -2098,6 +2159,9 @@
           basicRootUnlocked,
           basicSkillPath,
           basicSkillPathStep,
+          plasmaRootUnlocked,
+          plasmaSkillPath,
+          plasmaSkillPathStep,
           wave: Math.max(0, wave - 1),
           highestWave: Math.max(highestWave, completedWaveToSave + 1),
           highestCompletedWave: completedWaveToSave,
@@ -2172,6 +2236,18 @@
           basicSkillPathStep = 0;
         } else if (!basicSkillPath) {
           basicSkillPathStep = 0;
+        }
+
+        plasmaRootUnlocked = Boolean(d.plasmaRootUnlocked);
+        plasmaSkillPath = (d.plasmaSkillPath === 'firerate' || d.plasmaSkillPath === 'dmg') ? d.plasmaSkillPath : null;
+        plasmaSkillPathStep = Number.isFinite(d.plasmaSkillPathStep)
+          ? Math.max(0, Math.min(4, Math.floor(d.plasmaSkillPathStep)))
+          : 0;
+        if (!plasmaRootUnlocked) {
+          plasmaSkillPath = null;
+          plasmaSkillPathStep = 0;
+        } else if (!plasmaSkillPath) {
+          plasmaSkillPathStep = 0;
         }
 
         wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
@@ -2286,11 +2362,15 @@
       basicRootUnlocked = false;
       basicSkillPath = null;
       basicSkillPathStep = 0;
+      plasmaRootUnlocked = false;
+      plasmaSkillPath = null;
+      plasmaSkillPathStep = 0;
       unupgradeSkillArmedUntil = 0;
 
       balls = [];
       bullets = [];
       splashEffects = [];
+      pendingPlasmaBlasts = [];
 
       wave = 0;
       highestWave = 1;
@@ -2910,7 +2990,7 @@
       }
     }
 
-    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma', sourceBrickType = null, applyPoison = false) {
+    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma', sourceBrickType = null, applyPoison = false, scheduleSecondBlast = false) {
       splashEffects.push({
         x: centerX,
         y: centerY,
@@ -2931,6 +3011,27 @@
             applyPoisonStackToBall(b, poisonPct);
           }
           applyDamageToBall(b, dmg, sourceBrickType);
+        }
+      }
+
+      if (scheduleSecondBlast && sourceBrickType === 'plasma') {
+        pendingPlasmaBlasts.push({
+          x: centerX,
+          y: centerY,
+          radiusPx,
+          dmg,
+          timeLeft: PLASMA_DOUBLE_BLAST_DELAY,
+        });
+      }
+    }
+
+    function updatePendingPlasmaBlasts(dt) {
+      for (let i = pendingPlasmaBlasts.length - 1; i >= 0; i--) {
+        const blast = pendingPlasmaBlasts[i];
+        blast.timeLeft -= dt;
+        if (blast.timeLeft <= 0) {
+          pendingPlasmaBlasts.splice(i, 1);
+          applyAreaSplash(blast.x, blast.y, blast.radiusPx, blast.dmg, 'plasma', 'plasma', false, false);
         }
       }
     }
@@ -3202,6 +3303,7 @@
       bricks = [];
       bullets = [];
       splashEffects = [];
+      pendingPlasmaBlasts = [];
       balls = [];
       luckyCube = null;
 
@@ -3283,7 +3385,10 @@
         return '• Aimed single shots every ' + getEffectiveBasicRate().toFixed(2) + 's<br>• Shot Damage: ' + formatCompactNumber(getEffectiveBasicDamage());
       }
       if (type === 'plasma') {
-        return '• Slow splash orbs every ' + getEffectivePlasmaRate().toFixed(2) + 's<br>• Splash Radius: Range ' + getPlasmaRangeTier() + ' (' + Math.round(getPlasmaSplashRadiusPx()) + 'px)<br>• Splash Damage: ' + formatCompactNumber(getEffectivePlasmaDamage());
+        const doubleLine = hasPlasmaDoubleBlast()
+          ? '<br>• Double Blast: Stays & blasts again +0.50s after impact'
+          : '';
+        return '• Slow splash orbs every ' + getEffectivePlasmaRate().toFixed(2) + 's<br>• Splash Radius: Range ' + getPlasmaRangeTier() + ' (' + Math.round(getPlasmaSplashRadiusPx()) + 'px)<br>• Splash Damage: ' + formatCompactNumber(getEffectivePlasmaDamage()) + doubleLine;
       }
       if (type === 'sniper') {
         return '• High-speed shots every ' + getEffectiveSniperRate().toFixed(2) + 's<br>• Ricochets up to 2 times (up to 3 hits/shot)<br>• Ricochet Damage: ' + formatCompactNumber(getEffectiveSniperDamage());
@@ -3469,6 +3574,63 @@
       showBanner('110% Damage skill un-upgraded (no SP refunded).');
     }
 
+    function unlockPlasmaRoot() {
+      if (plasmaRootUnlocked) return;
+      if (sp < PLASMA_ROOT_COST) return;
+      sp -= PLASMA_ROOT_COST;
+      plasmaRootUnlocked = true;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Plasma Brick Skill: -.10 Firerate Unlocked!');
+    }
+
+    function buyPlasmaPathStep(pathKey, stepIndex) {
+      if (!plasmaRootUnlocked) return;
+      if (pathKey !== 'firerate' && pathKey !== 'dmg') return;
+      if (plasmaSkillPath && plasmaSkillPath !== pathKey) return;
+      if (plasmaSkillPathStep !== stepIndex) return;
+
+      const tiers = pathKey === 'firerate' ? PLASMA_FIRERATE_PATH_TIERS : PLASMA_DMG_PATH_TIERS;
+      const tier = tiers[stepIndex];
+      if (!tier || sp < tier.cost) return;
+
+      sp -= tier.cost;
+      plasmaSkillPath = pathKey;
+      plasmaSkillPathStep = tier.step;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Plasma Brick Upgraded: ' + tier.label + '!');
+    }
+
+    function unupgradePlasmaPathStep() {
+      if (!plasmaSkillPath || plasmaSkillPathStep <= 0) return;
+      plasmaSkillPathStep -= 1;
+      if (plasmaSkillPathStep === 0) {
+        plasmaSkillPath = null;
+      }
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Skill un-upgraded (no SP refunded).');
+    }
+
+    function unupgradePlasmaRoot() {
+      if (!plasmaRootUnlocked) return;
+      if (plasmaSkillPathStep > 0) {
+        showBanner('Un-upgrade path skills first!');
+        return;
+      }
+      plasmaRootUnlocked = false;
+      plasmaSkillPath = null;
+      plasmaSkillPathStep = 0;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('-.10 Firerate skill un-upgraded (no SP refunded).');
+    }
+
     function handleTwoClickSkillAction(btn, actionFn) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3640,6 +3802,161 @@
       brickSkillDetailView.appendChild(pathsGrid);
     }
 
+    function renderPlasmaSkillDetail() {
+      brickSkillDetailView.innerHTML = '';
+      const now = performance.now();
+      const unupgradeArmed = now < unupgradeSkillArmedUntil;
+
+      const rootRow = document.createElement('div');
+      rootRow.className = 'basic-root-row';
+
+      const rootCard = document.createElement('div');
+      rootCard.className = 'skill-node-card basic-root-card' + (!plasmaRootUnlocked && sp < PLASMA_ROOT_COST ? ' locked-box' : '');
+
+      const rootBody = document.createElement('div');
+      rootBody.className = 'skill-node-body';
+      rootBody.innerHTML = '<strong>Start: -.10 Firerate</strong> <span style="color:var(--muted);">(' + PLASMA_ROOT_COST + ' SP)</span>';
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      if (plasmaRootUnlocked) {
+        rootBtn.className = 'action-btn sold-out';
+        rootBtn.disabled = true;
+        rootBtn.textContent = 'Unlocked (-.10 Firerate)';
+      } else {
+        const canAffordRoot = sp >= PLASMA_ROOT_COST;
+        rootBtn.className = 'action-btn ' + (canAffordRoot ? 'can-buy' : 'no-buy');
+        rootBtn.disabled = !canAffordRoot;
+        rootBtn.textContent = 'Unlock (' + PLASMA_ROOT_COST + ' SP)';
+        rootBtn.addEventListener('click', unlockPlasmaRoot);
+      }
+
+      rootCard.appendChild(rootBody);
+      rootCard.appendChild(rootBtn);
+
+      if (plasmaRootUnlocked && plasmaSkillPathStep === 0) {
+        const rootDownBtn = document.createElement('button');
+        rootDownBtn.type = 'button';
+        rootDownBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+        rootDownBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+        handleTwoClickSkillAction(rootDownBtn, unupgradePlasmaRoot);
+        rootCard.appendChild(rootDownBtn);
+      }
+
+      rootCard.addEventListener('click', (e) => {
+        if (e.target.closest('.downgrade-btn')) return;
+        if (!plasmaRootUnlocked && sp >= PLASMA_ROOT_COST) {
+          unlockPlasmaRoot();
+        }
+      });
+
+      rootRow.appendChild(rootCard);
+      brickSkillDetailView.appendChild(rootRow);
+
+      const pathsGrid = document.createElement('div');
+      pathsGrid.className = 'skill-paths-grid';
+
+      const pathDefs = [
+        {
+          key: 'firerate',
+          title: 'Path A: Firerate Reduction',
+          tiers: PLASMA_FIRERATE_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+        {
+          key: 'dmg',
+          title: 'Path B: Damage & Double Blast',
+          tiers: PLASMA_DMG_PATH_TIERS,
+          formatDesc: (t) => t.isDoubleBlast
+            ? 'After ball hit, stays & blasts once more +0.5s after (hits twice)'
+            : t.label,
+        },
+      ];
+
+      for (const pDef of pathDefs) {
+        const col = document.createElement('div');
+        col.className = 'skill-path-col';
+
+        const heading = document.createElement('div');
+        heading.className = 'skill-path-heading';
+        heading.textContent = pDef.title;
+        col.appendChild(heading);
+
+        const blockedByOtherPath = plasmaSkillPath && plasmaSkillPath !== pDef.key;
+
+        for (let i = 0; i < pDef.tiers.length; i++) {
+          const tier = pDef.tiers[i];
+          const inThisPath = plasmaSkillPath === pDef.key;
+          const isUnlocked = inThisPath && plasmaSkillPathStep >= tier.step;
+          const isNext = !blockedByOtherPath && plasmaRootUnlocked && (!plasmaSkillPath ? i === 0 : (inThisPath && plasmaSkillPathStep === i));
+          const canAfford = isNext && sp >= tier.cost;
+
+          const nodeCard = document.createElement('div');
+          nodeCard.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+
+          const body = document.createElement('div');
+          body.className = 'skill-node-body';
+          body.innerHTML =
+            '<strong>Tier ' + tier.step + ':</strong> ' + pDef.formatDesc(tier) +
+            ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (isUnlocked) {
+            btn.className = 'action-btn sold-out';
+            btn.disabled = true;
+            btn.textContent = 'Unlocked';
+          } else if (!plasmaRootUnlocked) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Unlock -.10 Firerate First';
+          } else if (blockedByOtherPath) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Other Path)';
+          } else if (!isNext) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Tier ' + i + ' Req)';
+          } else {
+            btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
+            btn.disabled = !canAfford;
+            btn.textContent = 'Buy (' + tier.cost + ' SP)';
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              buyPlasmaPathStep(pDef.key, i);
+            });
+          }
+
+          nodeCard.appendChild(body);
+          nodeCard.appendChild(btn);
+
+          if (inThisPath && plasmaSkillPathStep === tier.step) {
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+            downBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+            handleTwoClickSkillAction(downBtn, unupgradePlasmaPathStep);
+            nodeCard.appendChild(downBtn);
+          }
+
+          nodeCard.addEventListener('click', (e) => {
+            if (e.target.closest('.downgrade-btn')) return;
+            if (isNext && canAfford) {
+              buyPlasmaPathStep(pDef.key, i);
+            }
+          });
+
+          col.appendChild(nodeCard);
+        }
+
+        pathsGrid.appendChild(col);
+      }
+
+      brickSkillDetailView.appendChild(pathsGrid);
+    }
+
     function renderSkillsTab() {
       const nextBossHp = getBossHpForFightsCount(bossFightsCount);
       const bossCost = getBossEntryCost();
@@ -3679,9 +3996,9 @@
         for (const bType of ALL_BRICK_TYPES) {
           const card = document.createElement('div');
           card.className = 'brick-skill-card';
-          const statusLine = bType === 'basic'
-            ? getBasicSkillSummaryText()
-            : 'No skill path yet';
+          let statusLine = 'No skill path yet';
+          if (bType === 'basic') statusLine = getBasicSkillSummaryText();
+          else if (bType === 'plasma') statusLine = getPlasmaSkillSummaryText();
           card.innerHTML =
             '<div class="brick-skill-card-title">' + BRICK_META[bType].name + '</div>' +
             '<div class="brick-skill-card-sub">' + statusLine + '</div>';
@@ -3703,6 +4020,8 @@
 
         if (selectedSkillBrickType === 'basic') {
           renderBasicSkillDetail();
+        } else if (selectedSkillBrickType === 'plasma') {
+          renderPlasmaSkillDetail();
         } else {
           brickSkillDetailView.innerHTML =
             '<div class="empty-brick-path-box">' +
@@ -4856,6 +5175,29 @@
       ctx.restore();
     }
 
+    function drawPendingPlasmaBlasts() {
+      for (const blast of pendingPlasmaBlasts) {
+        const progress = 1 - Math.max(0, blast.timeLeft / PLASMA_DOUBLE_BLAST_DELAY);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(blast.x, blast.y, blast.radiusPx * (0.35 + 0.35 * progress), 0, Math.PI * 2);
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(155, 109, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(blast.x, blast.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#d0bfff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#171717';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // ---------- Main Loop ----------
     const restored = loadGame();
     resize();
@@ -4886,6 +5228,7 @@
       }
 
       updatePowerups(dt);
+      updatePendingPlasmaBlasts(dt);
       updateBalls(dt);
 
       let livingBalls = 0;
@@ -4997,11 +5340,11 @@
           const dx = b.x - p.x, dy = b.y - p.y;
           if (dx * dx + dy * dy <= (b.r + 5) * (b.r + 5)) {
             if (p.type === 'plasma') {
-              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma', 'plasma', false);
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma', 'plasma', false, hasPlasmaDoubleBlast());
               consumed = true;
               break;
             } else if (p.type === 'poison') {
-              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison', 'poison', true);
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison', 'poison', true, false);
               consumed = true;
               break;
             } else if (p.type === 'sniper') {
@@ -5120,6 +5463,8 @@
         ctx.fillText(label, br.x, br.y + br.height / 2 + 12);
         ctx.restore();
       }
+
+      drawPendingPlasmaBlasts();
 
       for (const s of splashEffects) {
         const progress = s.age / s.duration;
