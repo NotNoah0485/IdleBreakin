@@ -1260,12 +1260,12 @@
           </h3>
           <div class="upgrade-box" id="cardSniperBrick">
             <div class="upgrade-info">
-              <span>3-Hit Ricochet</span>
+              <span id="shopSniperLabel">2-Hit Ricochet</span>
               <strong id="shopSniperOwned">0 Owned</strong>
             </div>
             <button type="button" class="action-btn no-buy" id="buySniperBrick">Buy ($950)</button>
           </div>
-          <div class="note-text" id="noteSniperBrick">Up to 3 hits/shot.</div>
+          <div class="note-text" id="noteSniperBrick">Up to 2 hits/shot.</div>
 
           <div class="sub-block" id="sniperSubcategories">
             <div class="sub-label">Fire Rate</div>
@@ -1666,7 +1666,7 @@
     const ctx = canvas.getContext('2d');
     const gameStage = document.getElementById('gameStage');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v28';
+    const SAVE_KEY = 'click_balls_retro_prestige_v29';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1745,6 +1745,24 @@
       { step: 4, cost: 5, dmgMult: 1.30, label: 'Double Blast (+0.5s Aftershock)', isDoubleBlast: true },
     ];
 
+    // Sniper Brick Skill Tree Constants
+    const SNIPER_ROOT_COST = 1;
+    const SNIPER_ROOT_COOLDOWN_MULT = 0.95; // -5% cooldown
+
+    const SNIPER_FIRERATE_PATH_TIERS = [
+      { step: 1, cost: 2, mult: 0.85, label: '-15% Cooldown (Total)' },
+      { step: 2, cost: 3, mult: 0.75, label: '-25% Cooldown (Total)' },
+      { step: 3, cost: 4, mult: 0.65, label: '-35% Cooldown (Total)' },
+      { step: 4, cost: 5, mult: 0.55, label: '-45% Cooldown (Total)' },
+    ];
+
+    const SNIPER_BOUNCE_PATH_TIERS = [
+      { step: 1, cost: 2, bounces: 2, label: '2 Bounces (3 Total Hits)' },
+      { step: 2, cost: 3, bounces: 3, label: '3 Bounces (4 Total Hits)' },
+      { step: 3, cost: 4, bounces: 4, label: '4 Bounces (5 Total Hits)' },
+      { step: 4, cost: 5, bounces: 5, label: '5 Bounces (6 Total Hits)' },
+    ];
+
     const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison'];
 
     // Power-Up Lucky Block Constants
@@ -1776,7 +1794,7 @@
       },
       sniper: {
         name: 'Sniper Brick',
-        desc: 'Fires high-velocity precision shots that ricochet onto additional unhit balls for up to 3 total hits per shot.',
+        desc: 'Fires high-velocity precision shots that ricochet onto additional unhit balls.',
       },
       scatter: {
         name: 'Scatter Brick',
@@ -1830,6 +1848,10 @@
     let plasmaRootUnlocked = false;
     let plasmaSkillPath = null; // 'firerate' or 'dmg'
     let plasmaSkillPathStep = 0; // 0..4
+
+    let sniperRootUnlocked = false;
+    let sniperSkillPath = null; // 'firerate' or 'bounces'
+    let sniperSkillPathStep = 0; // 0..4
 
     let unupgradeSkillArmedUntil = 0;
 
@@ -2006,6 +2028,35 @@
       return 'Plasma Skill: -0.10s Rate';
     }
 
+    function getSniperSkillFirerateMultiplier() {
+      if (!sniperRootUnlocked) return 1;
+      let mult = SNIPER_ROOT_COOLDOWN_MULT;
+      if (sniperSkillPath === 'firerate' && sniperSkillPathStep > 0) {
+        const tier = SNIPER_FIRERATE_PATH_TIERS[Math.min(SNIPER_FIRERATE_PATH_TIERS.length, sniperSkillPathStep) - 1];
+        if (tier) mult = tier.mult;
+      }
+      return mult;
+    }
+
+    function getSniperBounces() {
+      if (!sniperRootUnlocked || sniperSkillPath !== 'bounces' || sniperSkillPathStep <= 0) return 1;
+      const tier = SNIPER_BOUNCE_PATH_TIERS[Math.min(SNIPER_BOUNCE_PATH_TIERS.length, sniperSkillPathStep) - 1];
+      return tier ? tier.bounces : 1;
+    }
+
+    function getSniperSkillSummaryText() {
+      if (!sniperRootUnlocked) return 'Sniper Skill: None';
+      if (sniperSkillPath === 'firerate' && sniperSkillPathStep > 0) {
+        const tier = SNIPER_FIRERATE_PATH_TIERS[Math.min(SNIPER_FIRERATE_PATH_TIERS.length, sniperSkillPathStep) - 1];
+        return 'Sniper Skill: -' + Math.round((1 - tier.mult) * 100) + '% Cooldown';
+      }
+      if (sniperSkillPath === 'bounces' && sniperSkillPathStep > 0) {
+        const tier = SNIPER_BOUNCE_PATH_TIERS[Math.min(SNIPER_BOUNCE_PATH_TIERS.length, sniperSkillPathStep) - 1];
+        return 'Sniper Skill: ' + tier.bounces + ' Bounces';
+      }
+      return 'Sniper Skill: -5% Cooldown';
+    }
+
     function getPlasmaRangeTier() {
       return 3 + plasmaRangeUpgrades;
     }
@@ -2060,7 +2111,7 @@
     }
 
     function getEffectiveSniperRate() {
-      return SNIPER_RATE_MIN + (sniperRate - SNIPER_RATE_MIN) * getPrestigeFirerateMultiplier();
+      return Math.max(0.05, sniperRate * getSniperSkillFirerateMultiplier() * getPrestigeFirerateMultiplier());
     }
 
     function getScatterClusterCount() {
@@ -2162,6 +2213,9 @@
           plasmaRootUnlocked,
           plasmaSkillPath,
           plasmaSkillPathStep,
+          sniperRootUnlocked,
+          sniperSkillPath,
+          sniperSkillPathStep,
           wave: Math.max(0, wave - 1),
           highestWave: Math.max(highestWave, completedWaveToSave + 1),
           highestCompletedWave: completedWaveToSave,
@@ -2209,7 +2263,7 @@
 
     function loadGame() {
       try {
-        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v27'];
+        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v28', 'click_balls_retro_prestige_v27'];
         let raw = null;
         for (const k of keys) {
           raw = localStorage.getItem(k);
@@ -2248,6 +2302,18 @@
           plasmaSkillPathStep = 0;
         } else if (!plasmaSkillPath) {
           plasmaSkillPathStep = 0;
+        }
+
+        sniperRootUnlocked = Boolean(d.sniperRootUnlocked);
+        sniperSkillPath = (d.sniperSkillPath === 'firerate' || d.sniperSkillPath === 'bounces') ? d.sniperSkillPath : null;
+        sniperSkillPathStep = Number.isFinite(d.sniperSkillPathStep)
+          ? Math.max(0, Math.min(4, Math.floor(d.sniperSkillPathStep)))
+          : 0;
+        if (!sniperRootUnlocked) {
+          sniperSkillPath = null;
+          sniperSkillPathStep = 0;
+        } else if (!sniperSkillPath) {
+          sniperSkillPathStep = 0;
         }
 
         wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
@@ -2365,6 +2431,9 @@
       plasmaRootUnlocked = false;
       plasmaSkillPath = null;
       plasmaSkillPathStep = 0;
+      sniperRootUnlocked = false;
+      sniperSkillPath = null;
+      sniperSkillPathStep = 0;
       unupgradeSkillArmedUntil = 0;
 
       balls = [];
@@ -3252,7 +3321,7 @@
         angle: baseAngle,
         dmg,
         splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : (isPoison ? POISON_SPLASH_RADIUS_PX : 0),
-        bouncesLeft: isSniper ? 2 : 0,
+        bouncesLeft: isSniper ? getSniperBounces() : 0,
         hitBallIds: new Set(),
         life: 2.6,
       });
@@ -3391,7 +3460,8 @@
         return '• Slow splash orbs every ' + getEffectivePlasmaRate().toFixed(2) + 's<br>• Splash Radius: Range ' + getPlasmaRangeTier() + ' (' + Math.round(getPlasmaSplashRadiusPx()) + 'px)<br>• Splash Damage: ' + formatCompactNumber(getEffectivePlasmaDamage()) + doubleLine;
       }
       if (type === 'sniper') {
-        return '• High-speed shots every ' + getEffectiveSniperRate().toFixed(2) + 's<br>• Ricochets up to 2 times (up to 3 hits/shot)<br>• Ricochet Damage: ' + formatCompactNumber(getEffectiveSniperDamage());
+        const bCount = getSniperBounces();
+        return '• High-speed shots every ' + getEffectiveSniperRate().toFixed(2) + 's<br>• Ricochets up to ' + bCount + (bCount === 1 ? ' time' : ' times') + ' (up to ' + (bCount + 1) + ' hits/shot)<br>• Ricochet Damage: ' + formatCompactNumber(getEffectiveSniperDamage());
       }
       if (type === 'scatter') {
         return '• Cluster volley every ' + getEffectiveScatterRate().toFixed(2) + 's<br>• Pellets Per Shot: ' + getScatterClusterCount() + '<br>• Pellet Damage: ' + formatCompactNumber(getEffectiveScatterDamage());
@@ -3629,6 +3699,63 @@
       saveGame();
       updateHud(true);
       showBanner('-.10 Firerate skill un-upgraded (no SP refunded).');
+    }
+
+    function unlockSniperRoot() {
+      if (sniperRootUnlocked) return;
+      if (sp < SNIPER_ROOT_COST) return;
+      sp -= SNIPER_ROOT_COST;
+      sniperRootUnlocked = true;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Sniper Brick Skill: -5% Cooldown Unlocked!');
+    }
+
+    function buySniperPathStep(pathKey, stepIndex) {
+      if (!sniperRootUnlocked) return;
+      if (pathKey !== 'firerate' && pathKey !== 'bounces') return;
+      if (sniperSkillPath && sniperSkillPath !== pathKey) return;
+      if (sniperSkillPathStep !== stepIndex) return;
+
+      const tiers = pathKey === 'firerate' ? SNIPER_FIRERATE_PATH_TIERS : SNIPER_BOUNCE_PATH_TIERS;
+      const tier = tiers[stepIndex];
+      if (!tier || sp < tier.cost) return;
+
+      sp -= tier.cost;
+      sniperSkillPath = pathKey;
+      sniperSkillPathStep = tier.step;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Sniper Brick Upgraded: ' + tier.label + '!');
+    }
+
+    function unupgradeSniperPathStep() {
+      if (!sniperSkillPath || sniperSkillPathStep <= 0) return;
+      sniperSkillPathStep -= 1;
+      if (sniperSkillPathStep === 0) {
+        sniperSkillPath = null;
+      }
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Skill un-upgraded (no SP refunded).');
+    }
+
+    function unupgradeSniperRoot() {
+      if (!sniperRootUnlocked) return;
+      if (sniperSkillPathStep > 0) {
+        showBanner('Un-upgrade path skills first!');
+        return;
+      }
+      sniperRootUnlocked = false;
+      sniperSkillPath = null;
+      sniperSkillPathStep = 0;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('-5% Cooldown skill un-upgraded (no SP refunded).');
     }
 
     function handleTwoClickSkillAction(btn, actionFn) {
@@ -3957,6 +4084,159 @@
       brickSkillDetailView.appendChild(pathsGrid);
     }
 
+    function renderSniperSkillDetail() {
+      brickSkillDetailView.innerHTML = '';
+      const now = performance.now();
+      const unupgradeArmed = now < unupgradeSkillArmedUntil;
+
+      const rootRow = document.createElement('div');
+      rootRow.className = 'basic-root-row';
+
+      const rootCard = document.createElement('div');
+      rootCard.className = 'skill-node-card basic-root-card' + (!sniperRootUnlocked && sp < SNIPER_ROOT_COST ? ' locked-box' : '');
+
+      const rootBody = document.createElement('div');
+      rootBody.className = 'skill-node-body';
+      rootBody.innerHTML = '<strong>Start: -5% Cooldown</strong> <span style="color:var(--muted);">(' + SNIPER_ROOT_COST + ' SP)</span>';
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      if (sniperRootUnlocked) {
+        rootBtn.className = 'action-btn sold-out';
+        rootBtn.disabled = true;
+        rootBtn.textContent = 'Unlocked (-5% Cooldown)';
+      } else {
+        const canAffordRoot = sp >= SNIPER_ROOT_COST;
+        rootBtn.className = 'action-btn ' + (canAffordRoot ? 'can-buy' : 'no-buy');
+        rootBtn.disabled = !canAffordRoot;
+        rootBtn.textContent = 'Unlock (' + SNIPER_ROOT_COST + ' SP)';
+        rootBtn.addEventListener('click', unlockSniperRoot);
+      }
+
+      rootCard.appendChild(rootBody);
+      rootCard.appendChild(rootBtn);
+
+      if (sniperRootUnlocked && sniperSkillPathStep === 0) {
+        const rootDownBtn = document.createElement('button');
+        rootDownBtn.type = 'button';
+        rootDownBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+        rootDownBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+        handleTwoClickSkillAction(rootDownBtn, unupgradeSniperRoot);
+        rootCard.appendChild(rootDownBtn);
+      }
+
+      rootCard.addEventListener('click', (e) => {
+        if (e.target.closest('.downgrade-btn')) return;
+        if (!sniperRootUnlocked && sp >= SNIPER_ROOT_COST) {
+          unlockSniperRoot();
+        }
+      });
+
+      rootRow.appendChild(rootCard);
+      brickSkillDetailView.appendChild(rootRow);
+
+      const pathsGrid = document.createElement('div');
+      pathsGrid.className = 'skill-paths-grid';
+
+      const pathDefs = [
+        {
+          key: 'firerate',
+          title: 'Path A: Firerate Reduction',
+          tiers: SNIPER_FIRERATE_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+        {
+          key: 'bounces',
+          title: 'Path B: Ricochet Bounces',
+          tiers: SNIPER_BOUNCE_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+      ];
+
+      for (const pDef of pathDefs) {
+        const col = document.createElement('div');
+        col.className = 'skill-path-col';
+
+        const heading = document.createElement('div');
+        heading.className = 'skill-path-heading';
+        heading.textContent = pDef.title;
+        col.appendChild(heading);
+
+        const blockedByOtherPath = sniperSkillPath && sniperSkillPath !== pDef.key;
+
+        for (let i = 0; i < pDef.tiers.length; i++) {
+          const tier = pDef.tiers[i];
+          const inThisPath = sniperSkillPath === pDef.key;
+          const isUnlocked = inThisPath && sniperSkillPathStep >= tier.step;
+          const isNext = !blockedByOtherPath && sniperRootUnlocked && (!sniperSkillPath ? i === 0 : (inThisPath && sniperSkillPathStep === i));
+          const canAfford = isNext && sp >= tier.cost;
+
+          const nodeCard = document.createElement('div');
+          nodeCard.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+
+          const body = document.createElement('div');
+          body.className = 'skill-node-body';
+          body.innerHTML =
+            '<strong>Tier ' + tier.step + ':</strong> ' + pDef.formatDesc(tier) +
+            ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (isUnlocked) {
+            btn.className = 'action-btn sold-out';
+            btn.disabled = true;
+            btn.textContent = 'Unlocked';
+          } else if (!sniperRootUnlocked) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Unlock -5% Cooldown First';
+          } else if (blockedByOtherPath) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Other Path)';
+          } else if (!isNext) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Tier ' + i + ' Req)';
+          } else {
+            btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
+            btn.disabled = !canAfford;
+            btn.textContent = 'Buy (' + tier.cost + ' SP)';
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              buySniperPathStep(pDef.key, i);
+            });
+          }
+
+          nodeCard.appendChild(body);
+          nodeCard.appendChild(btn);
+
+          if (inThisPath && sniperSkillPathStep === tier.step) {
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+            downBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+            handleTwoClickSkillAction(downBtn, unupgradeSniperPathStep);
+            nodeCard.appendChild(downBtn);
+          }
+
+          nodeCard.addEventListener('click', (e) => {
+            if (e.target.closest('.downgrade-btn')) return;
+            if (isNext && canAfford) {
+              buySniperPathStep(pDef.key, i);
+            }
+          });
+
+          col.appendChild(nodeCard);
+        }
+
+        pathsGrid.appendChild(col);
+      }
+
+      brickSkillDetailView.appendChild(pathsGrid);
+    }
+
     function renderSkillsTab() {
       const nextBossHp = getBossHpForFightsCount(bossFightsCount);
       const bossCost = getBossEntryCost();
@@ -3999,6 +4279,7 @@
           let statusLine = 'No skill path yet';
           if (bType === 'basic') statusLine = getBasicSkillSummaryText();
           else if (bType === 'plasma') statusLine = getPlasmaSkillSummaryText();
+          else if (bType === 'sniper') statusLine = getSniperSkillSummaryText();
           card.innerHTML =
             '<div class="brick-skill-card-title">' + BRICK_META[bType].name + '</div>' +
             '<div class="brick-skill-card-sub">' + statusLine + '</div>';
@@ -4022,6 +4303,8 @@
           renderBasicSkillDetail();
         } else if (selectedSkillBrickType === 'plasma') {
           renderPlasmaSkillDetail();
+        } else if (selectedSkillBrickType === 'sniper') {
+          renderSniperSkillDetail();
         } else {
           brickSkillDetailView.innerHTML =
             '<div class="empty-brick-path-box">' +
@@ -4155,6 +4438,7 @@
     const deletePlasmaHint = document.getElementById('deletePlasmaHint');
 
     const shopSniperCount = document.getElementById('shopSniperCount');
+    const shopSniperLabel = document.getElementById('shopSniperLabel');
     const shopSniperOwned = document.getElementById('shopSniperOwned');
     const buySniperBrick = document.getElementById('buySniperBrick');
     const noteSniperBrick = document.getElementById('noteSniperBrick');
@@ -4359,7 +4643,9 @@
       shopPlasmaDmg.textContent = formatCompactNumber(getEffectivePlasmaDamage());
       notePlasmaBrick.textContent = getEffectivePlasmaRate().toFixed(2) + 's splash shot.';
 
+      const sBounces = getSniperBounces();
       shopSniperCount.textContent = String(sniperCount);
+      shopSniperLabel.textContent = (sBounces + 1) + '-Hit Ricochet';
       shopSniperOwned.textContent = sniperCount + ' Owned';
       shopSniperRate.textContent = getEffectiveSniperRate().toFixed(2) + 's';
       shopSniperDmg.textContent = formatCompactNumber(getEffectiveSniperDamage());
@@ -4432,7 +4718,7 @@
       } else {
         const cs = sniperBrickCost();
         styleActionButton(buySniperBrick, money >= cs, 'Buy ($' + formatCompactNumber(cs) + ')');
-        noteSniperBrick.textContent = 'Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteSniperBrick.textContent = 'Up to ' + (sBounces + 1) + ' hits/shot • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (sniperCount > 0) {
