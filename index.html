@@ -366,16 +366,44 @@
       color: var(--muted);
     }
 
-    .upgrade-box {
+    .upgrade-box, .powerup-purchase-card, .prestige-card, .skill-node-card, .claim-panel, .brick-skill-card {
       border: 2px solid var(--border);
       background: var(--row-grey);
       margin-bottom: 5px;
       touch-action: manipulation;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.1s, border-color 0.1s, transform 0.05s, box-shadow 0.1s;
     }
 
-    .upgrade-box.locked-box {
+    .upgrade-box:not(.locked-box):hover,
+    .powerup-purchase-card:not(.locked-box):hover,
+    .prestige-card:not(.locked-box):hover,
+    .skill-node-card:not(.locked-box):hover,
+    .claim-panel:not([disabled]):hover,
+    .brick-skill-card:hover {
+      background-color: #fdfaf0;
+      border-color: #000;
+      box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .upgrade-box:not(.locked-box):active,
+    .powerup-purchase-card:not(.locked-box):active,
+    .prestige-card:not(.locked-box):active,
+    .skill-node-card:not(.locked-box):active,
+    .claim-panel:not([disabled]):active,
+    .brick-skill-card:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .upgrade-box.locked-box,
+    .powerup-purchase-card.locked-box,
+    .prestige-card.locked-box,
+    .skill-node-card.locked-box {
       cursor: not-allowed;
+      opacity: 0.85;
     }
 
     .upgrade-info {
@@ -385,6 +413,7 @@
       font-weight: 700;
       line-height: 1.2;
       border-bottom: 2px solid var(--border);
+      flex-grow: 1;
     }
 
     .upgrade-info strong {
@@ -396,7 +425,7 @@
     .action-btn {
       width: 100%;
       border: none;
-      padding: 4px 5px;
+      padding: 5px 5px;
       font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
@@ -404,13 +433,17 @@
       cursor: pointer;
       color: var(--ink);
       touch-action: manipulation;
+      transition: background-color 0.1s;
     }
 
     .action-btn.can-buy {
       background: var(--green-buy);
     }
 
-    .action-btn.can-buy:hover {
+    .upgrade-box:not(.locked-box):hover .action-btn.can-buy,
+    .powerup-purchase-card:not(.locked-box):hover .action-btn.can-buy,
+    .prestige-card:not(.locked-box):hover .action-btn.can-buy,
+    .skill-node-card:not(.locked-box):hover .action-btn.can-buy {
       background: var(--green-hover);
     }
 
@@ -483,14 +516,7 @@
 
     .powerup-purchase-card {
       width: min(400px, 100%);
-      border: 2px solid var(--border);
       background: var(--panel-cream);
-      touch-action: manipulation;
-      cursor: pointer;
-    }
-
-    .powerup-purchase-card.locked-box {
-      cursor: not-allowed;
     }
 
     .powerup-purchase-body {
@@ -648,7 +674,6 @@
 
     .claim-panel {
       width: min(290px, 100%);
-      border: 2px solid var(--border);
       background: var(--panel-cream);
       padding: 8px 12px;
       margin-bottom: 8px;
@@ -673,9 +698,10 @@
       padding: 4px 18px;
       cursor: pointer;
       touch-action: manipulation;
+      width: 100%;
     }
 
-    .claim-btn:hover:not(:disabled) {
+    .claim-panel:not([disabled]):hover .claim-btn:not(:disabled) {
       background: var(--green-hover);
     }
 
@@ -713,14 +739,6 @@
 
     .prestige-card {
       width: 185px;
-      border: 2px solid var(--border);
-      background: var(--row-grey);
-      touch-action: manipulation;
-      cursor: pointer;
-    }
-
-    .prestige-card.locked-box {
-      cursor: not-allowed;
     }
 
     .prestige-card-body {
@@ -729,6 +747,7 @@
       font-weight: 700;
       line-height: 1.2;
       border-bottom: 2px solid var(--border);
+      flex-grow: 1;
     }
 
     .prestige-card-body strong {
@@ -849,16 +868,8 @@
     }
 
     .brick-skill-card {
-      border: 2px solid var(--border);
-      background: var(--row-grey);
       padding: 8px;
-      cursor: pointer;
-      touch-action: manipulation;
       text-align: center;
-    }
-
-    .brick-skill-card:hover {
-      background: var(--green-hover);
     }
 
     .brick-skill-card-title {
@@ -927,19 +938,11 @@
     }
 
     .skill-node-card {
-      border: 2px solid var(--border);
-      background: var(--row-grey);
       margin-bottom: 5px;
-      cursor: pointer;
-      touch-action: manipulation;
     }
 
     .skill-node-card:last-child {
       margin-bottom: 0;
-    }
-
-    .skill-node-card.locked-box {
-      cursor: not-allowed;
     }
 
     .skill-node-body {
@@ -1177,32 +1180,32 @@
             <span>Basic (<span id="shopBasicCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="basic" title="Basic Brick Info" aria-label="Basic Brick Info">i</button>
           </h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardBasicBrick">
             <div class="upgrade-info">
               <span>Basic Brick</span>
               <strong id="shopBasicOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buyBasicBrick">Buy ($34)</button>
+            <button type="button" class="action-btn no-buy" id="buyBasicBrick">Buy ($40)</button>
           </div>
           <div class="note-text" id="noteBasicBrick">Max 20 total bricks.</div>
 
           <div class="sub-block" id="basicSubcategories">
             <div class="sub-label">Fire Rate</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardBasicRate">
               <div class="upgrade-info">
                 <span>Cooldown</span>
                 <strong id="shopBasicRate">0.80s</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyBasicRate">Buy ($26)</button>
+              <button type="button" class="action-btn no-buy" id="buyBasicRate">Buy ($175)</button>
             </div>
 
             <div class="sub-label">Brick Power</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardBasicDmg">
               <div class="upgrade-info">
                 <span>Shot Damage</span>
                 <strong id="shopBasicDmg">1</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyBasicDmg">Buy ($23)</button>
+              <button type="button" class="action-btn no-buy" id="buyBasicDmg">Buy ($25)</button>
             </div>
 
             <button type="button" class="delete-btn" id="deleteBasicBtn">2-Click: Delete x1</button>
@@ -1216,32 +1219,32 @@
             <span>Plasma (<span id="shopPlasmaCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="plasma" title="Plasma Brick Info" aria-label="Plasma Brick Info">i</button>
           </h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardPlasmaBrick">
             <div class="upgrade-info">
               <span>Slow Splash</span>
               <strong id="shopPlasmaOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buyPlasmaBrick">Buy ($75)</button>
+            <button type="button" class="action-btn no-buy" id="buyPlasmaBrick">Buy ($200)</button>
           </div>
           <div class="note-text" id="notePlasmaBrick">1.50s splash shot.</div>
 
           <div class="sub-block" id="plasmaSubcategories">
             <div class="sub-label">Splash Range</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardPlasmaRange">
               <div class="upgrade-info">
                 <span>Splash Radius</span>
-                <strong id="shopPlasmaRange">Range 3</strong>
+                <strong id="shopPlasmaRange">Range 3 (50px)</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyPlasmaRange">Buy ($85)</button>
+              <button type="button" class="action-btn no-buy" id="buyPlasmaRange">Buy ($550)</button>
             </div>
 
             <div class="sub-label">Brick Power (+3)</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardPlasmaDmg">
               <div class="upgrade-info">
                 <span>Splash Damage</span>
                 <strong id="shopPlasmaDmg">3</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyPlasmaDmg">Buy ($48)</button>
+              <button type="button" class="action-btn no-buy" id="buyPlasmaDmg">Buy ($120)</button>
             </div>
 
             <button type="button" class="delete-btn" id="deletePlasmaBtn">2-Click: Delete x1</button>
@@ -1255,32 +1258,32 @@
             <span>Sniper (<span id="shopSniperCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="sniper" title="Sniper Brick Info" aria-label="Sniper Brick Info">i</button>
           </h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardSniperBrick">
             <div class="upgrade-info">
               <span>3-Hit Ricochet</span>
               <strong id="shopSniperOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buySniperBrick">Buy ($120)</button>
+            <button type="button" class="action-btn no-buy" id="buySniperBrick">Buy ($950)</button>
           </div>
           <div class="note-text" id="noteSniperBrick">Up to 3 hits/shot.</div>
 
           <div class="sub-block" id="sniperSubcategories">
             <div class="sub-label">Fire Rate</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardSniperRate">
               <div class="upgrade-info">
                 <span>Cooldown</span>
                 <strong id="shopSniperRate">1.20s</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buySniperRate">Buy ($135)</button>
+              <button type="button" class="action-btn no-buy" id="buySniperRate">Buy ($875)</button>
             </div>
 
             <div class="sub-label">Sniper Power (+5)</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardSniperDmg">
               <div class="upgrade-info">
                 <span>Ricochet Dmg</span>
-                <strong id="shopSniperDmg">4</strong>
+                <strong id="shopSniperDmg">5</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buySniperDmg">Buy ($52)</button>
+              <button type="button" class="action-btn no-buy" id="buySniperDmg">Buy ($650)</button>
             </div>
 
             <button type="button" class="delete-btn" id="deleteSniperBtn">2-Click: Delete x1</button>
@@ -1294,32 +1297,32 @@
             <span>Scatter (<span id="shopScatterCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="scatter" title="Scatter Brick Info" aria-label="Scatter Brick Info">i</button>
           </h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardScatterBrick">
             <div class="upgrade-info">
               <span>Cluster Shot</span>
               <strong id="shopScatterOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buyScatterBrick">Buy ($165)</button>
+            <button type="button" class="action-btn no-buy" id="buyScatterBrick">Buy ($2,500)</button>
           </div>
           <div class="note-text" id="noteScatterBrick">1.15s pellet spread.</div>
 
           <div class="sub-block" id="scatterSubcategories">
             <div class="sub-label">Cluster Count</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardScatterCluster">
               <div class="upgrade-info">
                 <span>Pellets/Shot</span>
-                <strong id="shopScatterCluster">2 Pellets</strong>
+                <strong id="shopScatterCluster">3 Pellets</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyScatterCluster">Buy ($140)</button>
+              <button type="button" class="action-btn no-buy" id="buyScatterCluster">Buy ($2,150)</button>
             </div>
 
             <div class="sub-label">Scatter Power (+2)</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardScatterDmg">
               <div class="upgrade-info">
                 <span>Pellet Damage</span>
                 <strong id="shopScatterDmg">2</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyScatterDmg">Buy ($58)</button>
+              <button type="button" class="action-btn no-buy" id="buyScatterDmg">Buy ($1,400)</button>
             </div>
 
             <button type="button" class="delete-btn" id="deleteScatterBtn">2-Click: Delete x1</button>
@@ -1333,32 +1336,32 @@
             <span>Cannon (<span id="shopCannonCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="cannon" title="Cannon Brick Info" aria-label="Cannon Brick Info">i</button>
           </h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardCannonBrick">
             <div class="upgrade-info">
               <span>Bouncing Shot</span>
               <strong id="shopCannonOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buyCannonBrick">Buy ($220)</button>
+            <button type="button" class="action-btn no-buy" id="buyCannonBrick">Buy ($10,000)</button>
           </div>
           <div class="note-text" id="noteCannonBrick">2.50s • 3s bounce.</div>
 
           <div class="sub-block" id="cannonSubcategories">
             <div class="sub-label">Proj. Speed</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardCannonSpeed">
               <div class="upgrade-info">
                 <span>Cannon Speed</span>
                 <strong id="shopCannonSpeed">1.00x</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyCannonSpeed">Buy ($150)</button>
+              <button type="button" class="action-btn no-buy" id="buyCannonSpeed">Buy ($4,000)</button>
             </div>
 
             <div class="sub-label">Cannon Power (+10)</div>
-            <div class="upgrade-box">
+            <div class="upgrade-box" id="cardCannonDmg">
               <div class="upgrade-info">
                 <span>Cannon Damage</span>
                 <strong id="shopCannonDmg">10</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyCannonDmg">Buy ($95)</button>
+              <button type="button" class="action-btn no-buy" id="buyCannonDmg">Buy ($2,750)</button>
             </div>
 
             <button type="button" class="delete-btn" id="deleteCannonBtn">2-Click: Delete x1</button>
@@ -1372,32 +1375,32 @@
             <span>Poison (<span id="shopPoisonCount">0</span>)</span>
             <button type="button" class="info-icon-btn" data-brick-info="poison" title="Poison Brick Info" aria-label="Poison Brick Info">i</button>
           </h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardPoisonBrick">
             <div class="upgrade-info">
-              <span>Toxic Splash</span>
+              <span>Toxic Stack</span>
               <strong id="shopPoisonOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buyPoisonBrick">Buy ($280)</button>
+            <button type="button" class="action-btn no-buy" id="buyPoisonBrick">Buy ($13,500)</button>
           </div>
           <div class="note-text" id="notePoisonBrick">1.35s toxic orb.</div>
 
           <div class="sub-block" id="poisonSubcategories">
-            <div class="sub-label">Damage Bonus</div>
-            <div class="upgrade-box">
+            <div class="sub-label">Poison % (4s Stack)</div>
+            <div class="upgrade-box" id="cardPoisonBonus">
               <div class="upgrade-info">
-                <span>Bonus (+5%/lv)</span>
-                <strong id="shopPoisonBonus">+20%</strong>
+                <span>Stack (+1%/lv)</span>
+                <strong id="shopPoisonBonus">3%</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyPoisonBonus">Buy ($160)</button>
+              <button type="button" class="action-btn no-buy" id="buyPoisonBonus">Buy ($8,000)</button>
             </div>
 
-            <div class="sub-label">Poison Power (+3)</div>
-            <div class="upgrade-box">
+            <div class="sub-label">Poison Power (+7)</div>
+            <div class="upgrade-box" id="cardPoisonDmg">
               <div class="upgrade-info">
                 <span>Poison Damage</span>
-                <strong id="shopPoisonDmg">6</strong>
+                <strong id="shopPoisonDmg">7</strong>
               </div>
-              <button type="button" class="action-btn no-buy" id="buyPoisonDmg">Buy ($85)</button>
+              <button type="button" class="action-btn no-buy" id="buyPoisonDmg">Buy ($5,000)</button>
             </div>
 
             <button type="button" class="delete-btn" id="deletePoisonBtn">2-Click: Delete x1</button>
@@ -1410,7 +1413,7 @@
       <div class="click-damage-row">
         <div class="col-card click-damage-card">
           <h3 class="col-title">Click Damage</h3>
-          <div class="upgrade-box">
+          <div class="upgrade-box" id="cardClickDmg">
             <div class="upgrade-info">
               <span>Current Power</span>
               <strong id="shopDmg">1</strong>
@@ -1428,7 +1431,7 @@
     <div id="tab-powerups" style="display:none;">
       <div class="powerups-wrap">
         <div class="powerups-top-bar">
-          <div class="powerup-purchase-card">
+          <div class="powerup-purchase-card" id="cardPowerup">
             <div class="powerup-purchase-body">
               <strong>Buy Random Power-Up (+30s Stack)</strong>
               <span id="powerupPurchaseInfo">Purchases: 0 • Starts at $5,000 (5x/buy, resets on Prestige)</span>
@@ -1438,7 +1441,6 @@
         </div>
 
         <div class="powerup-cards-grid">
-          <!-- 1. 150% Money -->
           <div class="idle-power-card">
             <div class="idle-power-title">150% MONEY</div>
             <div class="idle-power-icon-box">
@@ -1448,7 +1450,6 @@
             <div class="idle-power-status" id="statusMoney150">Inactive</div>
           </div>
 
-          <!-- 2. 10x Click Power -->
           <div class="idle-power-card">
             <div class="idle-power-title">10X CLICK POWER</div>
             <div class="idle-power-icon-box">
@@ -1460,7 +1461,6 @@
             <div class="idle-power-status" id="statusClick10x">Inactive</div>
           </div>
 
-          <!-- 3. Demon Core -->
           <div class="idle-power-card">
             <div class="idle-power-title">DEMON CORE</div>
             <div class="idle-power-icon-box">
@@ -1470,7 +1470,6 @@
             <div class="idle-power-status" id="statusDemonCore">Inactive</div>
           </div>
 
-          <!-- 4. 2x Gold -->
           <div class="idle-power-card">
             <div class="idle-power-title">2X GOLD</div>
             <div class="idle-power-icon-box">
@@ -1512,7 +1511,7 @@
           Golden Ball spawns every 10 waves • +1 Gold per 100 waves
         </div>
 
-        <div class="claim-panel">
+        <div class="claim-panel" id="cardClaimPrestige">
           <div class="claim-title" id="claimGoldLabel">CLAIM 0 GOLD ON RESET</div>
           <button type="button" class="claim-btn" id="claimPrestigeBtn" disabled>Claim</button>
         </div>
@@ -1522,7 +1521,7 @@
         </div>
 
         <div class="prestige-upgrades-row">
-          <div class="prestige-card">
+          <div class="prestige-card" id="cardPrestigeWaveMoney">
             <div class="prestige-card-body">
               <strong>Wave Money Bonus</strong>
               <span id="prestigeWaveMoneyBonusText">+0% Wave Bonus</span>
@@ -1531,7 +1530,7 @@
             <button type="button" class="action-btn no-buy" id="buyPrestigeWaveMoney">5 Gold</button>
           </div>
 
-          <div class="prestige-card">
+          <div class="prestige-card" id="cardPrestigeAllMoney">
             <div class="prestige-card-body">
               <strong>Money Bonus</strong>
               <span id="prestigeAllMoneyBonusText">+0% All Money</span>
@@ -1540,7 +1539,7 @@
             <button type="button" class="action-btn no-buy" id="buyPrestigeAllMoney">8 Gold</button>
           </div>
 
-          <div class="prestige-card">
+          <div class="prestige-card" id="cardPrestigeDmg">
             <div class="prestige-card-body">
               <strong>2x Damage</strong>
               <span>Prestige Power Boost</span>
@@ -1549,7 +1548,7 @@
             <button type="button" class="action-btn no-buy" id="buyPrestigeDmg">8 Gold</button>
           </div>
 
-          <div class="prestige-card">
+          <div class="prestige-card" id="cardPrestigeFirerate">
             <div class="prestige-card-body">
               <strong>Firerate Speed</strong>
               <span id="prestigeFirerateText">100% Cooldown (1.00x Speed)</span>
@@ -1581,7 +1580,7 @@
         <div class="boss-compact-bar">
           <div class="boss-compact-info">
             <div><strong>Boss: Ball Head</strong> • Costs <span id="bossCostText">300</span> BBP (+200/fight) • Rewards: <strong>+1 SP</strong> • Fought: <span id="bossFightsCountText">0</span></div>
-            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 1,500,000</div>
+            <div id="bossStatusText" style="color:#8c1d18;">Next HP: 1.5 M</div>
           </div>
           <div class="boss-compact-btn-wrap">
             <button type="button" class="action-btn no-buy" id="enterBossBattleBtn">Fight Boss (300 BBP)</button>
@@ -1667,7 +1666,7 @@
     const ctx = canvas.getContext('2d');
     const gameStage = document.getElementById('gameStage');
 
-    const SAVE_KEY = 'click_balls_retro_prestige_v27';
+    const SAVE_KEY = 'click_balls_retro_prestige_v28';
     const ARENA_W = 1000;
     const ARENA_H = 650;
     const CHEAT_CODE_MEGA = '0485';
@@ -1687,15 +1686,16 @@
     const SNIPER_RATE_UPGRADES_MAX = 8;
     const SCATTER_SPEED = 560;
     const SCATTER_FIRE_RATE = 1.15;
-    const SCATTER_CLUSTER_BASE = 2;
-    const SCATTER_CLUSTER_UPGRADES_MAX = 8;
+    const SCATTER_CLUSTER_BASE = 3;
+    const SCATTER_CLUSTER_UPGRADES_MAX = 5;
     const CANNON_FIRE_RATE = 2.50;
     const CANNON_BASE_SPEED = 420;
     const CANNON_SPEED_UPGRADES_MAX = 8;
     const CANNON_LIFE_SECONDS = 3.0;
     const POISON_SPEED = 520;
     const POISON_FIRE_RATE = 1.35;
-    const POISON_BONUS_UPGRADES_MAX = 12;
+    const POISON_BONUS_UPGRADES_MAX = 5; // 3% base + 5 upgrades = 8% max
+    const POISON_STACK_DURATION = 4.0;
     const POISON_SPLASH_RADIUS_PX = 66;
 
     // BBP, SP & Boss Constants
@@ -1726,12 +1726,12 @@
 
     const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison'];
 
-    // Power-Up Lucky Block Constants (every 15 levels, max 1 block at a time)
+    // Power-Up Lucky Block Constants
     const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core'];
     const POWERUP_CYCLE_SECONDS = 0.25;
     const POWERUP_SOLID_SECONDS = 8.0;
     const POWERUP_FADE_SECONDS = 2.0;
-    const POWERUP_TOTAL_LIFETIME = POWERUP_SOLID_SECONDS + POWERUP_FADE_SECONDS; // 10s
+    const POWERUP_TOTAL_LIFETIME = POWERUP_SOLID_SECONDS + POWERUP_FADE_SECONDS;
     const POWERUP_BUFF_DURATION = 30.0;
     const POWERUP_WAVE_INTERVAL = 15;
     const POWERUP_BASE_COST = 5000;
@@ -1767,7 +1767,7 @@
       },
       poison: {
         name: 'Poison Brick',
-        desc: 'Fires red-and-black toxic orbs that burst on impact to deal area damage amplified by its poison damage bonus.',
+        desc: 'Fires red-and-black toxic orbs that burst on impact and stack a 4-second poison % damage-over-time effect (including on bosses).',
       },
     };
 
@@ -1803,8 +1803,8 @@
     // Basic Brick Skill Tree State
     let selectedSkillBrickType = null;
     let basicRootUnlocked = false;
-    let basicSkillPath = null; // null | 'dmg' | 'wave'
-    let basicSkillPathStep = 0; // 0..4
+    let basicSkillPath = null;
+    let basicSkillPathStep = 0;
     let unupgradeSkillArmedUntil = 0;
 
     let balls = [];
@@ -1842,7 +1842,7 @@
     let sniperRate = 1.20;
     let sniperRateUpgrades = 0;
     const SNIPER_RATE_MIN = 0.40;
-    let sniperDamage = 4;
+    let sniperDamage = 5;
     let sniperDamageUpgrades = 0;
 
     let scatterClusterUpgrades = 0;
@@ -1854,7 +1854,7 @@
     let cannonDamageUpgrades = 0;
 
     let poisonBonusUpgrades = 0;
-    let poisonDamage = 6;
+    let poisonDamage = 7;
     let poisonDamageUpgrades = 0;
 
     let brickDamageStats = {
@@ -1950,17 +1950,18 @@
     }
 
     function getPlasmaSplashRadiusPx() {
-      return 24 + getPlasmaRangeTier() * 8.5;
+      const clamped = Math.max(0, Math.min(PLASMA_RANGE_UPGRADES_MAX, plasmaRangeUpgrades));
+      return 50 + clamped * 14;
     }
 
-    function getPoisonIncreasedDamagePercent() {
+    // Poison stack %: starts at 3%, +1% per upgrade up to 8%
+    function getPoisonStackPercent() {
       const clamped = Math.max(0, Math.min(POISON_BONUS_UPGRADES_MAX, poisonBonusUpgrades));
-      return 20 + clamped * 5;
+      return 3 + clamped;
     }
 
     function getEffectivePoisonDamage() {
-      const bonusMult = 1 + getPoisonIncreasedDamagePercent() / 100;
-      return Math.round(poisonDamage * bonusMult * getPrestigeDamageMultiplier());
+      return Math.round(poisonDamage * getPrestigeDamageMultiplier());
     }
 
     function getEffectivePoisonRate() {
@@ -1998,11 +1999,12 @@
     }
 
     function getEffectiveSniperRate() {
-      return sniperRate * getPrestigeFirerateMultiplier();
+      return SNIPER_RATE_MIN + (sniperRate - SNIPER_RATE_MIN) * getPrestigeFirerateMultiplier();
     }
 
     function getScatterClusterCount() {
-      return SCATTER_CLUSTER_BASE + scatterClusterUpgrades;
+      const clamped = Math.max(0, Math.min(SCATTER_CLUSTER_UPGRADES_MAX, scatterClusterUpgrades));
+      return SCATTER_CLUSTER_BASE + clamped;
     }
 
     function getEffectiveScatterRate() {
@@ -2143,7 +2145,7 @@
 
     function loadGame() {
       try {
-        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v26', 'click_balls_retro_prestige_v25', 'click_balls_retro_prestige_v24'];
+        const keys = [SAVE_KEY, 'click_balls_retro_prestige_v27'];
         let raw = null;
         for (const k of keys) {
           raw = localStorage.getItem(k);
@@ -2205,7 +2207,7 @@
         sniperDamageUpgrades = Number.isFinite(d.sniperDamageUpgrades)
           ? Math.max(0, Math.floor(d.sniperDamageUpgrades))
           : 0;
-        sniperDamage = 4 + sniperDamageUpgrades * 5;
+        sniperDamage = 5 + sniperDamageUpgrades * 5;
 
         scatterClusterUpgrades = Number.isFinite(d.scatterClusterUpgrades)
           ? Math.max(0, Math.min(SCATTER_CLUSTER_UPGRADES_MAX, Math.floor(d.scatterClusterUpgrades)))
@@ -2232,7 +2234,7 @@
         poisonDamageUpgrades = Number.isFinite(d.poisonDamageUpgrades)
           ? Math.max(0, Math.floor(d.poisonDamageUpgrades))
           : 0;
-        poisonDamage = 6 + poisonDamageUpgrades * 3;
+        poisonDamage = 7 + poisonDamageUpgrades * 7;
 
         if (d.brickDamageStats && typeof d.brickDamageStats === 'object') {
           for (const key of Object.keys(brickDamageStats)) {
@@ -2317,7 +2319,7 @@
 
       sniperRate = 1.20;
       sniperRateUpgrades = 0;
-      sniperDamage = 4;
+      sniperDamage = 5;
       sniperDamageUpgrades = 0;
 
       scatterClusterUpgrades = 0;
@@ -2329,7 +2331,7 @@
       cannonDamageUpgrades = 0;
 
       poisonBonusUpgrades = 0;
-      poisonDamage = 6;
+      poisonDamage = 7;
       poisonDamageUpgrades = 0;
 
       brickDamageStats = {
@@ -2587,6 +2589,8 @@
         isBlack: false,
         isBoss: false,
         bossName: '',
+        poisonStacks: [],
+        poisonTickTimer: 1.0,
         color: isGolden ? '#f5b800' : normalColors[Math.floor(Math.random() * normalColors.length)],
         popAnim: 0,
         dying: false,
@@ -2625,6 +2629,8 @@
         isBlack: true,
         isBoss: false,
         bossName: '',
+        poisonStacks: [],
+        poisonTickTimer: 1.0,
         color: '#1b1b1d',
         popAnim: 0,
         dying: false,
@@ -2652,6 +2658,8 @@
         isBlack: false,
         isBoss: true,
         bossName: 'Ball Head',
+        poisonStacks: [],
+        poisonTickTimer: 1.0,
         color: '#d9483b',
         popAnim: 0,
         dying: false,
@@ -2747,7 +2755,7 @@
       const earned = awardMoney(waveClearBonus(wave), true);
       saveGame();
 
-      showBanner('Wave ' + wave + ' Cleared! +$' + earned);
+      showBanner('Wave ' + wave + ' Cleared! +$' + formatCompactNumber(earned));
       startWave();
     }
 
@@ -2795,6 +2803,18 @@
       }
     }
 
+    function applyPoisonStackToBall(b, pct) {
+      if (b.dying) return;
+      if (!Array.isArray(b.poisonStacks)) b.poisonStacks = [];
+      b.poisonStacks.push({
+        pct,
+        timeLeft: POISON_STACK_DURATION,
+      });
+      if (b.poisonStacks.length === 1) {
+        b.poisonTickTimer = 1.0;
+      }
+    }
+
     function updateBalls(dt) {
       for (const b of balls) {
         if (b.dying) continue;
@@ -2817,6 +2837,29 @@
         } else if (b.y > maxY) {
           b.y = maxY;
           b.vy = -Math.abs(b.vy);
+        }
+
+        // Stacked 4s Poison DoT (affects bosses too)
+        if (Array.isArray(b.poisonStacks) && b.poisonStacks.length > 0) {
+          for (let s = b.poisonStacks.length - 1; s >= 0; s--) {
+            b.poisonStacks[s].timeLeft -= dt;
+            if (b.poisonStacks[s].timeLeft <= 0) {
+              b.poisonStacks.splice(s, 1);
+            }
+          }
+
+          if (b.poisonStacks.length > 0) {
+            b.poisonTickTimer -= dt;
+            if (b.poisonTickTimer <= 0) {
+              b.poisonTickTimer += 1.0;
+              let totalPct = 0;
+              for (const st of b.poisonStacks) {
+                totalPct += st.pct;
+              }
+              const dotDmg = Math.max(1, Math.round(b.maxHp * (totalPct / 100)));
+              applyDamageToBall(b, dotDmg, 'poison');
+            }
+          }
         }
       }
 
@@ -2863,7 +2906,7 @@
       }
     }
 
-    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma', sourceBrickType = null) {
+    function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma', sourceBrickType = null, applyPoison = false) {
       splashEffects.push({
         x: centerX,
         y: centerY,
@@ -2873,11 +2916,16 @@
         style,
       });
 
+      const poisonPct = getPoisonStackPercent();
+
       for (let j = balls.length - 1; j >= 0; j--) {
         const b = balls[j];
         if (b.dying) continue;
         const dist = Math.hypot(b.x - centerX, b.y - centerY);
         if (dist <= radiusPx + b.r * 0.5) {
+          if (applyPoison) {
+            applyPoisonStackToBall(b, poisonPct);
+          }
           applyDamageToBall(b, dmg, sourceBrickType);
         }
       }
@@ -3134,7 +3182,7 @@
       p.life = Math.max(p.life, 1.4);
     }
 
-    // ---------- Prestige Reset (BBP, SP & Skill Tree Preserved!) ----------
+    // ---------- Prestige Reset ----------
     function performPrestigeClaim() {
       if (pendingPrestigeGold <= 0) return;
 
@@ -3142,7 +3190,6 @@
       totalGoldEarned += pendingPrestigeGold;
       pendingPrestigeGold = 0;
 
-      // Note: `bbp`, `sp`, Basic Skill Tree, and `bossFightsCount` persist through Prestige
       money = 0;
       moneyRemainder = 0;
       damagePerClick = 1;
@@ -3170,7 +3217,7 @@
       plasmaDamageUpgrades = 0;
       sniperRate = 1.20;
       sniperRateUpgrades = 0;
-      sniperDamage = 4;
+      sniperDamage = 5;
       sniperDamageUpgrades = 0;
       scatterClusterUpgrades = 0;
       scatterDamage = 2;
@@ -3179,7 +3226,7 @@
       cannonDamage = 10;
       cannonDamageUpgrades = 0;
       poisonBonusUpgrades = 0;
-      poisonDamage = 6;
+      poisonDamage = 7;
       poisonDamageUpgrades = 0;
 
       saveGame();
@@ -3209,11 +3256,22 @@
 
     function formatCompactNumber(n) {
       if (!Number.isFinite(n)) return 'Infinity';
-      if (Math.abs(n) < 1e6) {
+      const abs = Math.abs(n);
+      if (abs < 1e6) {
         const rounded = Math.abs(n % 1) < 1e-6 ? Math.round(n) : +n.toFixed(1);
         return rounded.toLocaleString();
       }
-      return n.toExponential(2).replace('+', '');
+      const suffixes = ['M', 'B', 'T', 'Qa', 'QT', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td'];
+      const tier = Math.min(suffixes.length - 1, Math.floor((Math.log10(abs) - 6) / 3));
+      const scale = Math.pow(10, 6 + tier * 3);
+      const scaled = n / scale;
+      let formatted = Math.abs(scaled) >= 100
+        ? scaled.toFixed(0)
+        : (Math.abs(scaled) >= 10 ? scaled.toFixed(1) : scaled.toFixed(2));
+      if (formatted.includes('.')) {
+        formatted = formatted.replace(/\.?0+$/, '');
+      }
+      return formatted + ' ' + suffixes[tier];
     }
 
     function getBrickAbilitiesSummary(type) {
@@ -3232,7 +3290,7 @@
       if (type === 'cannon') {
         return '• Bouncing cannonball every ' + CANNON_FIRE_RATE.toFixed(2) + 's<br>• Bounces off walls for ' + CANNON_LIFE_SECONDS.toFixed(1) + 's at ' + getCannonSpeedMultiplier().toFixed(2) + 'x speed<br>• Cannon Damage: ' + formatCompactNumber(getEffectiveCannonDamage());
       }
-      return '• Toxic splash orbs every ' + getEffectivePoisonRate().toFixed(2) + 's<br>• Splash Radius: ' + POISON_SPLASH_RADIUS_PX + 'px<br>• Increased Damage Bonus: +' + getPoisonIncreasedDamagePercent() + '%<br>• Poison Damage: ' + formatCompactNumber(getEffectivePoisonDamage());
+      return '• Toxic splash orbs every ' + getEffectivePoisonRate().toFixed(2) + 's<br>• Splash Radius: ' + POISON_SPLASH_RADIUS_PX + 'px<br>• Poison Stack: ' + getPoisonStackPercent() + '% max HP/s for 4s (stacks, affects bosses)<br>• Poison Damage: ' + formatCompactNumber(getEffectivePoisonDamage());
     }
 
     function refreshBrickInfoModal() {
@@ -3307,7 +3365,10 @@
     document.getElementById('closeBrickInfoBtn').addEventListener('click', closeBrickInfo);
 
     document.querySelectorAll('.info-icon-btn[data-brick-info]').forEach((btn) => {
-      btn.addEventListener('click', () => openBrickInfo(btn.dataset.brickInfo));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBrickInfo(btn.dataset.brickInfo);
+      });
     });
 
     document.getElementById('closeShopUpgrades').addEventListener('click', closeAllModals);
@@ -3319,6 +3380,17 @@
 
     tabButtons.forEach((btn) => {
       btn.addEventListener('click', () => setShopTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.upgrade-box, .powerup-purchase-card, .prestige-card, .claim-panel').forEach((box) => {
+      box.addEventListener('click', (e) => {
+        const btn = box.querySelector('.action-btn, .claim-btn');
+        if (btn && e.target !== btn && !btn.disabled) {
+          e.preventDefault();
+          e.stopPropagation();
+          btn.click();
+        }
+      });
     });
 
     // ---------- Brick Skill Tree (Skills Tab) ----------
@@ -3413,7 +3485,6 @@
       const now = performance.now();
       const unupgradeArmed = now < unupgradeSkillArmedUntil;
 
-      // Root Node: 110% damage for 1 SP
       const rootRow = document.createElement('div');
       rootRow.className = 'basic-root-row';
 
@@ -3450,10 +3521,16 @@
         rootCard.appendChild(rootDownBtn);
       }
 
+      rootCard.addEventListener('click', (e) => {
+        if (e.target.closest('.downgrade-btn')) return;
+        if (!basicRootUnlocked && sp >= BASIC_ROOT_COST) {
+          unlockBasicRoot();
+        }
+      });
+
       rootRow.appendChild(rootCard);
       brickSkillDetailView.appendChild(rootRow);
 
-      // Two Paths Grid
       const pathsGrid = document.createElement('div');
       pathsGrid.className = 'skill-paths-grid';
 
@@ -3525,7 +3602,10 @@
             btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
             btn.disabled = !canAfford;
             btn.textContent = 'Buy (' + tier.cost + ' SP)';
-            btn.addEventListener('click', () => buyBasicPathStep(pDef.key, i));
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              buyBasicPathStep(pDef.key, i);
+            });
           }
 
           nodeCard.appendChild(body);
@@ -3539,6 +3619,13 @@
             handleTwoClickSkillAction(downBtn, unupgradeBasicPathStep);
             nodeCard.appendChild(downBtn);
           }
+
+          nodeCard.addEventListener('click', (e) => {
+            if (e.target.closest('.downgrade-btn')) return;
+            if (isNext && canAfford) {
+              buyBasicPathStep(pDef.key, i);
+            }
+          });
 
           col.appendChild(nodeCard);
         }
@@ -3556,7 +3643,7 @@
 
       document.getElementById('bbpDisplayBadge').textContent = 'BBP: ' + formatCompactNumber(bbp);
       document.getElementById('spDisplayBadge').textContent = 'SP: ' + formatCompactNumber(sp);
-      document.getElementById('skillDmgText').textContent = 'Click Dmg: ' + getEffectiveClickDamage();
+      document.getElementById('skillDmgText').textContent = 'Click Dmg: ' + formatCompactNumber(getEffectiveClickDamage());
       document.getElementById('skillSummaryText').textContent = getBasicSkillSummaryText();
       document.getElementById('bossCostText').textContent = formatCompactNumber(bossCost);
       document.getElementById('bossFightsCountText').textContent = String(bossFightsCount);
@@ -3698,14 +3785,14 @@
         saveGame();
         updateHud();
         cheatStatus.textContent =
-          'Cheat redeemed: +5,000 SP, +10,000,000 BBP, +$' +
+          'Cheat redeemed: +5,000 SP, +10 M BBP, +$' +
           formatCompactNumber(CHEAT_MONEY_AMOUNT) +
           ' & +' +
           formatCompactNumber(CHEAT_GOLD_AMOUNT) +
           ' Gold!';
         cheatStatus.classList.remove('error');
         cheatCodeInput.value = '';
-        showBanner('Cheat Code 0485 Redeemed! +5,000 SP & +10,000,000 BBP');
+        showBanner('Cheat Code 0485 Redeemed! +5,000 SP & +10 M BBP');
       } else {
         cheatStatus.textContent = 'Invalid cheat code.';
         cheatStatus.classList.add('error');
@@ -3823,80 +3910,82 @@
     const prestigeFirerateLevelEl = document.getElementById('prestigeFirerateLevel');
     const buyPrestigeFirerate = document.getElementById('buyPrestigeFirerate');
 
+    // Click damage formula unchanged
     function clickUpgradeCost() {
       return Math.round(6 * Math.pow(1.45, damagePerClick - 1));
     }
 
+    // Brick cost formulas
     function basicBrickCost() {
-      return Math.max(1, Math.round(34 * Math.pow(1.62, countBricksByType('basic'))));
+      return Math.max(1, Math.round(40 * Math.pow(1.75, countBricksByType('basic'))));
     }
 
     function basicRateCost() {
-      return Math.max(1, Math.round(26 * Math.pow(1.68, basicRateUpgrades)));
+      return Math.max(1, Math.round(175 * Math.pow(1.6, basicRateUpgrades)));
     }
 
     function basicDamageCost() {
-      return Math.max(1, Math.round(17 * Math.pow(1.26, basicDamageUpgrades)));
+      return Math.max(1, Math.round(25 * Math.pow(1.4, basicDamageUpgrades)));
     }
 
     function plasmaBrickCost() {
-      return Math.max(1, Math.round(75 * Math.pow(1.75, countBricksByType('plasma'))));
+      return Math.max(1, Math.round(200 * Math.pow(1.8, countBricksByType('plasma'))));
     }
 
     function plasmaRangeCost() {
-      return Math.max(1, Math.round(85 * Math.pow(1.95, plasmaRangeUpgrades)));
+      return Math.max(1, Math.round(550 * Math.pow(2.5, plasmaRangeUpgrades)));
     }
 
     function plasmaDamageCost() {
-      return Math.max(1, Math.round(48 * Math.pow(1.52, plasmaDamageUpgrades)));
+      return Math.max(1, Math.round(120 * Math.pow(1.6, plasmaDamageUpgrades)));
     }
 
     function sniperBrickCost() {
-      return Math.max(1, Math.round(120 * Math.pow(1.80, countBricksByType('sniper'))));
+      return Math.max(1, Math.round(950 * Math.pow(1.8, countBricksByType('sniper'))));
     }
 
     function sniperRateCost() {
-      return Math.max(1, Math.round(135 * Math.pow(2.05, sniperRateUpgrades)));
+      return Math.max(1, Math.round(875 * Math.pow(2, sniperRateUpgrades)));
     }
 
     function sniperDamageCost() {
-      return Math.max(1, Math.round(52 * Math.pow(1.52, sniperDamageUpgrades)));
+      return Math.max(1, Math.round(650 * Math.pow(1.55, sniperDamageUpgrades)));
     }
 
     function scatterBrickCost() {
-      return Math.max(1, Math.round(165 * Math.pow(1.82, countBricksByType('scatter'))));
+      return Math.max(1, Math.round(2500 * Math.pow(1.85, countBricksByType('scatter'))));
     }
 
     function scatterClusterCost() {
-      return Math.max(1, Math.round(140 * Math.pow(1.90, scatterClusterUpgrades)));
+      return Math.max(1, Math.round(2150 * Math.pow(2.5, scatterClusterUpgrades)));
     }
 
     function scatterDamageCost() {
-      return Math.max(1, Math.round(58 * Math.pow(1.50, scatterDamageUpgrades)));
+      return Math.max(1, Math.round(1400 * Math.pow(1.65, scatterDamageUpgrades)));
     }
 
     function cannonBrickCost() {
-      return Math.max(1, Math.round(220 * Math.pow(1.85, countBricksByType('cannon'))));
+      return Math.max(1, Math.round(10000 * Math.pow(1.85, countBricksByType('cannon'))));
     }
 
     function cannonSpeedCost() {
-      return Math.max(1, Math.round(150 * Math.pow(1.85, cannonSpeedUpgrades)));
+      return Math.max(1, Math.round(4000 * Math.pow(1.95, cannonSpeedUpgrades)));
     }
 
     function cannonDamageCost() {
-      return Math.max(1, Math.round(95 * Math.pow(1.58, cannonDamageUpgrades)));
+      return Math.max(1, Math.round(2750 * Math.pow(1.6, cannonDamageUpgrades)));
     }
 
     function poisonBrickCost() {
-      return Math.max(1, Math.round(280 * Math.pow(1.90, countBricksByType('poison'))));
+      return Math.max(1, Math.round(13500 * Math.pow(1.9, countBricksByType('poison'))));
     }
 
     function poisonBonusCost() {
-      return Math.max(1, Math.round(160 * Math.pow(1.72, poisonBonusUpgrades)));
+      return Math.max(1, Math.round(8000 * Math.pow(2.25, poisonBonusUpgrades)));
     }
 
     function poisonDamageCost() {
-      return Math.max(1, Math.round(85 * Math.pow(1.50, poisonDamageUpgrades)));
+      return Math.max(1, Math.round(5000 * Math.pow(1.65, poisonDamageUpgrades)));
     }
 
     function styleActionButton(btn, canBuy, label) {
@@ -3945,7 +4034,7 @@
 
       shopPlasmaCount.textContent = String(plasmaCount);
       shopPlasmaOwned.textContent = plasmaCount + ' Owned';
-      shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier();
+      shopPlasmaRange.textContent = 'Range ' + getPlasmaRangeTier() + ' (' + getPlasmaSplashRadiusPx() + 'px)';
       shopPlasmaDmg.textContent = formatCompactNumber(getEffectivePlasmaDamage());
       notePlasmaBrick.textContent = getEffectivePlasmaRate().toFixed(2) + 's splash shot.';
 
@@ -3961,7 +4050,7 @@
         noteBasicBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cb = basicBrickCost();
-        styleActionButton(buyBasicBrick, money >= cb, 'Buy ($' + cb + ')');
+        styleActionButton(buyBasicBrick, money >= cb, 'Buy ($' + formatCompactNumber(cb) + ')');
         noteBasicBrick.textContent = 'Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
@@ -3970,11 +4059,11 @@
           markBoxSoldOut(buyBasicRate, 'Sold Out');
         } else {
           const cr = basicRateCost();
-          styleActionButton(buyBasicRate, money >= cr, 'Buy ($' + cr + ')');
+          styleActionButton(buyBasicRate, money >= cr, 'Buy ($' + formatCompactNumber(cr) + ')');
         }
 
         const cd = basicDamageCost();
-        styleActionButton(buyBasicDmg, money >= cd, 'Buy ($' + cd + ')');
+        styleActionButton(buyBasicDmg, money >= cd, 'Buy ($' + formatCompactNumber(cd) + ')');
 
         deleteBasicBtn.disabled = false;
         const basicArmed = now < deleteBasicArmedUntil;
@@ -3991,20 +4080,20 @@
         notePlasmaBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cp = plasmaBrickCost();
-        styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + cp + ')');
+        styleActionButton(buyPlasmaBrick, money >= cp, 'Buy ($' + formatCompactNumber(cp) + ')');
         notePlasmaBrick.textContent = getEffectivePlasmaRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (plasmaCount > 0) {
         if (plasmaRangeUpgrades >= PLASMA_RANGE_UPGRADES_MAX) {
-          markBoxSoldOut(buyPlasmaRange, 'Max (8)');
+          markBoxSoldOut(buyPlasmaRange, 'Max (120px)');
         } else {
           const pr = plasmaRangeCost();
-          styleActionButton(buyPlasmaRange, money >= pr, 'Buy ($' + pr + ')');
+          styleActionButton(buyPlasmaRange, money >= pr, 'Buy ($' + formatCompactNumber(pr) + ')');
         }
 
         const pd = plasmaDamageCost();
-        styleActionButton(buyPlasmaDmg, money >= pd, 'Buy ($' + pd + ')');
+        styleActionButton(buyPlasmaDmg, money >= pd, 'Buy ($' + formatCompactNumber(pd) + ')');
 
         deletePlasmaBtn.disabled = false;
         const plasmaArmed = now < deletePlasmaArmedUntil;
@@ -4021,7 +4110,7 @@
         noteSniperBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const cs = sniperBrickCost();
-        styleActionButton(buySniperBrick, money >= cs, 'Buy ($' + cs + ')');
+        styleActionButton(buySniperBrick, money >= cs, 'Buy ($' + formatCompactNumber(cs) + ')');
         noteSniperBrick.textContent = 'Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
@@ -4030,11 +4119,11 @@
           markBoxSoldOut(buySniperRate, 'Max (0.40s)');
         } else {
           const sr = sniperRateCost();
-          styleActionButton(buySniperRate, money >= sr, 'Buy ($' + sr + ')');
+          styleActionButton(buySniperRate, money >= sr, 'Buy ($' + formatCompactNumber(sr) + ')');
         }
 
         const sd = sniperDamageCost();
-        styleActionButton(buySniperDmg, money >= sd, 'Buy ($' + sd + ')');
+        styleActionButton(buySniperDmg, money >= sd, 'Buy ($' + formatCompactNumber(sd) + ')');
 
         deleteSniperBtn.disabled = false;
         const sniperArmed = now < deleteSniperArmedUntil;
@@ -4056,20 +4145,20 @@
         noteScatterBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const scb = scatterBrickCost();
-        styleActionButton(buyScatterBrick, money >= scb, 'Buy ($' + scb + ')');
+        styleActionButton(buyScatterBrick, money >= scb, 'Buy ($' + formatCompactNumber(scb) + ')');
         noteScatterBrick.textContent = getEffectiveScatterRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (scatterCount > 0) {
         if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) {
-          markBoxSoldOut(buyScatterCluster, 'Max (10)');
+          markBoxSoldOut(buyScatterCluster, 'Max (8)');
         } else {
           const scc = scatterClusterCost();
-          styleActionButton(buyScatterCluster, money >= scc, 'Buy ($' + scc + ')');
+          styleActionButton(buyScatterCluster, money >= scc, 'Buy ($' + formatCompactNumber(scc) + ')');
         }
 
         const scd = scatterDamageCost();
-        styleActionButton(buyScatterDmg, money >= scd, 'Buy ($' + scd + ')');
+        styleActionButton(buyScatterDmg, money >= scd, 'Buy ($' + formatCompactNumber(scd) + ')');
 
         deleteScatterBtn.disabled = false;
         const scatterArmed = now < deleteScatterArmedUntil;
@@ -4091,7 +4180,7 @@
         noteCannonBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const ccb = cannonBrickCost();
-        styleActionButton(buyCannonBrick, money >= ccb, 'Buy ($' + ccb + ')');
+        styleActionButton(buyCannonBrick, money >= ccb, 'Buy ($' + formatCompactNumber(ccb) + ')');
         noteCannonBrick.textContent = '2.50s • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
@@ -4100,11 +4189,11 @@
           markBoxSoldOut(buyCannonSpeed, 'Max (2.00x)');
         } else {
           const csc = cannonSpeedCost();
-          styleActionButton(buyCannonSpeed, money >= csc, 'Buy ($' + csc + ')');
+          styleActionButton(buyCannonSpeed, money >= csc, 'Buy ($' + formatCompactNumber(csc) + ')');
         }
 
         const cdc = cannonDamageCost();
-        styleActionButton(buyCannonDmg, money >= cdc, 'Buy ($' + cdc + ')');
+        styleActionButton(buyCannonDmg, money >= cdc, 'Buy ($' + formatCompactNumber(cdc) + ')');
 
         deleteCannonBtn.disabled = false;
         const cannonArmed = now < deleteCannonArmedUntil;
@@ -4118,7 +4207,7 @@
 
       shopPoisonCount.textContent = String(poisonCount);
       shopPoisonOwned.textContent = poisonCount + ' Owned';
-      shopPoisonBonus.textContent = '+' + getPoisonIncreasedDamagePercent() + '%';
+      shopPoisonBonus.textContent = getPoisonStackPercent() + '%';
       shopPoisonDmg.textContent = formatCompactNumber(getEffectivePoisonDamage());
 
       if (atBrickCap) {
@@ -4126,20 +4215,20 @@
         notePoisonBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
       } else {
         const pcb = poisonBrickCost();
-        styleActionButton(buyPoisonBrick, money >= pcb, 'Buy ($' + pcb + ')');
+        styleActionButton(buyPoisonBrick, money >= pcb, 'Buy ($' + formatCompactNumber(pcb) + ')');
         notePoisonBrick.textContent = getEffectivePoisonRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (poisonCount > 0) {
         if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) {
-          markBoxSoldOut(buyPoisonBonus, 'Max (+80%)');
+          markBoxSoldOut(buyPoisonBonus, 'Max (8%)');
         } else {
           const pbc = poisonBonusCost();
-          styleActionButton(buyPoisonBonus, money >= pbc, 'Buy ($' + pbc + ')');
+          styleActionButton(buyPoisonBonus, money >= pbc, 'Buy ($' + formatCompactNumber(pbc) + ')');
         }
 
         const pdc = poisonDamageCost();
-        styleActionButton(buyPoisonDmg, money >= pdc, 'Buy ($' + pdc + ')');
+        styleActionButton(buyPoisonDmg, money >= pdc, 'Buy ($' + formatCompactNumber(pdc) + ')');
 
         deletePoisonBtn.disabled = false;
         const poisonArmed = now < deletePoisonArmedUntil;
@@ -4152,7 +4241,7 @@
       }
 
       const c1 = clickUpgradeCost();
-      styleActionButton(buyDmg, money >= c1, 'Buy ($' + c1 + ')');
+      styleActionButton(buyDmg, money >= c1, 'Buy ($' + formatCompactNumber(c1) + ')');
       noteDmg.textContent = 'Base +1 • Prestige: ' + getPrestigeDamageMultiplier() + 'x';
 
       const puCost = getPowerupPurchaseCost();
@@ -4186,9 +4275,9 @@
         wavesUntilNextTier +
         ' wave(s))';
 
-      claimGoldLabel.textContent = 'CLAIM ' + pendingPrestigeGold + ' GOLD ON RESET';
+      claimGoldLabel.textContent = 'CLAIM ' + formatCompactNumber(pendingPrestigeGold) + ' GOLD ON RESET';
       claimPrestigeBtn.disabled = pendingPrestigeGold <= 0;
-      prestigeGoldDisplay.textContent = String(gold);
+      prestigeGoldDisplay.textContent = formatCompactNumber(gold);
 
       const waveBonusPct = getPrestigeWaveMoneyBonusPercent();
       prestigeWaveMoneyBonusText.textContent = '+' + formatCompactNumber(waveBonusPct) + '% Wave Bonus';
@@ -4257,8 +4346,8 @@
       saveGame();
       updateHud();
     }
-    buyPowerupBtn.addEventListener('click', handleBuyPowerup);
-    enterBossBattleBtn.addEventListener('click', enterBossBattle);
+    buyPowerupBtn.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPowerup(); });
+    enterBossBattleBtn.addEventListener('click', (e) => { e.stopPropagation(); enterBossBattle(); });
 
     function handleBuyBasicBrick() {
       if (bricks.length >= MAX_TOTAL_BRICKS) return;
@@ -4269,7 +4358,7 @@
       saveGame();
       updateHud();
     }
-    buyBasicBrick.addEventListener('click', handleBuyBasicBrick);
+    buyBasicBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyBasicBrick(); });
 
     function handleBuyBasicRate() {
       if (basicRateUpgrades >= 10) return;
@@ -4281,7 +4370,7 @@
       saveGame();
       updateHud();
     }
-    buyBasicRate.addEventListener('click', handleBuyBasicRate);
+    buyBasicRate.addEventListener('click', (e) => { e.stopPropagation(); handleBuyBasicRate(); });
 
     function handleBuyBasicDmg() {
       const cost = basicDamageCost();
@@ -4292,9 +4381,10 @@
       saveGame();
       updateHud();
     }
-    buyBasicDmg.addEventListener('click', handleBuyBasicDmg);
+    buyBasicDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyBasicDmg(); });
 
-    deleteBasicBtn.addEventListener('click', () => {
+    deleteBasicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (countBricksByType('basic') <= 0) return;
       const now = performance.now();
       if (now < deleteBasicArmedUntil) {
@@ -4317,7 +4407,7 @@
       saveGame();
       updateHud();
     }
-    buyPlasmaBrick.addEventListener('click', handleBuyPlasmaBrick);
+    buyPlasmaBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPlasmaBrick(); });
 
     function handleBuyPlasmaRange() {
       if (plasmaRangeUpgrades >= PLASMA_RANGE_UPGRADES_MAX) return;
@@ -4328,7 +4418,7 @@
       saveGame();
       updateHud();
     }
-    buyPlasmaRange.addEventListener('click', handleBuyPlasmaRange);
+    buyPlasmaRange.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPlasmaRange(); });
 
     function handleBuyPlasmaDmg() {
       const cost = plasmaDamageCost();
@@ -4339,9 +4429,10 @@
       saveGame();
       updateHud();
     }
-    buyPlasmaDmg.addEventListener('click', handleBuyPlasmaDmg);
+    buyPlasmaDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPlasmaDmg(); });
 
-    deletePlasmaBtn.addEventListener('click', () => {
+    deletePlasmaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (countBricksByType('plasma') <= 0) return;
       const now = performance.now();
       if (now < deletePlasmaArmedUntil) {
@@ -4364,7 +4455,7 @@
       saveGame();
       updateHud();
     }
-    buySniperBrick.addEventListener('click', handleBuySniperBrick);
+    buySniperBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuySniperBrick(); });
 
     function handleBuySniperRate() {
       if (sniperRateUpgrades >= SNIPER_RATE_UPGRADES_MAX) return;
@@ -4376,7 +4467,7 @@
       saveGame();
       updateHud();
     }
-    buySniperRate.addEventListener('click', handleBuySniperRate);
+    buySniperRate.addEventListener('click', (e) => { e.stopPropagation(); handleBuySniperRate(); });
 
     function handleBuySniperDmg() {
       const cost = sniperDamageCost();
@@ -4387,9 +4478,10 @@
       saveGame();
       updateHud();
     }
-    buySniperDmg.addEventListener('click', handleBuySniperDmg);
+    buySniperDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuySniperDmg(); });
 
-    deleteSniperBtn.addEventListener('click', () => {
+    deleteSniperBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (countBricksByType('sniper') <= 0) return;
       const now = performance.now();
       if (now < deleteSniperArmedUntil) {
@@ -4412,7 +4504,7 @@
       saveGame();
       updateHud();
     }
-    buyScatterBrick.addEventListener('click', handleBuyScatterBrick);
+    buyScatterBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyScatterBrick(); });
 
     function handleBuyScatterCluster() {
       if (scatterClusterUpgrades >= SCATTER_CLUSTER_UPGRADES_MAX) return;
@@ -4423,7 +4515,7 @@
       saveGame();
       updateHud();
     }
-    buyScatterCluster.addEventListener('click', handleBuyScatterCluster);
+    buyScatterCluster.addEventListener('click', (e) => { e.stopPropagation(); handleBuyScatterCluster(); });
 
     function handleBuyScatterDmg() {
       const cost = scatterDamageCost();
@@ -4434,9 +4526,10 @@
       saveGame();
       updateHud();
     }
-    buyScatterDmg.addEventListener('click', handleBuyScatterDmg);
+    buyScatterDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyScatterDmg(); });
 
-    deleteScatterBtn.addEventListener('click', () => {
+    deleteScatterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (countBricksByType('scatter') <= 0) return;
       const now = performance.now();
       if (now < deleteScatterArmedUntil) {
@@ -4459,7 +4552,7 @@
       saveGame();
       updateHud();
     }
-    buyCannonBrick.addEventListener('click', handleBuyCannonBrick);
+    buyCannonBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyCannonBrick(); });
 
     function handleBuyCannonSpeed() {
       if (cannonSpeedUpgrades >= CANNON_SPEED_UPGRADES_MAX) return;
@@ -4470,7 +4563,7 @@
       saveGame();
       updateHud();
     }
-    buyCannonSpeed.addEventListener('click', handleBuyCannonSpeed);
+    buyCannonSpeed.addEventListener('click', (e) => { e.stopPropagation(); handleBuyCannonSpeed(); });
 
     function handleBuyCannonDmg() {
       const cost = cannonDamageCost();
@@ -4481,9 +4574,10 @@
       saveGame();
       updateHud();
     }
-    buyCannonDmg.addEventListener('click', handleBuyCannonDmg);
+    buyCannonDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyCannonDmg(); });
 
-    deleteCannonBtn.addEventListener('click', () => {
+    deleteCannonBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (countBricksByType('cannon') <= 0) return;
       const now = performance.now();
       if (now < deleteCannonArmedUntil) {
@@ -4506,7 +4600,7 @@
       saveGame();
       updateHud();
     }
-    buyPoisonBrick.addEventListener('click', handleBuyPoisonBrick);
+    buyPoisonBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPoisonBrick(); });
 
     function handleBuyPoisonBonus() {
       if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) return;
@@ -4517,20 +4611,21 @@
       saveGame();
       updateHud();
     }
-    buyPoisonBonus.addEventListener('click', handleBuyPoisonBonus);
+    buyPoisonBonus.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPoisonBonus(); });
 
     function handleBuyPoisonDmg() {
       const cost = poisonDamageCost();
       if (money < cost) return;
       money -= cost;
       poisonDamageUpgrades += 1;
-      poisonDamage += 3;
+      poisonDamage += 7;
       saveGame();
       updateHud();
     }
-    buyPoisonDmg.addEventListener('click', handleBuyPoisonDmg);
+    buyPoisonDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPoisonDmg(); });
 
-    deletePoisonBtn.addEventListener('click', () => {
+    deletePoisonBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (countBricksByType('poison') <= 0) return;
       const now = performance.now();
       if (now < deletePoisonArmedUntil) {
@@ -4552,8 +4647,8 @@
       saveGame();
       updateHud();
     }
-    buyDmg.addEventListener('click', handleBuyDmg);
-    claimPrestigeBtn.addEventListener('click', performPrestigeClaim);
+    buyDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyDmg(); });
+    claimPrestigeBtn.addEventListener('click', (e) => { e.stopPropagation(); performPrestigeClaim(); });
 
     function handleBuyPrestigeWaveMoney() {
       const cost = prestigeWaveMoneyCost();
@@ -4563,7 +4658,7 @@
       saveGame();
       updateHud();
     }
-    buyPrestigeWaveMoney.addEventListener('click', handleBuyPrestigeWaveMoney);
+    buyPrestigeWaveMoney.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPrestigeWaveMoney(); });
 
     function handleBuyPrestigeAllMoney() {
       const cost = prestigeAllMoneyCost();
@@ -4573,7 +4668,7 @@
       saveGame();
       updateHud();
     }
-    buyPrestigeAllMoney.addEventListener('click', handleBuyPrestigeAllMoney);
+    buyPrestigeAllMoney.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPrestigeAllMoney(); });
 
     function handleBuyPrestigeDmg() {
       const cost = prestigeDamageCost();
@@ -4583,7 +4678,7 @@
       saveGame();
       updateHud();
     }
-    buyPrestigeDmg.addEventListener('click', handleBuyPrestigeDmg);
+    buyPrestigeDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPrestigeDmg(); });
 
     function handleBuyPrestigeFirerate() {
       const cost = prestigeFirerateCost();
@@ -4593,7 +4688,7 @@
       saveGame();
       updateHud();
     }
-    buyPrestigeFirerate.addEventListener('click', handleBuyPrestigeFirerate);
+    buyPrestigeFirerate.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPrestigeFirerate(); });
 
     // ---------- HUD & Buffs ----------
     const activeBuffsBar = document.getElementById('activeBuffsBar');
@@ -4921,11 +5016,11 @@
           const dx = b.x - p.x, dy = b.y - p.y;
           if (dx * dx + dy * dy <= (b.r + 5) * (b.r + 5)) {
             if (p.type === 'plasma') {
-              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma', 'plasma');
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'plasma', 'plasma', false);
               consumed = true;
               break;
             } else if (p.type === 'poison') {
-              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison', 'poison');
+              applyAreaSplash(p.x, p.y, p.splashRadius, p.dmg, 'poison', 'poison', true);
               consumed = true;
               break;
             } else if (p.type === 'sniper') {
@@ -5223,6 +5318,15 @@
           ctx.fill();
         }
 
+        const poisonCount = Array.isArray(b.poisonStacks) ? b.poisonStacks.length : 0;
+        if (poisonCount > 0) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#45b818';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
         ctx.beginPath();
         ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
         ctx.fillStyle = b.color;
@@ -5251,6 +5355,18 @@
           ctx.lineWidth = 2;
           ctx.strokeStyle = '#171717';
           ctx.strokeRect(bx, by, barW, barH);
+        }
+
+        if (poisonCount > 0 && !b.dying) {
+          ctx.font = '900 10px system-ui';
+          ctx.fillStyle = '#45b818';
+          ctx.strokeStyle = '#171717';
+          ctx.lineWidth = 2;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          const pLabel = '☠ ' + poisonCount + 'x';
+          ctx.strokeText(pLabel, b.x, b.y + r + 3);
+          ctx.fillText(pLabel, b.x, b.y + r + 3);
         }
 
         ctx.font = 'bold ' + (b.isBoss ? 18 : Math.max(11, Math.round(r * 0.8))) + 'px system-ui';
