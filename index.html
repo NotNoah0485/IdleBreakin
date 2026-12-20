@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Idle Breakin</title>
   <script>
-    try { document.documentElement.setAttribute('data-theme', (function(){ var t = localStorage.getItem('idle_breakin_theme'); return ['slate', 'cinder', 'garnet', 'celadon', 'gold'].indexOf(t) >= 0 ? t : 'cream'; })()); } catch (e) {}
+    try { document.documentElement.setAttribute('data-theme', (function(){ var t = localStorage.getItem('idle_breakin_theme'); return ['slate', 'cinder', 'garnet', 'celadon', 'amber', 'gold'].indexOf(t) >= 0 ? t : 'cream'; })()); } catch (e) {}
   </script>
   <style>
     :root {
@@ -55,6 +55,21 @@
       --input-bg: #651a1a;
       --good-text: #a8f59a;
       --bad-text: #ffd0a6;
+    }
+
+    :root[data-theme="amber"] {
+      --bg-parchment: #c23c02;
+      --panel-cream: #9c2f01;
+      --row-grey: #ab3502;
+      --ink: #fff0e8;
+      --muted: #f3cbb6;
+      --border: #2a0d02;
+      --sold-out: #7c2a0a;
+      --page-bg: #c23c02;
+      --hover-bg: #d9501a;
+      --input-bg: #832601;
+      --good-text: #b6f7a0;
+      --bad-text: #ffe0a8;
     }
 
     :root[data-theme="celadon"] {
@@ -413,6 +428,13 @@
     .click-damage-card {
       width: 210px;
       max-width: 100%;
+    }
+
+    .click-damage-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-start;
     }
 
     @media (max-width: 880px) {
@@ -876,7 +898,9 @@
     }
 
     .prestige-card {
-      width: 185px;
+      width: auto;
+      flex: 1 1 160px;
+      max-width: 185px;
     }
 
     .prestige-card-body {
@@ -1341,6 +1365,38 @@
       color: var(--bad-text);
     }
 
+    .update-log-card {
+      text-align: left;
+    }
+
+    .update-log-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .update-log-title {
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .update-log-date {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .update-log-desc {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
     .settings-row {
       display: flex;
       align-items: center;
@@ -1404,6 +1460,42 @@
       z-index: 2;
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
       white-space: nowrap;
+    }
+
+    #funFactBox {
+      position: absolute;
+      right: 10px;
+      top: 52px;
+      transform: translateY(-8px);
+      width: min(250px, 30%);
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: left;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    #funFactBox.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #funFactBox strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+      color: var(--muted);
     }
 
     /* Compact Right-Side Cheat Menu */
@@ -1827,6 +1919,7 @@
 
       <!-- Bottom Row: Click Damage & Close -->
       <div class="click-damage-row">
+        <div class="click-damage-group">
         <div class="col-card click-damage-card">
           <h3 class="col-title">Click Damage</h3>
           <div class="upgrade-box" id="cardClickDmg">
@@ -1837,6 +1930,19 @@
             <button type="button" class="action-btn no-buy" id="buyDmg">Buy ($6)</button>
           </div>
           <div class="note-text" id="noteDmg">Adds +1 base click damage.</div>
+        </div>
+
+        <div class="col-card click-damage-card" id="laserDmgCol" style="display:none;">
+          <h3 class="col-title">Laser Damage</h3>
+          <div class="upgrade-box" id="cardLaserDmg">
+            <div class="upgrade-info">
+              <span>Current Power</span>
+              <strong id="shopLaserDmg">50</strong>
+            </div>
+            <button type="button" class="action-btn no-buy" id="buyLaserDmg">Buy ($2,000)</button>
+          </div>
+          <div class="note-text" id="noteLaserDmg">Base +50 per upgrade.</div>
+        </div>
         </div>
 
         <button type="button" class="close-box-btn" id="closeShopUpgrades">Close</button>
@@ -1973,6 +2079,15 @@
             </div>
             <button type="button" class="action-btn no-buy" id="buyPrestigeFirerate">5 Gold</button>
           </div>
+
+          <div class="prestige-card" id="cardPrestigeLasers">
+            <div class="prestige-card-body">
+              <strong>VAUS Lasers</strong>
+              <span id="prestigeLaserText">Wall lasers fire every 1.5s</span>
+              <div id="prestigeLaserLevel">Owned 0 / 2</div>
+            </div>
+            <button type="button" class="action-btn no-buy" id="buyPrestigeLasers">20 Gold</button>
+          </div>
         </div>
 
         <div class="prestige-subnote" id="prestigeResetInfo">
@@ -1989,7 +2104,7 @@
         <div class="skills-top-strip">
           <div class="bbp-badge" id="bbpDisplayBadge">BBP: 0</div>
           <div class="bbp-badge" id="spDisplayBadge" style="background:#2b6cb0;">SP: 0</div>
-          <div class="skills-mini-note">+1 BBP / Black Ball • +1 SP / Boss Fight (Kept on Prestige)</div>
+          <div class="skills-mini-note">+1 BBP / Black Ball (+1 per 1,000 levels) • +1 SP / Boss Fight (Kept on Prestige)</div>
           <div class="skills-mini-note" id="skillDmgText">Click Dmg: 1</div>
           <div class="skills-mini-note" id="skillSummaryText">Basic Skill: None</div>
         </div>
@@ -2038,6 +2153,7 @@
       <div class="sub-menu-nav">
         <button type="button" class="sub-menu-btn active" id="settingsTabAppearanceBtn">Appearance</button>
         <button type="button" class="sub-menu-btn" id="settingsTabDataBtn">Data</button>
+        <button type="button" class="sub-menu-btn" id="settingsTabLogBtn">Update Log</button>
       </div>
 
       <div id="settingsTabAppearance">
@@ -2058,6 +2174,13 @@
             </select>
           </div>
           <div class="settings-row">
+            <label for="funFactSelect">Brick Fun Facts</label>
+            <select class="settings-select" id="funFactSelect">
+              <option value="on">On</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="settings-row">
             <label for="soundSelect">Sound</label>
             <select class="settings-select" id="soundSelect">
               <option value="on">On</option>
@@ -2067,6 +2190,10 @@
           <div class="settings-row">
             <label for="volumeSlider">Volume</label>
             <input type="range" id="volumeSlider" min="0" max="100" step="5" value="60" style="min-width:150px; accent-color:#1b6b12; cursor:pointer;" />
+          </div>
+          <div class="settings-row">
+            <label for="musicVolumeSlider">Music Volume</label>
+            <input type="range" id="musicVolumeSlider" min="0" max="100" step="5" value="40" style="min-width:150px; accent-color:#1b6b12; cursor:pointer;" />
           </div>
         </div>
       </div>
@@ -2133,6 +2260,18 @@
         </div>
       </div>
 
+      <div id="settingsTabLog" style="display:none;">
+        <div class="settings-panel update-log-card">
+          <div class="update-log-head">
+            <div class="update-log-title">1.0 Launch</div>
+            <div class="update-log-date">12/20/2026</div>
+          </div>
+          <div class="update-log-desc">
+            Welcome to Idle Breakin! Click the bouncing balls to pop them for money, clear every wave to earn a bonus, and spend your cash in the Shop on six kinds of auto-firing bricks: Basic, Plasma, Sniper, Scatter, Cannon and Poison, each with its own fire rate and power upgrades and a 2-click delete. Black Balls smash your bricks but drop BBP, which now grows by +1 for every 1,000 levels, and BBP buys entry to the Boss Gauntlet, a 20-boss roster with unique defenses, healing and abilities that awards Skill Points. Spend SP on the Skills tab to unlock a skill tree for each brick. Golden Balls appear every 10 waves and give Gold, which you claim by Prestiging to buy permanent upgrades: wave and all-money bonuses, 2x damage, faster fire rate and the VAUS wall Lasers. Grab Lucky Power-Up Blocks or buy random power-ups for 150% money, 10x click power, the Demon Core and 2x Gold. Work toward achievements for titles, Gold, SP and bonus themes, then customize your title, theme, username, sound and music, and download or import your save in Settings.
+          </div>
+        </div>
+      </div>
+
       <button type="button" class="close-box-btn" id="closeSettingsBtn">Close</button>
     </div>
   </div>
@@ -2194,8 +2333,8 @@
     <div id="gameStage">
       <div id="hud">
         <div class="hud-left">
-          <div class="stat">🌊 Wave: <span id="wave">1</span></div>
-          <div class="stat">💰 Money: <span id="money">$0</span></div>
+          <div class="stat">Level: <span id="wave">1</span></div>
+          <div class="stat">Money: <span id="money">$0</span></div>
         </div>
         <div class="hud-right">
           <button type="button" class="hud-btn" id="openShopBtn">Shop</button>
@@ -2204,6 +2343,7 @@
       </div>
       <div id="activeBuffsBar"></div>
       <div id="banner"></div>
+      <div id="funFactBox"><strong>Brick Fun Fact</strong><span id="funFactText"></span></div>
       <canvas id="c"></canvas>
     </div>
   </div>
@@ -2957,6 +3097,7 @@
     const ACHIEVEMENTS = [
       {
         id: 'wave_10',
+        fun: 'Private',
         title: 'Complete Level 10',
         targetWave: 10,
         rewardText: '$1,200 • Title: Brick Layer',
@@ -2968,6 +3109,7 @@
       },
       {
         id: 'wave_100',
+        fun: 'Corporal',
         title: 'Complete Level 100',
         targetWave: 100,
         rewardText: '5 Gold • Title: Brick Operative',
@@ -2979,6 +3121,7 @@
       },
       {
         id: 'wave_1000',
+        fun: 'Sergeant',
         title: 'Complete Level 1000',
         targetWave: 1000,
         rewardText: '100 Gold + 1 SP • Title: Brick Professional',
@@ -2990,6 +3133,7 @@
       },
       {
         id: 'wave_10000',
+        fun: 'Sergeant Major of the Army',
         title: 'Complete Level 10000',
         targetWave: 10000,
         rewardText: 'Title: Brick CEO',
@@ -3001,6 +3145,7 @@
       },
       {
         id: 'boss_1',
+        fun: 'Duel at High Noon',
         kind: 'boss',
         title: 'Defeat a Boss',
         targetWave: 0,
@@ -3014,10 +3159,11 @@
       },
       {
         id: 'themes_all',
+        fun: 'Picasso',
         kind: 'themes',
         title: 'Use Every Default Theme',
         targetWave: 0,
-        target: 5,
+        target: 3,
         rewardText: '$500 • Title: Brick Painter',
         moneyReward: 500,
         goldReward: 0,
@@ -3027,6 +3173,7 @@
       },
       {
         id: 'bricks_all',
+        fun: 'Hoarder',
         kind: 'bricks',
         title: 'Own Every Brick',
         targetWave: 0,
@@ -3040,6 +3187,7 @@
       },
       {
         id: 'skills_all',
+        fun: 'Practice Makes Perfect',
         kind: 'skills',
         title: 'Max a Skill Path on Every Brick',
         targetWave: 0,
@@ -3052,7 +3200,50 @@
         titleColor: '#ffffff',
       },
       {
+        id: 'eviscerator',
+        fun: 'Eviscerator',
+        kind: 'ballkills',
+        title: 'Defeat 50,000 Balls',
+        targetWave: 0,
+        target: 50000,
+        rewardText: '50 Gold • Amber Background Theme',
+        moneyReward: 0,
+        goldReward: 50,
+        spReward: 0,
+        titleName: '',
+        themeReward: 'amber',
+      },
+      {
+        id: 'reduced_to_atoms',
+        fun: 'Reduced to Atoms',
+        kind: 'laserdmg',
+        title: 'Deal 2,500,000 Damage With Lasers',
+        targetWave: 0,
+        target: 2500000,
+        rewardText: '100 Gold • Cinder Background Theme',
+        moneyReward: 0,
+        goldReward: 100,
+        spReward: 0,
+        titleName: '',
+        themeReward: 'cinder',
+      },
+      {
+        id: 'rough_night',
+        fun: 'Twas a Rough Night',
+        kind: 'bossall',
+        title: 'Defeat Every Type of Boss',
+        targetWave: 0,
+        target: 20,
+        rewardText: '3 SP • Garnet Background Theme',
+        moneyReward: 0,
+        goldReward: 0,
+        spReward: 3,
+        titleName: '',
+        themeReward: 'garnet',
+      },
+      {
         id: 'achievement_collector',
+        fun: 'Perfectionist',
         kind: 'collector',
         title: 'Achievement Collector',
         targetWave: 0,
@@ -3065,7 +3256,7 @@
       },
     ];
 
-    const ALL_THEMES = ['cream', 'slate', 'cinder', 'garnet', 'celadon'];
+    const ALL_THEMES = ['cream', 'slate', 'celadon'];
 
     function markCurrentTheme() {
       const cur = document.documentElement.getAttribute('data-theme');
@@ -3083,7 +3274,20 @@
       return ALL_BRICK_TYPES.filter((t) => countBricksByType(t) > 0).length;
     }
 
+    function getRunCompletedWave() {
+      return Math.max(0, waveActive ? wave - 1 : wave);
+    }
+
     function getAchievementProgress(ach) {
+      if (ach.kind === 'laserdmg') {
+        return { cur: achFlags.laserDmg ? ach.target : Math.min(laserDamageDealt, ach.target), target: ach.target, desc: 'Deal damage with lasers' };
+      }
+      if (ach.kind === 'ballkills') {
+        return { cur: Math.min(ballsDefeated, ach.target), target: ach.target, desc: 'Defeat balls' };
+      }
+      if (ach.kind === 'bossall') {
+        return { cur: Math.min(Object.keys(bossTypesDefeated).length, ach.target), target: ach.target, desc: 'Defeat each boss type' };
+      }
       if (ach.kind === 'boss') {
         return { cur: Math.min(bossesDefeated, ach.targetBosses), target: ach.targetBosses, desc: 'Defeat any boss' };
       }
@@ -3106,6 +3310,9 @@
     }
 
     function isAchievementUnlocked(ach) {
+      if (ach.kind === 'laserdmg') return Boolean(achFlags.laserDmg) || laserDamageDealt >= ach.target;
+      if (ach.kind === 'ballkills') return Boolean(achFlags.ballKills) || ballsDefeated >= ach.target;
+      if (ach.kind === 'bossall') return Object.keys(bossTypesDefeated).length >= ach.target;
       if (ach.kind === 'boss') return bossesDefeated >= ach.targetBosses;
       if (ach.kind === 'collector') return ACHIEVEMENTS.every((a) => a.kind === 'collector' || claimedAchievements[a.id]);
       if (ach.kind === 'themes') return Boolean(achFlags.allThemes);
@@ -3501,12 +3708,211 @@
           tone({ type: 'sine', f0: 880, dur: 0.09, vol: 0.08 });
           tone({ type: 'sine', f0: 1318.5, dur: 0.16, vol: 0.08, t0: 0.06 });
         },
+        laser(x) {
+          if (!ready('laser', 120)) return;
+          const pan = panFromX(x || ARENA_W / 2);
+          tone({ type: 'sawtooth', f0: 1500, f1: 380, dur: 0.16, vol: 0.045, lp: 3200, pan });
+          tone({ type: 'sine', f0: 2200, f1: 700, dur: 0.1, vol: 0.03, pan });
+        },
+      };
+    })();
+
+
+    // ---------- Background Music (peaceful, synthesized with Web Audio) ----------
+    const Music = (() => {
+      const VOL_KEY = 'idle_breakin_music_volume';
+      const LOOKAHEAD = 2.5;
+      const TICK_MS = 400;
+      const CHORD_LEN = 6;
+      const STEP_LEN = 0.75;
+      let ac = null;
+      let master = null;
+      let delayIn = null;
+      let volume = 0.4;
+      let timer = null;
+      let nextChordTime = 0;
+      let chordIdx = 0;
+      let lastArp = 2;
+
+      try {
+        const v = parseFloat(localStorage.getItem(VOL_KEY));
+        if (Number.isFinite(v)) volume = Math.max(0, Math.min(1, v));
+      } catch (e) {}
+
+      const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+      function hz(name) {
+        const m = /^([A-G])(#|b)?(\d)$/.exec(name);
+        const midi = 12 * (parseInt(m[3], 10) + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+      const PROG = [
+        { bass: 'C2', pad: ['E3', 'G3', 'B3', 'D4'], arp: ['C4', 'E4', 'G4', 'B4', 'D5', 'E5'] },
+        { bass: 'A1', pad: ['E3', 'G3', 'C4', 'E4'], arp: ['A3', 'C4', 'E4', 'G4', 'A4', 'C5'] },
+        { bass: 'F2', pad: ['A3', 'C4', 'E4', 'G4'], arp: ['A3', 'C4', 'E4', 'F4', 'A4', 'C5'] },
+        { bass: 'G1', pad: ['D3', 'G3', 'B3', 'E4'], arp: ['G3', 'B3', 'D4', 'E4', 'G4', 'B4'] },
+        { bass: 'C2', pad: ['E3', 'G3', 'B3', 'D4'], arp: ['C4', 'E4', 'G4', 'B4', 'D5', 'G5'] },
+        { bass: 'E2', pad: ['G3', 'B3', 'D4', 'G4'], arp: ['E4', 'G4', 'B4', 'D5', 'E5', 'G5'] },
+        { bass: 'F2', pad: ['A3', 'C4', 'E4', 'G4'], arp: ['A3', 'C4', 'E4', 'F4', 'A4', 'C5'] },
+        { bass: 'G1', pad: ['D3', 'A3', 'B3', 'D4'], arp: ['D4', 'G4', 'A4', 'B4', 'D5', 'G5'] },
+      ].map((c) => ({
+        bass: hz(c.bass),
+        pad: c.pad.map(hz),
+        arp: c.arp.map(hz),
+      }));
+
+      function isOn() {
+        return volume > 0 && (typeof SFX === 'undefined' || SFX.isEnabled());
+      }
+
+      function applyGain() {
+        if (!ac || !master) return;
+        const target = isOn() ? volume * 0.7 : 0;
+        master.gain.setTargetAtTime(target, ac.currentTime, 0.08);
+      }
+
+      function init() {
+        if (ac) {
+          if (ac.state === 'suspended') ac.resume().then(tick).catch(() => {});
+          return;
+        }
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return;
+        try { ac = new Ctor(); } catch (e) { ac = null; return; }
+
+        master = ac.createGain();
+        master.gain.value = 0;
+        const soften = ac.createBiquadFilter();
+        soften.type = 'lowpass';
+        soften.frequency.value = 3200;
+        master.connect(soften);
+        soften.connect(ac.destination);
+
+        // Soft echo for a spacious, dreamy feel
+        delayIn = ac.createGain();
+        const delay = ac.createDelay(2);
+        delay.delayTime.value = 0.6;
+        const fb = ac.createGain();
+        fb.gain.value = 0.42;
+        const fbFilter = ac.createBiquadFilter();
+        fbFilter.type = 'lowpass';
+        fbFilter.frequency.value = 1700;
+        const wet = ac.createGain();
+        wet.gain.value = 0.55;
+        delayIn.connect(delay);
+        delay.connect(fbFilter);
+        fbFilter.connect(fb);
+        fb.connect(delay);
+        fbFilter.connect(wet);
+        wet.connect(master);
+
+        applyGain();
+        timer = setInterval(tick, TICK_MS);
+        if (ac.state === 'suspended') ac.resume().then(tick).catch(() => {});
+        else tick();
+      }
+
+      function padVoice(freq, t0, len) {
+        const attack = 2.0;
+        const release = 2.6;
+        [['sine', -5, 0.03], ['triangle', 5, 0.016]].forEach(([type, cents, vol]) => {
+          const osc = ac.createOscillator();
+          osc.type = type;
+          osc.frequency.value = freq;
+          osc.detune.value = cents;
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol, t0 + attack);
+          g.gain.setValueAtTime(vol, t0 + len - 0.4);
+          g.gain.linearRampToValueAtTime(0.0001, t0 + len + release);
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 1400;
+          osc.connect(g);
+          g.connect(lp);
+          lp.connect(master);
+          osc.start(t0);
+          osc.stop(t0 + len + release + 0.1);
+        });
+      }
+
+      function bassVoice(freq, t0, len) {
+        const osc = ac.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.085, t0 + 0.9);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + len + 0.8);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t0);
+        osc.stop(t0 + len + 1);
+      }
+
+      function pluck(freq, t0, vol, decay) {
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+        g.connect(master);
+        g.connect(delayIn);
+        [[1, 1], [2, 0.18]].forEach(([mult, amp]) => {
+          const osc = ac.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = freq * mult;
+          const og = ac.createGain();
+          og.gain.value = amp;
+          osc.connect(og);
+          og.connect(g);
+          osc.start(t0);
+          osc.stop(t0 + decay + 0.05);
+        });
+      }
+
+      function scheduleChord(chord, t0) {
+        chord.pad.forEach((f) => padVoice(f, t0, CHORD_LEN));
+        bassVoice(chord.bass, t0, CHORD_LEN);
+
+        // Gentle wandering arpeggio with plenty of rests
+        const steps = Math.floor(CHORD_LEN / STEP_LEN);
+        for (let i = 0; i < steps; i++) {
+          if (i > 0 && Math.random() < 0.3) continue;
+          const move = Math.floor(Math.random() * 3) - 1;
+          lastArp = Math.max(0, Math.min(chord.arp.length - 1, lastArp + move + (Math.random() < 0.15 ? 2 : 0)));
+          pluck(chord.arp[lastArp], t0 + i * STEP_LEN + 0.05, 0.05, 2.4);
+        }
+        // Soft high chime on the chord change
+        pluck(chord.arp[chord.arp.length - 1] * 2, t0 + 0.02, 0.018, 3.2);
+      }
+
+      function tick() {
+        if (!ac || ac.state !== 'running') return;
+        if (!isOn()) { nextChordTime = 0; return; }
+        const now = ac.currentTime;
+        if (nextChordTime < now) nextChordTime = now + 0.1;
+        while (nextChordTime < now + LOOKAHEAD) {
+          scheduleChord(PROG[chordIdx % PROG.length], nextChordTime);
+          nextChordTime += CHORD_LEN;
+          chordIdx++;
+        }
+      }
+
+      return {
+        init,
+        refresh() { applyGain(); tick(); },
+        getVolume() { return volume; },
+        setVolume(v) {
+          volume = Math.max(0, Math.min(1, v));
+          try { localStorage.setItem(VOL_KEY, String(volume)); } catch (e) {}
+          applyGain();
+          tick();
+        },
       };
     })();
 
     // Browsers only allow audio after a user gesture, so start it on the first one.
     ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
-      document.addEventListener(evt, () => SFX.init(), { capture: true, passive: true });
+      document.addEventListener(evt, () => { SFX.init(); Music.init(); }, { capture: true, passive: true });
     });
 
     // UI sounds (capture phase so we see a button's state before its own handler changes it).
@@ -3587,7 +3993,8 @@
     let claimedAchievements = {};
     let selectedTitleId = null; // null = auto (highest earned)
     let themesUsed = {};
-    let achFlags = { allThemes: false, allBricks: false, allSkills: false };
+    let achFlags = { allThemes: false, allBricks: false, allSkills: false, ballKills: false, laserDmg: false };
+    let ballsDefeated = 0;             // lifetime balls defeated (Eviscerator)
     let gameReady = false;
 
     // Cheat Menu State
@@ -3666,6 +4073,29 @@
     let prestigeAllMoneyLevel = 0;
     let prestigeDmgLevel = 0;
     let prestigeFirerateLevel = 0;
+
+    // VAUS Lasers (prestige unlock) + Laser Damage (money upgrade)
+    const LASER_PRESTIGE_COSTS = [20, 40];
+    const LASER_MAX_OWNED = LASER_PRESTIGE_COSTS.length;
+    const LASER_MAX_UPGRADES = 99;   // 50 + 99*50 = 5,000 damage
+    const LASER_BASE_DMG = 50;
+    const LASER_DMG_STEP = 50;
+    const LASER_FIRE_INTERVAL = 1.5;   // seconds between shots
+    const LASER_MOVE_SPEED = 110;      // px/s patrolling up and down the wall (never stops)
+    const LASER_BEAM_TIME = 0.16;      // total life of a beam flash
+    const LASER_SWEEP_TIME = 0.055;    // how fast the beam head crosses the arena
+    const LASER_BEAM_THICK = 16;       // beam thickness (px); the hitbox matches it exactly
+    const LASER_BASE_W = 18;           // laser base size (px)
+    const LASER_BASE_H = 72;
+    let lasersOwned = 0;
+    let laserDamageUpgrades = 0;
+    let lasers = [];
+    let laserDamageDealt = 0;          // lifetime laser damage (Eviscerator)
+    let laserOnlyRun = true;           // true while this run has only used lasers (Reduced to Atoms)
+    let bossTypesDefeated = {};        // boss roster indices ever defeated (Twas a Rough Night)
+    let luckyLastSpawnMs = -1e9;       // power-up block spawn cooldown
+    let luckyPending = false;
+    const LUCKY_MIN_GAP_MS = 15000;
 
     const normalColors = ['#d9483b', '#e68a1e', '#2a8c82', '#7a49b8', '#c9428c', '#2574a9'];
 
@@ -4050,6 +4480,10 @@
       return cannonDamage * getPrestigeDamageMultiplier() * getCannonSkillDamageMultiplier();
     }
 
+    function getBbpPerBlackBall() {
+      return BBP_PER_BLACK_BALL + Math.floor(Math.max(0, wave) / 1000);
+    }
+
     function getGoldRewardPerGoldenKill() {
       const baseGold = 1 + Math.floor(Math.max(0, wave) / 100);
       const mult = gold2xCharges > 0 ? 2 : 1;
@@ -4070,6 +4504,23 @@
 
     function prestigeFirerateCost() {
       return 5 * Math.pow(2, prestigeFirerateLevel);
+    }
+
+    function prestigeLaserCost() {
+      return LASER_PRESTIGE_COSTS[Math.min(lasersOwned, LASER_MAX_OWNED - 1)];
+    }
+
+    function getLaserBaseDamage() {
+      return LASER_BASE_DMG + LASER_DMG_STEP * laserDamageUpgrades;
+    }
+
+    function getLaserDamage() {
+      return getLaserBaseDamage() * getPrestigeDamageMultiplier();
+    }
+
+    // Cost = 2000 * 1.1^(n-1), where n is the upgrade number being bought
+    function laserUpgradeCost() {
+      return Math.round(2000 * Math.pow(1.1, laserDamageUpgrades));
     }
 
     // ---------- Save / Load ----------
@@ -4150,6 +4601,12 @@
           prestigeAllMoneyLevel,
           prestigeDmgLevel,
           prestigeFirerateLevel,
+          lasersOwned,
+          laserDamageUpgrades,
+          laserDamageDealt,
+          laserOnlyRun,
+          ballsDefeated,
+          bossTypesDefeated: Object.keys(bossTypesDefeated).map(Number),
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (err) {
@@ -4330,7 +4787,8 @@
         }
         themesUsed = Object.assign(loadedThemes, themesUsed);
         const lf = d.achFlags && typeof d.achFlags === 'object' ? d.achFlags : {};
-        achFlags = { allThemes: Boolean(lf.allThemes), allBricks: Boolean(lf.allBricks), allSkills: Boolean(lf.allSkills) };
+        achFlags = { allThemes: Boolean(lf.allThemes), allBricks: Boolean(lf.allBricks), allSkills: Boolean(lf.allSkills), ballKills: Boolean(lf.ballKills), laserDmg: Boolean(lf.laserDmg) };
+        ballsDefeated = Number.isFinite(d.ballsDefeated) ? Math.max(0, Math.floor(d.ballsDefeated)) : 0;
 
         powerupPurchases = Number.isFinite(d.powerupPurchases) ? Math.max(0, Math.floor(d.powerupPurchases)) : 0;
         gold2xCharges = Number.isFinite(d.gold2xCharges) ? Math.max(0, Math.floor(d.gold2xCharges)) : 0;
@@ -4355,6 +4813,17 @@
         prestigeAllMoneyLevel = Number.isFinite(d.prestigeAllMoneyLevel) ? Math.max(0, Math.floor(d.prestigeAllMoneyLevel)) : 0;
         prestigeDmgLevel = Number.isFinite(d.prestigeDmgLevel) ? Math.max(0, Math.floor(d.prestigeDmgLevel)) : 0;
         prestigeFirerateLevel = Number.isFinite(d.prestigeFirerateLevel) ? Math.max(0, Math.floor(d.prestigeFirerateLevel)) : 0;
+        lasersOwned = Number.isFinite(d.lasersOwned) ? Math.max(0, Math.min(LASER_MAX_OWNED, Math.floor(d.lasersOwned))) : 0;
+        laserDamageUpgrades = Number.isFinite(d.laserDamageUpgrades) ? Math.max(0, Math.min(LASER_MAX_UPGRADES, Math.floor(d.laserDamageUpgrades))) : 0;
+        lasers = [];
+        laserDamageDealt = Number.isFinite(d.laserDamageDealt) ? Math.max(0, d.laserDamageDealt) : 0;
+        laserOnlyRun = typeof d.laserOnlyRun === 'boolean' ? d.laserOnlyRun : false;
+        bossTypesDefeated = {};
+        if (Array.isArray(d.bossTypesDefeated)) {
+          for (const i of d.bossTypesDefeated) {
+            if (Number.isInteger(i) && i >= 0 && i < BOSS_ROSTER.length) bossTypesDefeated[i] = true;
+          }
+        }
 
         return true;
       } catch (err) {
@@ -4404,7 +4873,8 @@
       highestCompletedWave = 0;
       claimedAchievements = {};
       selectedTitleId = null;
-      achFlags = { allThemes: false, allBricks: false, allSkills: false };
+      achFlags = { allThemes: false, allBricks: false, allSkills: false, ballKills: false, laserDmg: false };
+      ballsDefeated = 0;
       themesUsed = {};
       themesUsed[document.documentElement.getAttribute('data-theme') || 'cream'] = true;
       refreshThemeOptions();
@@ -4464,6 +4934,12 @@
       prestigeAllMoneyLevel = 0;
       prestigeDmgLevel = 0;
       prestigeFirerateLevel = 0;
+      lasersOwned = 0;
+      laserDamageUpgrades = 0;
+      lasers = [];
+      laserDamageDealt = 0;
+      laserOnlyRun = true;
+      bossTypesDefeated = {};
 
       try {
         localStorage.removeItem(SAVE_KEY);
@@ -4490,6 +4966,48 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) saveGame();
     });
+
+    // ---------- Brick Fun Facts ----------
+    const FUN_FACT_KEY = 'idle_breakin_funfacts';
+    const FUN_FACT_EVERY = 20;
+    const FUN_FACT_SECONDS = 8;
+    const BRICK_FUN_FACTS = [
+      'Sun-dried mud bricks have been used for more than 9,000 years, and the walls of ancient Jericho are among the earliest examples.',
+      'The Ziggurat of Ur, built around 2100 BC, was made from mud bricks and baked-brick facing, and parts of it still stand today.',
+      'After the Great Fire of London in 1666, new laws pushed rebuilding in brick and stone instead of timber to slow future fires.',
+      'Red bricks are red mainly because of iron oxide in the clay. Fire them differently and you can get yellow, cream, or brown.',
+      'Ancient builders mixed straw into mud bricks so they held together and dried without cracking.',
+      'Roman legions stamped their marks on bricks and tiles, which is how archaeologists can trace where a unit was stationed.',
+      'Much of the Great Wall of China you can visit today was rebuilt with fired bricks during the Ming dynasty.',
+      'The Empire State Building is often said to contain around 10 million bricks hidden behind its stone and steel exterior.',
+      'The core of the Taj Mahal is brick, covered over with a skin of white marble.',
+      'The Anaconda Smelter Stack in Montana, finished in 1919, is one of the tallest brick structures ever built at about 585 feet.',
+      'Bricks were one of the first mass-produced building materials. Early brickmakers pressed clay into molds by hand, thousands per day.',
+      'Medieval brickmakers were so careful about size that English kings issued rules about standard brick dimensions as far back as the 1400s.',
+      'A fired clay brick can last for thousands of years. Some Roman brickwork is still standing after nearly two millennia.',
+      'The Pantheon in Rome is famous for its concrete dome, but brick is hidden throughout its walls as a facing and in its arches.',
+    ];
+    const funFactBox = document.getElementById('funFactBox');
+    const funFactText = document.getElementById('funFactText');
+    let funFactsEnabled = true;
+    let funFactTimer = 0;
+    let lastFunFactIdx = -1;
+    try { if (localStorage.getItem(FUN_FACT_KEY) === 'off') funFactsEnabled = false; } catch (e) {}
+
+    function hideFunFact() {
+      funFactTimer = 0;
+      funFactBox.classList.remove('show');
+    }
+
+    function showFunFact() {
+      if (!funFactsEnabled) return;
+      let idx;
+      do { idx = Math.floor(Math.random() * BRICK_FUN_FACTS.length); } while (idx === lastFunFactIdx && BRICK_FUN_FACTS.length > 1);
+      lastFunFactIdx = idx;
+      funFactText.textContent = BRICK_FUN_FACTS[idx];
+      funFactBox.classList.add('show');
+      funFactTimer = FUN_FACT_SECONDS;
+    }
 
     // ---------- Banner ----------
     const bannerEl = document.getElementById('banner');
@@ -4558,6 +5076,12 @@
 
     function spawnLuckyCube() {
       if (luckyCube) return false;
+      if (performance.now() - luckyLastSpawnMs < LUCKY_MIN_GAP_MS) {
+        luckyPending = true; // too soon: spawn as soon as 15s have passed since the last block
+        return false;
+      }
+      luckyLastSpawnMs = performance.now();
+      luckyPending = false;
 
       const size = 56;
       const minX = 80;
@@ -4637,6 +5161,10 @@
           triggerDemonCoreBlast();
         }
         buffsChanged = true;
+      }
+
+      if (luckyPending && !luckyCube && spawnLuckyCube()) {
+        showBanner('Lucky Power-Up Block Spawned!');
       }
 
       if (luckyCube) {
@@ -4911,6 +5439,13 @@
 
     function handleBossDefeated(b, payout) {
       bossesDefeated += 1;
+      if (Number.isInteger(b.bossIndex)) {
+        const had = Object.keys(bossTypesDefeated).length;
+        bossTypesDefeated[b.bossIndex] = true;
+        if (had < BOSS_ROSTER.length && Object.keys(bossTypesDefeated).length >= BOSS_ROSTER.length) {
+          showBanner('Achievement ready to claim: Twas a Rough Night!');
+        }
+      }
       SFX.bossDefeat();
       const def = BOSS_ROSTER[b.bossIndex];
       const name = def ? def.name : 'Boss';
@@ -4981,6 +5516,7 @@
 
     function startWave() {
       wave += 1;
+      if (wave % FUN_FACT_EVERY === 0) showFunFact();
       if (wave > highestWave) highestWave = wave;
       waveActive = true;
 
@@ -5125,10 +5661,43 @@
         }
       }
 
+      // Balls bounce off each other: each one just reverses off the contact normal
+      for (let i = 0; i < balls.length; i++) {
+        const a = balls[i];
+        if (a.dying) continue;
+        for (let j = i + 1; j < balls.length; j++) {
+          const c = balls[j];
+          if (c.dying) continue;
+          let dx = c.x - a.x;
+          let dy = c.y - a.y;
+          const minD = a.r + c.r;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= minD * minD) continue;
+          let dist = Math.sqrt(d2);
+          if (dist < 0.0001) {
+            const ang = Math.random() * Math.PI * 2;
+            dx = Math.cos(ang);
+            dy = Math.sin(ang);
+            dist = 1;
+          }
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const push = (minD - dist) / 2;
+          a.x -= nx * push;
+          a.y -= ny * push;
+          c.x += nx * push;
+          c.y += ny * push;
+          const va = a.vx * nx + a.vy * ny;
+          if (va > 0) { a.vx -= 2 * va * nx; a.vy -= 2 * va * ny; }
+          const vc = c.vx * nx + c.vy * ny;
+          if (vc < 0) { c.vx -= 2 * vc * nx; c.vy -= 2 * vc * ny; }
+        }
+      }
+
       checkBlackBallBrickCollisions();
     }
 
-    function applyDamageToBall(b, amount, sourceBrickType = null) {
+    function applyDamageToBall(b, amount, sourceBrickType = null, isLaser = false) {
       if (b.dying || amount <= 0) return;
       if (sourceBrickType && sourceBrickType !== 'poison' && Array.isArray(b.poisonStacks) && b.poisonStacks.length > 0) {
         let poisonPct = 0;
@@ -5141,6 +5710,9 @@
       }
       if (sourceBrickType) SFX.hit(sourceBrickType);
       const actualDmg = Math.min(Math.max(0, b.clicksLeft), amount);
+      if (isLaser) {
+        laserDamageDealt += actualDmg;
+      }
       if (sourceBrickType && Object.prototype.hasOwnProperty.call(brickDamageStats, sourceBrickType)) {
         brickDamageStats[sourceBrickType] += actualDmg;
       }
@@ -5148,13 +5720,19 @@
       b.clicksLeft -= amount;
       if (b.clicksLeft <= 0) {
         const wasBoss = Boolean(b.isBoss);
+        ballsDefeated += 1;
+        if (!achFlags.ballKills && ballsDefeated >= 50000) {
+          achFlags.ballKills = true;
+          showBanner('Achievement ready to claim: Eviscerator!');
+        }
         const basePayout = wasBoss ? 2500 : (b.noPayout ? 0 : Math.max(1, Math.floor(b.maxHp / 2)));
         awardMoney(basePayout, false);
 
         if (b.isBlack) {
-          bbp += BBP_PER_BLACK_BALL;
+          const bbpGain = getBbpPerBlackBall();
+          bbp += bbpGain;
           saveGame();
-          showBanner('Black Ball Defeated! +' + BBP_PER_BLACK_BALL + ' BBP');
+          showBanner('Black Ball Defeated! +' + bbpGain + ' BBP');
           SFX.blackBall();
         } else if (b.isGolden) {
           SFX.golden();
@@ -5522,6 +6100,8 @@
       money = 0;
       moneyRemainder = 0;
       damagePerClick = 1;
+      laserDamageUpgrades = 0; // laser damage resets like click damage; owned lasers are kept
+      laserOnlyRun = true;     // a fresh run can try "Reduced to Atoms" again
       wave = 0;
       waveActive = false;
       bricks = [];
@@ -5530,6 +6110,7 @@
       pendingPlasmaBlasts = [];
       balls = [];
       luckyCube = null;
+      luckyPending = false;
 
       powerupPurchases = 0;
       gold2xCharges = 0;
@@ -7160,13 +7741,14 @@
         rewardParts.push('Title: ' + ach.titleName);
       }
       if (ach.themeReward) {
-        rewardParts.push('Gold Theme unlocked');
+        const tdef = THEME_DEFS.find((t) => t.id === ach.themeReward);
+        rewardParts.push((tdef ? tdef.name : 'New') + ' Theme unlocked');
         refreshThemeOptions();
       }
 
       saveGame();
       updateHud(true);
-      showBanner('Claimed ' + ach.title + '! (' + rewardParts.join(', ') + ')');
+      showBanner('Claimed ' + (ach.fun || ach.title) + '! (' + rewardParts.join(', ') + ')');
     }
 
     function renderAchievementsTab() {
@@ -7191,8 +7773,8 @@
         const body = document.createElement('div');
         body.className = 'achievement-body';
         body.innerHTML =
-          '<strong>' + ach.title + '</strong>' +
-          '<div>' + prog.desc + '</div>' +
+          '<strong>' + (ach.fun || ach.title) + '</strong>' +
+          '<div>' + ach.title + '</div>' +
           '<div class="achievement-reward">Reward: ' + ach.rewardText + '</div>' +
           '<div class="achievement-progress">Progress: ' + formatCompactNumber(clampedProg) + ' / ' + progTarget.toLocaleString() + '</div>';
 
@@ -7219,12 +7801,7 @@
 
         card.appendChild(body);
         card.appendChild(actionBtn);
-        if (ach.kind === 'collector') {
-          card.style.width = 'min(240px, 100%)';
-          collectorRow.appendChild(card);
-        } else {
-          achievementsGrid.appendChild(card);
-        }
+        achievementsGrid.appendChild(card);
       }
     }
 
@@ -7445,7 +8022,7 @@
           }
           pendingImport = {
             save,
-            theme: parsed && ['slate', 'cinder', 'garnet', 'celadon', 'gold'].includes(parsed.theme) ? parsed.theme : null,
+            theme: parsed && ['slate', 'cinder', 'garnet', 'celadon', 'amber', 'gold'].includes(parsed.theme) ? parsed.theme : null,
             cheatsUsed: Boolean(parsed && parsed.cheatsUsed),
           };
           confirmImportBtn.style.display = 'inline-block';
@@ -7485,7 +8062,7 @@
     const themeSelect = document.getElementById('themeSelect');
 
     function applyTheme(name) {
-      const theme = ['slate', 'cinder', 'garnet', 'celadon', 'gold'].includes(name) ? name : 'cream';
+      const theme = ['slate', 'cinder', 'garnet', 'celadon', 'amber', 'gold'].includes(name) ? name : 'cream';
       document.documentElement.setAttribute('data-theme', theme);
       themesUsed[theme] = true;
       try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
@@ -7515,22 +8092,46 @@
       saveGame();
     });
 
+    const THEME_DEFS = [
+      { id: 'cream', name: 'Cream' },
+      { id: 'slate', name: 'Slate' },
+      { id: 'cinder', name: 'Cinder', ach: 'reduced_to_atoms' },
+      { id: 'garnet', name: 'Garnet', ach: 'rough_night' },
+      { id: 'celadon', name: 'Celadon' },
+      { id: 'amber', name: 'Amber', ach: 'eviscerator' },
+      { id: 'gold', name: 'Gold', ach: 'achievement_collector' },
+    ];
+
+    function isThemeUnlocked(id) {
+      const d = THEME_DEFS.find((t) => t.id === id);
+      return Boolean(d) && (!d.ach || Boolean(claimedAchievements[d.ach]));
+    }
+
     function refreshThemeOptions() {
-      const hasGold = Boolean(claimedAchievements.achievement_collector);
-      const goldOpt = Array.from(themeSelect.options).find((o) => o.value === 'gold');
-      if (hasGold && !goldOpt) {
-        const opt = document.createElement('option');
-        opt.value = 'gold';
-        opt.textContent = 'Gold';
-        themeSelect.appendChild(opt);
-      } else if (!hasGold && goldOpt) {
-        goldOpt.remove();
+      const cur = document.documentElement.getAttribute('data-theme') || 'cream';
+      const want = THEME_DEFS.filter((t) => isThemeUnlocked(t.id));
+      const key = want.map((t) => t.id).join(',');
+      if (themeSelect.dataset.opts !== key) {
+        themeSelect.innerHTML = '';
+        for (const t of want) {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.name;
+          themeSelect.appendChild(opt);
+        }
+        themeSelect.dataset.opts = key;
       }
-      if (!hasGold && document.documentElement.getAttribute('data-theme') === 'gold') {
-        applyTheme('cream');
-      }
+      if (!isThemeUnlocked(cur)) applyTheme('cream');
       themeSelect.value = document.documentElement.getAttribute('data-theme') || 'cream';
     }
+
+    const funFactSelect = document.getElementById('funFactSelect');
+    funFactSelect.value = funFactsEnabled ? 'on' : 'off';
+    funFactSelect.addEventListener('change', () => {
+      funFactsEnabled = funFactSelect.value === 'on';
+      try { localStorage.setItem(FUN_FACT_KEY, funFactsEnabled ? 'on' : 'off'); } catch (e) {}
+      if (!funFactsEnabled) hideFunFact();
+    });
 
     themeSelect.addEventListener('change', () => {
       SFX.paper();
@@ -7543,9 +8144,17 @@
     const volumeSlider = document.getElementById('volumeSlider');
     soundSelect.value = SFX.isEnabled() ? 'on' : 'off';
     volumeSlider.value = String(Math.round(SFX.getVolume() * 100));
+    const musicVolumeSlider = document.getElementById('musicVolumeSlider');
+    musicVolumeSlider.value = String(Math.round(Music.getVolume() * 100));
+    musicVolumeSlider.addEventListener('input', () => {
+      Music.init();
+      Music.setVolume(parseInt(musicVolumeSlider.value, 10) / 100);
+    });
     soundSelect.addEventListener('change', () => {
       SFX.setEnabled(soundSelect.value === 'on');
       SFX.init();
+      Music.init();
+      Music.refresh();
       if (SFX.isEnabled()) SFX.buy();
     });
     volumeSlider.addEventListener('input', () => {
@@ -7565,13 +8174,21 @@
     const cheatsSubMenu = document.getElementById('cheatsSubMenu');
     const usernameInput = document.getElementById('usernameInput');
 
+    const settingsTabLog = document.getElementById('settingsTabLog');
+    const settingsTabLogBtn = document.getElementById('settingsTabLogBtn');
+
     function setSettingsTab(name) {
       const isData = name === 'data';
-      settingsTabAppearance.style.display = isData ? 'none' : 'block';
+      const isLog = name === 'log';
+      const isAppearance = !isData && !isLog;
+      settingsTabAppearance.style.display = isAppearance ? 'block' : 'none';
       settingsTabData.style.display = isData ? 'block' : 'none';
-      settingsTabAppearanceBtn.classList.toggle('active', !isData);
+      settingsTabLog.style.display = isLog ? 'block' : 'none';
+      settingsTabAppearanceBtn.classList.toggle('active', isAppearance);
       settingsTabDataBtn.classList.toggle('active', isData);
+      settingsTabLogBtn.classList.toggle('active', isLog);
     }
+    settingsTabLogBtn.addEventListener('click', () => setSettingsTab('log'));
     settingsTabAppearanceBtn.addEventListener('click', () => setSettingsTab('appearance'));
     settingsTabDataBtn.addEventListener('click', () => setSettingsTab('data'));
     cheatsToggleBtn.addEventListener('click', () => {
@@ -7789,6 +8406,14 @@
     const prestigeFirerateText = document.getElementById('prestigeFirerateText');
     const prestigeFirerateLevelEl = document.getElementById('prestigeFirerateLevel');
     const buyPrestigeFirerate = document.getElementById('buyPrestigeFirerate');
+
+    const prestigeLaserText = document.getElementById('prestigeLaserText');
+    const prestigeLaserLevelEl = document.getElementById('prestigeLaserLevel');
+    const buyPrestigeLasers = document.getElementById('buyPrestigeLasers');
+    const laserDmgCol = document.getElementById('laserDmgCol');
+    const shopLaserDmg = document.getElementById('shopLaserDmg');
+    const buyLaserDmg = document.getElementById('buyLaserDmg');
+    const noteLaserDmg = document.getElementById('noteLaserDmg');
 
     function clickUpgradeCost() {
       return Math.round(6 * Math.pow(1.45, damagePerClick - 1));
@@ -8207,6 +8832,30 @@
         nextCdPct + '% CD • ' + formatCompactNumber(frCost) + ' GOLD'
       );
 
+      // VAUS Lasers (prestige) + Laser Damage (shop)
+      prestigeLaserLevelEl.textContent = 'Owned ' + lasersOwned + ' / ' + LASER_MAX_OWNED;
+      prestigeLaserText.textContent = lasersOwned === 0
+        ? 'Wall lasers fire every ' + LASER_FIRE_INTERVAL + 's'
+        : lasersOwned + (lasersOwned === 1 ? ' laser' : ' lasers') + ' • ' + formatCompactNumber(getLaserDamage()) + ' dmg / ' + LASER_FIRE_INTERVAL + 's';
+      if (lasersOwned >= LASER_MAX_OWNED) {
+        markBoxSoldOut(buyPrestigeLasers, 'MAXED');
+      } else {
+        const lCost = prestigeLaserCost();
+        styleActionButton(buyPrestigeLasers, gold >= lCost, formatCompactNumber(lCost) + ' GOLD');
+      }
+
+      laserDmgCol.style.display = lasersOwned > 0 ? '' : 'none';
+      shopLaserDmg.textContent = formatCompactNumber(getLaserDamage());
+      if (laserDamageUpgrades >= LASER_MAX_UPGRADES) {
+        markBoxSoldOut(buyLaserDmg, 'MAX');
+      } else {
+        const ldCost = laserUpgradeCost();
+        styleActionButton(buyLaserDmg, money >= ldCost, 'Buy ($' + formatCompactNumber(ldCost) + ')');
+      }
+      noteLaserDmg.textContent =
+        'Base +' + LASER_DMG_STEP + ' • Prestige: ' + formatCompactNumber(getPrestigeDamageMultiplier()) + 'x • ' +
+        laserDamageUpgrades + '/' + LASER_MAX_UPGRADES;
+
       document.getElementById('powerupStatsText').textContent =
         'Lucky Block spawns every 15 levels (max 1 at a time; 8s solid + 2s fade) • Wave ' +
         getCurrentWaveNumber() +
@@ -8580,6 +9229,28 @@
       updateHud(true);
     }
     buyPrestigeFirerate.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPrestigeFirerate(); });
+
+    function handleBuyPrestigeLasers() {
+      if (lasersOwned >= LASER_MAX_OWNED) return;
+      const cost = prestigeLaserCost();
+      if (gold < cost) return;
+      gold -= cost;
+      lasersOwned += 1;
+      saveGame();
+      updateHud(true);
+    }
+    buyPrestigeLasers.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPrestigeLasers(); });
+
+    function handleBuyLaserDmg() {
+      if (laserDamageUpgrades >= LASER_MAX_UPGRADES) return;
+      const cost = laserUpgradeCost();
+      if (money < cost) return;
+      money -= cost;
+      laserDamageUpgrades += 1;
+      saveGame();
+      updateHud(true);
+    }
+    buyLaserDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyLaserDmg(); });
 
     // ---------- HUD & Buffs ----------
     const activeBuffsBar = document.getElementById('activeBuffsBar');
@@ -9037,6 +9708,249 @@
       }
     }
 
+    // ---------- VAUS Lasers ----------
+    function laserPath(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function laserCenterX(L) {
+      const margin = 5;
+      return L.side === 'left' ? margin + LASER_BASE_W / 2 : canvas.width - margin - LASER_BASE_W / 2;
+    }
+
+    function syncLasers() {
+      while (lasers.length < lasersOwned) {
+        const idx = lasers.length;
+        const { minY, maxY } = getArenaBounds(16);
+        lasers.push({
+          side: idx % 2 === 0 ? 'left' : 'right',
+          y: idx % 2 === 0 ? minY + (maxY - minY) * 0.3 : minY + (maxY - minY) * 0.7,
+          dir: idx % 2 === 0 ? 1 : -1,
+          timer: 0.6 + idx * 0.75,
+          beamTime: 0,
+          hits: [],
+        });
+      }
+      if (lasers.length > lasersOwned) lasers.length = lasersOwned;
+    }
+
+    function fireLaser(L) {
+      const dmg = getLaserDamage();
+      const half = LASER_BEAM_THICK / 2;
+      L.beamTime = LASER_BEAM_TIME;
+      L.hits = [];
+      SFX.laser(laserCenterX(L));
+      // The beam spans the whole arena, so a ball is hit if ANY part of it touches the beam.
+      for (const b of balls) {
+        if (b.dying) continue;
+        if (Math.abs(b.y - L.y) > b.r + half) continue;
+        L.hits.push({ x: b.x, y: b.y });
+        applyDamageToBall(b, dmg, null, true);
+      }
+      if (!achFlags.laserDmg && laserDamageDealt >= 2500000) {
+        achFlags.laserDmg = true;
+        saveGame();
+        showBanner('Achievement ready to claim: Reduced to Atoms!');
+      }
+    }
+
+    function updateLasers(dt) {
+      if (lasers.length !== lasersOwned) syncLasers();
+      if (lasers.length === 0) return;
+      const { minY, maxY } = getArenaBounds(16);
+      for (const L of lasers) {
+        if (L.beamTime > 0) L.beamTime = Math.max(0, L.beamTime - dt);
+        // Patrol up and down the wall as far as the balls can travel (never pauses to shoot)
+        L.y += L.dir * LASER_MOVE_SPEED * dt;
+        if (L.y <= minY) { L.y = minY; L.dir = 1; }
+        else if (L.y >= maxY) { L.y = maxY; L.dir = -1; }
+        L.timer -= dt;
+        if (L.timer <= 0) {
+          if (balls.some((b) => !b.dying)) {
+            fireLaser(L);
+            L.timer = LASER_FIRE_INTERVAL;
+          } else {
+            L.timer = 0.1;
+          }
+        }
+      }
+    }
+
+    function drawLaserBeam(L, cx, left) {
+      const t = LASER_BEAM_THICK;
+      const life = L.beamTime / LASER_BEAM_TIME;           // 1 -> 0
+      const alpha = Math.min(1, life * 1.7);
+      const head = Math.min(1, (LASER_BEAM_TIME - L.beamTime) / LASER_SWEEP_TIME);
+      const tip = left ? cx + LASER_BASE_W / 2 + 2 : cx - LASER_BASE_W / 2 - 2;
+      const full = left ? canvas.width - tip : tip;
+      const len = Math.max(1, full * head);
+      const xa = left ? tip : tip - len;
+      const y0 = L.y - t / 2;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Wide soft glow
+      const glow = ctx.createLinearGradient(0, L.y - t * 1.4, 0, L.y + t * 1.4);
+      glow.addColorStop(0, 'rgba(70,150,255,0)');
+      glow.addColorStop(0.5, 'rgba(90,170,255,0.38)');
+      glow.addColorStop(1, 'rgba(70,150,255,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(xa, L.y - t * 1.4, len, t * 2.8);
+
+      // Beam body: dark blue edges, mid blue, bright cyan/white core (matches the reference look)
+      const g = ctx.createLinearGradient(0, y0, 0, y0 + t);
+      g.addColorStop(0.00, 'rgba(210,225,255,0.9)');
+      g.addColorStop(0.10, '#1232b9');
+      g.addColorStop(0.26, '#2a62ee');
+      g.addColorStop(0.42, '#aef4ff');
+      g.addColorStop(0.50, '#ffffff');
+      g.addColorStop(0.58, '#aef4ff');
+      g.addColorStop(0.74, '#2a62ee');
+      g.addColorStop(0.90, '#0b2ab8');
+      g.addColorStop(1.00, 'rgba(210,225,255,0.9)');
+      ctx.shadowColor = 'rgba(80,170,255,0.95)';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = g;
+      ctx.fillRect(xa, y0, len, t);
+      ctx.shadowBlur = 0;
+
+      // Bright head + muzzle flash
+      const hx = left ? xa + len : xa;
+      const hg = ctx.createRadialGradient(hx, L.y, 0, hx, L.y, t * 1.3);
+      hg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      hg.addColorStop(0.4, 'rgba(140,220,255,0.55)');
+      hg.addColorStop(1, 'rgba(80,160,255,0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(hx, L.y, t * 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      const mg = ctx.createRadialGradient(tip, L.y, 0, tip, L.y, t * 1.6);
+      mg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      mg.addColorStop(0.35, 'rgba(120,210,255,0.6)');
+      mg.addColorStop(1, 'rgba(80,160,255,0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(tip, L.y, t * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Impact bursts on every ball the beam struck
+      for (const h of L.hits) {
+        const k = 1 - life;
+        const rg = ctx.createRadialGradient(h.x, L.y, 0, h.x, L.y, 10 + k * 22);
+        rg.addColorStop(0, 'rgba(255,255,255,0.85)');
+        rg.addColorStop(0.5, 'rgba(130,210,255,0.45)');
+        rg.addColorStop(1, 'rgba(80,160,255,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(h.x, L.y, 10 + k * 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawLaserBase(L, cx, left) {
+      const w = LASER_BASE_W;
+      const h = LASER_BASE_H;
+      const x0 = -w / 2;
+      const y0 = -h / 2;
+      const capH = h * 0.27;
+      const firing = L.beamTime > 0 ? L.beamTime / LASER_BEAM_TIME : 0;
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+
+      ctx.save();
+      ctx.translate(cx, L.y);
+      if (!left) ctx.scale(-1, 1);   // emitter always faces into the arena (+x)
+
+      // Emitter nub
+      ctx.fillStyle = '#10187a';
+      ctx.strokeStyle = '#150d08';
+      ctx.lineWidth = 1.2;
+      laserPath(w / 2 - 2, -6, 6, 12, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Main body with soft shadow
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetX = left ? 2 : -2;
+      const steel = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+      steel.addColorStop(0, '#50545b');
+      steel.addColorStop(0.3, '#d3d6db');
+      steel.addColorStop(0.6, '#8f949b');
+      steel.addColorStop(1, '#383b41');
+      ctx.fillStyle = steel;
+      laserPath(x0, y0, w, h, 4);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#1d120a';
+      ctx.stroke();
+
+      // Orange end caps
+      const orange = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+      orange.addColorStop(0, '#8a3503');
+      orange.addColorStop(0.3, '#ffa04a');
+      orange.addColorStop(0.55, '#ff6a0a');
+      orange.addColorStop(1, '#a8420a');
+      ctx.fillStyle = orange;
+      laserPath(x0, y0, w, capH, 4);
+      ctx.fill();
+      ctx.stroke();
+      laserPath(x0, y0 + h - capH, w, capH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Highlight strip down the left edge of the steel
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(x0 + 3, y0 + capH + 2, 2, h - capH * 2 - 4);
+
+      // Emitter window with glowing core
+      const wx = x0 + 3;
+      const ww = w - 6;
+      const wh = h * 0.3;
+      const wy = -wh / 2;
+      const win = ctx.createLinearGradient(0, wy, 0, wy + wh);
+      win.addColorStop(0, '#0a1366');
+      win.addColorStop(0.5, '#1a3bdc');
+      win.addColorStop(1, '#0a1366');
+      ctx.fillStyle = win;
+      laserPath(wx, wy, ww, wh, 3);
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#05083a';
+      ctx.stroke();
+      const coreR = 5 + pulse * 1.5 + firing * 6;
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR);
+      cg.addColorStop(0, 'rgba(255,255,255,' + (0.85 + firing * 0.15).toFixed(2) + ')');
+      cg.addColorStop(0.45, 'rgba(120,225,255,' + (0.55 + firing * 0.4).toFixed(2) + ')');
+      cg.addColorStop(1, 'rgba(60,140,255,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLasers() {
+      if (lasers.length === 0) return;
+      for (const L of lasers) {
+        const left = L.side === 'left';
+        const cx = laserCenterX(L);
+        if (L.beamTime > 0) drawLaserBeam(L, cx, left);
+        drawLaserBase(L, cx, left);
+      }
+    }
+
     // ---------- Main Loop ----------
     let lastTime = performance.now();
     let hudRefreshAccum = 0;
@@ -9048,12 +9962,18 @@
 
       applyInfiniteCheats();
 
+      if (funFactTimer > 0) {
+        funFactTimer -= rawDt;
+        if (funFactTimer <= 0) funFactBox.classList.remove('show');
+      }
+
       if (bannerTimer > 0) {
         bannerTimer -= rawDt;
         if (bannerTimer <= 0) bannerEl.style.opacity = '0';
       }
 
       updateBalls(dt);
+      updateLasers(dt);
       updatePowerups(dt);
       updatePendingPlasmaBlasts(dt);
 
@@ -9297,6 +10217,7 @@
 
       drawLuckyCube();
       drawBricks();
+      drawLasers();
 
       if (waveActive && aliveCount === 0) {
         completeWave();
