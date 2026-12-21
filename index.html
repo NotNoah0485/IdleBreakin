@@ -2368,23 +2368,23 @@
     const BRICK_W = 74;
     const BRICK_H = 42;
     const BOTTOM_CLEARANCE = 96;
-    const BULLET_SPEED = 620;
-    const PLASMA_SPEED = 490;
-    const SNIPER_SPEED = 860;
+    const BULLET_SPEED = 600;
+    const PLASMA_SPEED = 350;
+    const SNIPER_SPEED = 900;
     const PLASMA_FIRE_RATE = 1.50;
     const PLASMA_DOUBLE_BLAST_DELAY = 0.50;
     const PLASMA_RANGE_UPGRADES_MAX = 5;
     const SNIPER_RATE_UPGRADES_MAX = 8;
-    const SCATTER_SPEED = 560;
+    const SCATTER_SPEED = 500;
     const SCATTER_FIRE_RATE = 1.15;
     const SCATTER_CLUSTER_BASE = 2;
     const SCATTER_CLUSTER_UPGRADES_MAX = 5;
     const CANNON_FIRE_RATE = 4.00;
     const CANNON_MIN_FIRE_RATE = 1.50;
-    const CANNON_BASE_SPEED = 420;
+    const CANNON_BASE_SPEED = 750;
     const CANNON_SPEED_UPGRADES_MAX = 8;
     const CANNON_LIFE_SECONDS = 3.0;
-    const POISON_SPEED = 520;
+    const POISON_SPEED = 420;
     const POISON_FIRE_RATE = 1.35;
     const POISON_BONUS_UPGRADES_MAX = 5;
     const POISON_STACK_DURATION = 2.0;
@@ -2470,13 +2470,13 @@
 
     // Cannon Brick Skill Tree Constants
     const CANNON_ROOT_COST = 1;
-    const CANNON_ROOT_SPEED_MULT = 1.20; // +20% ball speed
+    const CANNON_ROOT_SPEED_MULT = 1.05; // +20% ball speed
 
     const CANNON_SPEED_PATH_TIERS = [
-      { step: 1, cost: 2, speedMult: 1.40, dmgMult: 1.05, label: 'Ball Speed +40% (Total) & Damage +5%' },
-      { step: 2, cost: 3, speedMult: 1.60, dmgMult: 1.10, label: 'Ball Speed +60% (Total) & Damage +10%' },
-      { step: 3, cost: 4, speedMult: 1.80, dmgMult: 1.15, label: 'Ball Speed +80% (Total) & Damage +15%' },
-      { step: 4, cost: 5, speedMult: 2.00, dmgMult: 1.20, label: 'Ball Speed +100% (Total) & Damage +20%' },
+      { step: 1, cost: 2, speedMult: 1.15, dmgMult: 1.05, label: 'Ball Speed +15% (Total) & Damage +5%' },
+      { step: 2, cost: 3, speedMult: 1.30, dmgMult: 1.10, label: 'Ball Speed +30% (Total) & Damage +10%' },
+      { step: 3, cost: 4, speedMult: 1.50, dmgMult: 1.15, label: 'Ball Speed +50% (Total) & Damage +15%' },
+      { step: 4, cost: 5, speedMult: 1.75, dmgMult: 1.20, label: 'Ball Speed +75% (Total) & Damage +20%' },
     ];
 
     const CANNON_FIRERATE_PATH_TIERS = [
@@ -2508,13 +2508,13 @@
 
     // Power-Up Lucky Block Constants
     const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core'];
-    const POWERUP_CYCLE_SECONDS = 0.25;
-    const POWERUP_SOLID_SECONDS = 8.0;
+    const POWERUP_CYCLE_SECONDS = 0.3;
+    const POWERUP_SOLID_SECONDS = 10.0;
     const POWERUP_FADE_SECONDS = 2.0;
     const POWERUP_TOTAL_LIFETIME = POWERUP_SOLID_SECONDS + POWERUP_FADE_SECONDS;
     const POWERUP_BUFF_DURATION = 30.0;
-    const POWERUP_WAVE_INTERVAL = 15;
-    const POWERUP_BASE_COST = 25000;
+    const POWERUP_WAVE_INTERVAL = 25;
+    const POWERUP_BASE_COST = 20000;
     const POWERUP_COOLDOWN_MS = 10000;
     const POWERUP_COST_MULT = 5;
 
@@ -3347,27 +3347,27 @@
     const BRICK_META = {
       basic: {
         name: 'Basic Brick',
-        desc: 'A reliable starter turret placed along the bottom of the arena that tracks and fires straight at balls.',
+        desc: 'A reliable starter brick, equiped with basic weaponry.',
       },
       plasma: {
         name: 'Plasma Brick',
-        desc: 'Launches slower purple plasma orbs that detonate on impact to damage nearby balls in a splash radius.',
+        desc: 'Launches slow explosive bullets, set to destroy balls in groups.',
       },
       sniper: {
         name: 'Sniper Brick',
-        desc: 'Fires high-velocity precision shots that ricochet onto additional unhit balls.',
+        desc: 'Fires high speed bullets that ricochet to others balls.',
       },
       scatter: {
         name: 'Scatter Brick',
-        desc: 'Fires a fan spread of cluster pellets at once to blanket wide groups of moving balls.',
+        desc: 'Fires a blast a small bullets, dealing wide spread damage.',
       },
       cannon: {
         name: 'Cannon Brick',
-        desc: 'Launches heavy cannonballs that bounce off arena walls for 3 seconds and repeatedly hit balls on contact.',
+        desc: 'Launches heavy cannonballs that bounce off walls and repeatedly hit balls for a short time.',
       },
       poison: {
         name: 'Poison Brick',
-        desc: 'Fires red-and-black toxic orbs that burst on impact and apply a stacking poison: every other brick deals extra % damage to poisoned balls for each stack (including bosses).',
+        desc: 'Fires toxic explosive bullets that inflinct damage increases upon balls.',
       },
     };
 
@@ -6812,14 +6812,14 @@
 
       const rootBody = document.createElement('div');
       rootBody.className = 'skill-node-body';
-      rootBody.innerHTML = '<strong>Start: Ball Speed +20%</strong> <span style="color:var(--muted);">(' + CANNON_ROOT_COST + ' SP)</span>';
+      rootBody.innerHTML = '<strong>Start: Ball Speed +5%</strong> <span style="color:var(--muted);">(' + CANNON_ROOT_COST + ' SP)</span>';
 
       const rootBtn = document.createElement('button');
       rootBtn.type = 'button';
       if (cannonRootUnlocked) {
         rootBtn.className = 'action-btn sold-out';
         rootBtn.disabled = true;
-        rootBtn.textContent = 'Unlocked (+20% Speed)';
+        rootBtn.textContent = 'Unlocked (+5% Speed)';
       } else {
         const canAffordRoot = sp >= CANNON_ROOT_COST;
         rootBtn.className = 'action-btn ' + (canAffordRoot ? 'can-buy' : 'no-buy');
@@ -10249,3 +10249,5 @@
   </script>
 </body>
 </html>
+
+
