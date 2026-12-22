@@ -208,44 +208,207 @@
 
     #hud {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       gap: 8px;
-      align-items: center;
+      align-items: stretch;
       z-index: 2;
       pointer-events: none;
     }
 
-    .hud-left {
+    .hud-group {
       display: flex;
-      gap: 8px;
-      align-items: center;
+      gap: 4px;
+      align-items: stretch;
     }
 
-    .hud-right {
+    .hud-end {
       margin-left: auto;
       display: flex;
       gap: 8px;
+      align-items: stretch;
+    }
+
+    .qb-btn {
+      pointer-events: auto;
+      touch-action: manipulation;
+      width: 56px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    .qb-canvas {
+      width: 100%;
+      max-width: 50px;
+      height: auto;
+      display: block;
+    }
+
+    .qb-icon {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qb-brick {
+      position: relative;
+      width: 34px;
+      height: 22px;
+      margin-top: 6px;
+      border: 2px solid #171717;
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .qb-barrel {
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      width: 7px;
+      height: 13px;
+      margin-left: -3px;
+      background: #22252a;
+      border: 1.5px solid #171717;
+      transform: rotate(-22deg);
+      transform-origin: 50% 100%;
+    }
+
+    .qb-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      border: 1.5px solid #171717;
+    }
+
+    .qb-price {
+      font-size: 10px;
+      font-weight: 900;
+      text-align: center;
+      padding: 2px 0;
+      border-top: 2px solid var(--border);
+      background: #4fc414;
+      color: #10240a;
+    }
+
+    .qb-btn.cant .qb-price {
+      background: #a9b8a4;
+      color: #4b5848;
+    }
+
+    .qb-btn:hover .qb-icon {
+      background: var(--green-hover);
+    }
+
+    .hud-balls {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+      padding: 0 4px;
+      text-transform: uppercase;
+    }
+
+    .hud-level {
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
+      padding: 2px 14px;
+      text-align: center;
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: 11px;
+      line-height: 1.1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hud-level #wave {
+      font-size: 20px;
+      color: var(--bad-text);
+    }
+
+    #hud .hud-btn {
+      display: flex;
       align-items: center;
     }
 
-    #hud .stat {
+    .hud-stats {
       background: var(--panel-cream);
       border: 2px solid var(--border);
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
       box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
+      padding: 3px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 3px 5px;
+      align-items: center;
+      min-width: 150px;
     }
 
-    #hud .stat span {
+    .hud-stats .lbl {
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .hud-stats .bar {
+      border: 1px solid #171717;
+      padding: 1px 6px;
+      text-align: right;
+      font-size: 13px;
       font-weight: 900;
     }
 
-    #money { color: var(--good-text); }
-    #wave { color: var(--bad-text); }
+    #moneyBar { background: #4fc414; color: #10240a; }
+    #bbpBar { background: #111111; color: #ffffff; }
+
+    .hud-icon-btn {
+      pointer-events: auto;
+      touch-action: manipulation;
+      width: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel-cream);
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      padding: 0;
+      color: var(--ink);
+    }
+
+    .hud-icon-btn:hover {
+      background: var(--green-hover);
+    }
+
+    .hud-icon-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    @media (max-width: 720px) {
+      #hud { flex-wrap: wrap; gap: 4px; }
+      .qb-btn { width: 48px; }
+      .hud-stats { min-width: 120px; }
+      .hud-level { padding: 2px 8px; }
+    }
 
     .hud-btn {
       pointer-events: auto;
@@ -269,7 +432,7 @@
     #activeBuffsBar {
       position: absolute;
       left: 10px;
-      top: 52px;
+      top: 76px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -409,7 +572,7 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 7px;
       align-items: start;
     }
@@ -1099,14 +1262,18 @@
 
     .brick-cards-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 8px;
     }
 
+    .brick-cards-grid .brick-skill-card:nth-child(-n+4) { grid-column: span 3; }
+    .brick-cards-grid .brick-skill-card:nth-child(n+5) { grid-column: span 4; }
+
     @media (max-width: 640px) {
-      .brick-cards-grid {
-        grid-template-columns: repeat(2, minmax(130px, 1fr));
-      }
+      .brick-cards-grid { gap: 4px; }
+      .brick-cards-grid .brick-skill-card { padding: 6px 2px; min-width: 0; overflow-wrap: anywhere; }
+      .brick-cards-grid .brick-skill-card-title,
+      .brick-cards-grid .brick-skill-card-sub { font-size: 11px; }
     }
 
     .brick-skill-card {
@@ -1455,7 +1622,7 @@
     #banner {
       position: absolute;
       left: 50%;
-      top: 56px;
+      top: 76px;
       transform: translateX(-50%);
       background: var(--panel-cream);
       border: 2px solid var(--border);
@@ -1474,7 +1641,7 @@
     #funFactBox {
       position: absolute;
       right: 10px;
-      top: 52px;
+      top: 76px;
       transform: translateY(-8px);
       width: min(250px, 30%);
       background: var(--panel-cream);
@@ -1755,7 +1922,7 @@
               <button type="button" class="action-btn no-buy" id="buyPlasmaRange">Buy ($550)</button>
             </div>
 
-            <div class="sub-label">Brick Power (+3)</div>
+            <div class="sub-label">Brick Power (+4)</div>
             <div class="upgrade-box" id="cardPlasmaDmg">
               <div class="upgrade-info">
                 <span>Splash Damage</span>
@@ -1833,7 +2000,7 @@
               <button type="button" class="action-btn no-buy" id="buyScatterCluster">Buy ($2,150)</button>
             </div>
 
-            <div class="sub-label">Scatter Power (+2)</div>
+            <div class="sub-label">Scatter Power (+3)</div>
             <div class="upgrade-box" id="cardScatterDmg">
               <div class="upgrade-info">
                 <span>Pellet Damage</span>
@@ -1902,11 +2069,11 @@
           <div class="note-text" id="notePoisonBrick">1.35s toxic orb.</div>
 
           <div class="sub-block" id="poisonSubcategories">
-            <div class="sub-label">Poison Amp (% Extra Dmg / Stack)</div>
+            <div class="sub-label">% Extra Damage</div>
             <div class="upgrade-box" id="cardPoisonBonus">
               <div class="upgrade-info">
                 <span>Stack (+1%/lv)</span>
-                <strong id="shopPoisonBonus">3%</strong>
+                <strong id="shopPoisonBonus">4%</strong>
               </div>
               <button type="button" class="action-btn no-buy" id="buyPoisonBonus">Buy ($8,000)</button>
             </div>
@@ -1922,6 +2089,45 @@
 
             <button type="button" class="delete-btn" id="deletePoisonBtn">2-Click: Delete x1</button>
             <div class="note-text" id="deletePoisonHint">2 clicks to remove 1.</div>
+          </div>
+        </div>
+
+        <!-- Column 7: Gravity Brick + Sub-Categories -->
+        <div class="col-card">
+          <h3 class="col-title">
+            <span>Gravity (<span id="shopGravityCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="gravity" title="Gravity Brick Info" aria-label="Gravity Brick Info">i</button>
+          </h3>
+          <div class="upgrade-box" id="cardGravityBrick">
+            <div class="upgrade-info">
+              <span>Pull &amp; Slow</span>
+              <strong id="shopGravityOwned">0 Owned</strong>
+            </div>
+            <button type="button" class="action-btn no-buy" id="buyGravityBrick">Buy ($8,250)</button>
+          </div>
+          <div class="note-text" id="noteGravityBrick">2.00s gravity orb.</div>
+
+          <div class="sub-block" id="gravitySubcategories">
+            <div class="sub-label">Pull Range</div>
+            <div class="upgrade-box" id="cardGravityRange">
+              <div class="upgrade-info">
+                <span>Pull Radius</span>
+                <strong id="shopGravityRange">90px</strong>
+              </div>
+              <button type="button" class="action-btn no-buy" id="buyGravityRange">Buy ($5,500)</button>
+            </div>
+
+            <div class="sub-label">Gravity Power (+2)</div>
+            <div class="upgrade-box" id="cardGravityDmg">
+              <div class="upgrade-info">
+                <span>Gravity Damage</span>
+                <strong id="shopGravityDmg">2</strong>
+              </div>
+              <button type="button" class="action-btn no-buy" id="buyGravityDmg">Buy ($4,500)</button>
+            </div>
+
+            <button type="button" class="delete-btn" id="deleteGravityBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deleteGravityHint">2 clicks to remove 1.</div>
           </div>
         </div>
       </div>
@@ -2367,13 +2573,21 @@
     <div id="usernameDisplay"></div>
     <div id="gameStage">
       <div id="hud">
-        <div class="hud-left">
-          <div class="stat">Level: <span id="wave">1</span></div>
-          <div class="stat">Money: <span id="money">$0</span></div>
-        </div>
-        <div class="hud-right">
-          <button type="button" class="hud-btn" id="openShopBtn">Shop</button>
-          <button type="button" class="hud-btn" id="openSettingsBtn">Settings</button>
+        <div class="hud-group" id="quickBuyBar"></div>
+        <div class="hud-balls" id="ballCountBox"><span id="ballCountText">0/12<br>BRICKS</span></div>
+        <div class="hud-level"><span>Level</span><span id="wave">1</span></div>
+        <button type="button" class="hud-btn" id="openShopBtn">Shop</button>
+        <div class="hud-end">
+          <div class="hud-stats">
+            <span class="lbl">$</span><span class="bar" id="moneyBar"><span id="money">$0</span></span>
+            <span class="lbl">BBP</span><span class="bar" id="bbpBar"><span id="bbpHud">0</span></span>
+          </div>
+          <div class="hud-group">
+            <button type="button" class="hud-icon-btn" id="audioToggleBtn" title="Mute / Unmute" aria-label="Mute or unmute"></button>
+            <button type="button" class="hud-icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings">
+              <svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5a.5.5 0 0 0 .6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+            </button>
+          </div>
         </div>
       </div>
       <div id="activeBuffsBar"></div>
@@ -2421,9 +2635,17 @@
     const CANNON_LIFE_SECONDS = 3.0;
     const POISON_SPEED = 420;
     const POISON_FIRE_RATE = 1.35;
-    const POISON_BONUS_UPGRADES_MAX = 5;
+    const POISON_BONUS_UPGRADES_MAX = 8;
     const POISON_STACK_DURATION = 2.0;
     const POISON_SPLASH_RADIUS_PX = 50;
+    const GRAVITY_SPEED = 700;
+    const GRAVITY_FIRE_RATE = 2.0;
+    const GRAVITY_RADIUS_BASE = 90;
+    const GRAVITY_RADIUS_STEP = 10;
+    const GRAVITY_RANGE_UPGRADES_MAX = 6;   // 90px -> 150px
+    const GRAVITY_SLOW_BASE = 0.25;         // base -25% speed
+    const GRAVITY_SLOW_SECONDS = 1.5;       // base slow duration
+    const GRAVITY_PULL_SECONDS = 0.35;
 
     // BBP, SP & Boss Constants
     const BBP_PER_BLACK_BALL = 1;
@@ -2539,7 +2761,26 @@
       { step: 4, cost: 5, reduction: 0.50, splashBonus: 20, label: '-0.50 Firerate & +20px Splash' },
     ];
 
-    const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison'];
+    // Gravity Brick Skill Tree Constants
+    const GRAVITY_ROOT_COST = 1;
+    const GRAVITY_ROOT_SLOW = 0.30; // 30% slow down
+
+    const GRAVITY_SLOW_PATH_TIERS = [
+      { step: 1, cost: 2, slow: 0.40, label: '40% Slow Down' },
+      { step: 2, cost: 3, slow: 0.50, label: '50% Slow Down' },
+      { step: 3, cost: 4, slow: 0.60, label: '60% Slow Down' },
+      { step: 4, cost: 5, slow: 0.70, label: '70% Slow Down' },
+    ];
+
+    const GRAVITY_FIRERATE_PATH_TIERS = [
+      { step: 1, cost: 2, rateMult: 0.95, slowTime: 1.75, label: '-5% Cooldown & Slowdown Lasts 1.75s' },
+      { step: 2, cost: 3, rateMult: 0.90, slowTime: 2.0, label: '-10% Cooldown & Slowdown Lasts 2s' },
+      { step: 3, cost: 4, rateMult: 0.85, slowTime: 2.25, label: '-15% Cooldown & Slowdown Lasts 2.25s' },
+      { step: 4, cost: 5, rateMult: 0.75, slowTime: 2.5, label: '-25% Cooldown & Slowdown Lasts 2.5s' },
+    ];
+
+    const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison', 'gravity'];
+    const SKILL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison', 'gravity']; // bricks that have a skill tree
 
     // Power-Up Lucky Block Constants
     const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core', 'flaming_brick'];
@@ -2814,7 +3055,7 @@
       {
         name: 'Roball', from: 'Robot', hp: 50000000,
         color: '#9aa6b2', aura: 'rgba(154, 166, 178, 0.35)', labelUp: 36,
-        def: { plasma: 3, basic: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, poison: 0.75 },
+        def: { plasma: 3, basic: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, poison: 0.75, gravity: 0.75 },
         defText: '300% Plasma (3x dmg), 25% blocked from everything else', heal: null, abilities: [], abilityText: 'None',
         draw(c, r) {
           c.strokeStyle = '#6b7480'; c.lineWidth = 5; c.lineCap = 'round';
@@ -2990,7 +3231,7 @@
       {
         name: 'Naballean', from: 'Napoleon', hp: 1000000000,
         color: '#e6bf99', aura: 'rgba(28, 43, 90, 0.35)', labelUp: 30,
-        def: { basic: 0.75, plasma: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75 }, defText: '25% blocked from everything except Poison',
+        def: { basic: 0.75, plasma: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, gravity: 0.75 }, defText: '25% blocked from everything except Poison',
         heal: null, abilities: [], abilityText: 'None',
         draw(c, r) {
           c.save();
@@ -3205,7 +3446,7 @@
         kind: 'bricks',
         title: 'Own Every Brick & Use Every Power-Up Once',
         targetWave: 0,
-        target: 11,
+        target: 12,
         rewardText: '5 Gold • Title: Brick Collector',
         moneyReward: 0,
         goldReward: 5,
@@ -3233,7 +3474,7 @@
         kind: 'skills',
         title: 'Max a Skill Path on Every Brick',
         targetWave: 0,
-        target: 6,
+        target: 7,
         rewardText: 'Title: Brick God',
         moneyReward: 0,
         goldReward: 0,
@@ -3308,7 +3549,7 @@
     function getMaxedSkillBrickCount() {
       return [
         basicSkillPathStep, plasmaSkillPathStep, sniperSkillPathStep,
-        scatterSkillPathStep, cannonSkillPathStep, poisonSkillPathStep,
+        scatterSkillPathStep, cannonSkillPathStep, poisonSkillPathStep, gravitySkillPathStep,
       ].filter((s) => s >= 4).length;
     }
 
@@ -3381,7 +3622,7 @@
       if (!hoarderBefore && achFlags.allBricks && allPowerupsUsed()) {
         found.push('Hoarder');
       }
-      if (!achFlags.allSkills && getMaxedSkillBrickCount() >= ALL_BRICK_TYPES.length) {
+      if (!achFlags.allSkills && getMaxedSkillBrickCount() >= SKILL_BRICK_TYPES.length) {
         achFlags.allSkills = true;
         found.push('Max a Skill Path on Every Brick');
       }
@@ -3415,6 +3656,10 @@
       poison: {
         name: 'Poison Brick',
         desc: 'Fires toxic explosive bullets that inflinct damage increases upon balls. Color match: +10% damage to red balls.',
+      },
+      gravity: {
+        name: 'Gravity Brick',
+        desc: 'Fires fast gravity orbs that drag every ball in range toward the point of impact and slow them down for a short time. Color match: +10% damage to pink balls.',
       },
     };
 
@@ -3624,9 +3869,15 @@
           tone({ type: 'sine', f0: 320 * j, f1: 800 * j, dur: 0.13, vol: 0.05, t0: 0.03, pan });
           noise({ dur: 0.06, vol: 0.03, freq: 1100, q: 2, pan });
         },
+        // Warbly downward "whoomp"
+        gravity(pan) {
+          const j = jit(0.05);
+          tone({ type: 'sine', f0: 620 * j, f1: 150 * j, dur: 0.22, vol: 0.14, pan });
+          tone({ type: 'triangle', f0: 310 * j, f1: 90, dur: 0.2, vol: 0.07, t0: 0.02, pan });
+        },
       };
 
-      const hitPitch = { basic: 900, plasma: 400, sniper: 1300, scatter: 1000, cannon: 260, poison: 520 };
+      const hitPitch = { basic: 900, plasma: 400, sniper: 1300, scatter: 1000, cannon: 260, poison: 520, gravity: 330 };
 
       return {
         init,
@@ -4034,6 +4285,10 @@
     let poisonSkillPath = null; // 'time' or 'firerate'
     let poisonSkillPathStep = 0; // 0..4
 
+    let gravityRootUnlocked = false;
+    let gravitySkillPath = null; // 'slow' or 'firerate'
+    let gravitySkillPathStep = 0; // 0..4
+
     let unupgradeSkillArmedUntil = 0;
 
     let balls = [];
@@ -4084,7 +4339,7 @@
     let basicDamageUpgrades = 0;
 
     let plasmaRangeUpgrades = 0;
-    let plasmaDamage = 3;
+    let plasmaDamage = 4;
     let plasmaDamageUpgrades = 0;
 
     let sniperRate = 1.20;
@@ -4094,7 +4349,7 @@
     let sniperDamageUpgrades = 0;
 
     let scatterClusterUpgrades = 0;
-    let scatterDamage = 2;
+    let scatterDamage = 3;
     let scatterDamageUpgrades = 0;
 
     let cannonSpeedUpgrades = 0;
@@ -4105,6 +4360,10 @@
     let poisonDamage = 7;
     let poisonDamageUpgrades = 0;
 
+    let gravityRangeUpgrades = 0;
+    let gravityDamage = 2;
+    let gravityDamageUpgrades = 0;
+
     let brickDamageStats = {
       basic: 0,
       plasma: 0,
@@ -4112,6 +4371,7 @@
       scatter: 0,
       cannon: 0,
       poison: 0,
+      gravity: 0,
     };
 
     let deleteBasicArmedUntil = 0;
@@ -4120,6 +4380,7 @@
     let deleteScatterArmedUntil = 0;
     let deleteCannonArmedUntil = 0;
     let deletePoisonArmedUntil = 0;
+    let deleteGravityArmedUntil = 0;
     let resetStatsArmedUntil = 0;
     let resetStatsClicks = 0;
 
@@ -4176,6 +4437,7 @@
       scatter: 'orange',
       cannon: 'black',
       poison: 'red',
+      gravity: 'pink',
     };
 
     const DEFAULT_TITLE = { id: 'default', title: 'Brick Enthusiast', color: '#8b4513' };
@@ -4406,7 +4668,51 @@
 
     function getPoisonStackPercent() {
       const clamped = Math.max(0, Math.min(POISON_BONUS_UPGRADES_MAX, poisonBonusUpgrades));
-      return 3 + clamped;
+      return 4 + clamped;
+    }
+
+    function getGravityRadiusPx() {
+      const clamped = Math.max(0, Math.min(GRAVITY_RANGE_UPGRADES_MAX, gravityRangeUpgrades));
+      return GRAVITY_RADIUS_BASE + clamped * GRAVITY_RADIUS_STEP;
+    }
+
+    function getEffectiveGravityDamage() {
+      return gravityDamage * getPrestigeDamageMultiplier();
+    }
+
+    function getGravityTier(path) {
+      if (!gravityRootUnlocked || gravitySkillPath !== path || gravitySkillPathStep <= 0) return null;
+      const tiers = path === 'slow' ? GRAVITY_SLOW_PATH_TIERS : GRAVITY_FIRERATE_PATH_TIERS;
+      return tiers[Math.min(tiers.length, gravitySkillPathStep) - 1] || null;
+    }
+
+    function getGravitySlowPct() {
+      if (!gravityRootUnlocked) return GRAVITY_SLOW_BASE;
+      const t = getGravityTier('slow');
+      return t ? t.slow : GRAVITY_ROOT_SLOW;
+    }
+
+    function getGravitySlowSeconds() {
+      const t = getGravityTier('firerate');
+      return t ? t.slowTime : GRAVITY_SLOW_SECONDS;
+    }
+
+    function getGravityRateMult() {
+      const t = getGravityTier('firerate');
+      return t ? t.rateMult : 1;
+    }
+
+    function getGravitySkillSummaryText() {
+      if (!gravityRootUnlocked) return 'Gravity Skill: None';
+      const a = getGravityTier('slow');
+      if (a) return 'Gravity Skill: ' + Math.round(a.slow * 100) + '% Slow Down';
+      const b = getGravityTier('firerate');
+      if (b) return 'Gravity Skill: -' + Math.round((1 - b.rateMult) * 100) + '% CD / ' + b.slowTime + 's Slow';
+      return 'Gravity Skill: 30% Slow Down';
+    }
+
+    function getEffectiveGravityRate() {
+      return GRAVITY_FIRE_RATE * getGravityRateMult() * getPrestigeFirerateMultiplier();
     }
 
     function getEffectivePoisonDamage() {
@@ -4638,6 +4944,9 @@
           poisonRootUnlocked,
           poisonSkillPath,
           poisonSkillPathStep,
+          gravityRootUnlocked,
+          gravitySkillPath,
+          gravitySkillPathStep,
           wave: Math.max(0, wave - 1),
           highestWave: Math.max(highestWave, completedWaveToSave + 1),
           highestCompletedWave: completedWaveToSave,
@@ -4666,6 +4975,9 @@
           poisonBonusUpgrades,
           poisonDamage,
           poisonDamageUpgrades,
+          gravityRangeUpgrades,
+          gravityDamage,
+          gravityDamageUpgrades,
           brickDamageStats,
           powerupPurchases,
           powerupsUsed,
@@ -4788,6 +5100,18 @@
           poisonSkillPathStep = 0;
         }
 
+        gravityRootUnlocked = Boolean(d.gravityRootUnlocked);
+        gravitySkillPath = (d.gravitySkillPath === 'slow' || d.gravitySkillPath === 'firerate') ? d.gravitySkillPath : null;
+        gravitySkillPathStep = Number.isFinite(d.gravitySkillPathStep)
+          ? Math.max(0, Math.min(4, Math.floor(d.gravitySkillPathStep)))
+          : 0;
+        if (!gravityRootUnlocked) {
+          gravitySkillPath = null;
+          gravitySkillPathStep = 0;
+        } else if (!gravitySkillPath) {
+          gravitySkillPathStep = 0;
+        }
+
         basicRateUpgrades = Number.isFinite(d.basicRateUpgrades)
           ? Math.max(0, Math.min(10, Math.floor(d.basicRateUpgrades)))
           : 0;
@@ -4805,7 +5129,7 @@
         plasmaDamageUpgrades = Number.isFinite(d.plasmaDamageUpgrades)
           ? Math.max(0, Math.floor(d.plasmaDamageUpgrades))
           : 0;
-        plasmaDamage = 3 + plasmaDamageUpgrades * 3;
+        plasmaDamage = 4 + plasmaDamageUpgrades * 4;
 
         sniperRateUpgrades = Number.isFinite(d.sniperRateUpgrades)
           ? Math.max(0, Math.min(SNIPER_RATE_UPGRADES_MAX, Math.floor(d.sniperRateUpgrades)))
@@ -4824,7 +5148,7 @@
         scatterDamageUpgrades = Number.isFinite(d.scatterDamageUpgrades)
           ? Math.max(0, Math.floor(d.scatterDamageUpgrades))
           : 0;
-        scatterDamage = 2 + scatterDamageUpgrades * 2;
+        scatterDamage = 3 + scatterDamageUpgrades * 3;
 
         cannonSpeedUpgrades = Number.isFinite(d.cannonSpeedUpgrades)
           ? Math.max(0, Math.min(CANNON_SPEED_UPGRADES_MAX, Math.floor(d.cannonSpeedUpgrades)))
@@ -4843,6 +5167,14 @@
           ? Math.max(0, Math.floor(d.poisonDamageUpgrades))
           : 0;
         poisonDamage = 7 + poisonDamageUpgrades * 7;
+
+        gravityRangeUpgrades = Number.isFinite(d.gravityRangeUpgrades)
+          ? Math.max(0, Math.min(GRAVITY_RANGE_UPGRADES_MAX, Math.floor(d.gravityRangeUpgrades)))
+          : 0;
+        gravityDamageUpgrades = Number.isFinite(d.gravityDamageUpgrades)
+          ? Math.max(0, Math.floor(d.gravityDamageUpgrades))
+          : 0;
+        gravityDamage = 2 + gravityDamageUpgrades * 2;
 
         if (d.brickDamageStats && typeof d.brickDamageStats === 'object') {
           for (const key of Object.keys(brickDamageStats)) {
@@ -4948,6 +5280,9 @@
       poisonRootUnlocked = false;
       poisonSkillPath = null;
       poisonSkillPathStep = 0;
+      gravityRootUnlocked = false;
+      gravitySkillPath = null;
+      gravitySkillPathStep = 0;
       unupgradeSkillArmedUntil = 0;
 
       balls = [];
@@ -4986,7 +5321,7 @@
       basicDamageUpgrades = 0;
 
       plasmaRangeUpgrades = 0;
-      plasmaDamage = 3;
+      plasmaDamage = 4;
       plasmaDamageUpgrades = 0;
 
       sniperRate = 1.20;
@@ -4995,7 +5330,7 @@
       sniperDamageUpgrades = 0;
 
       scatterClusterUpgrades = 0;
-      scatterDamage = 2;
+      scatterDamage = 3;
       scatterDamageUpgrades = 0;
 
       cannonSpeedUpgrades = 0;
@@ -5005,6 +5340,9 @@
       poisonBonusUpgrades = 0;
       poisonDamage = 7;
       poisonDamageUpgrades = 0;
+      gravityRangeUpgrades = 0;
+      gravityDamage = 2;
+      gravityDamageUpgrades = 0;
 
       brickDamageStats = {
         basic: 0,
@@ -5013,6 +5351,7 @@
         scatter: 0,
         cannon: 0,
         poison: 0,
+        gravity: 0,
       };
 
       goldenKills = 0;
@@ -5701,6 +6040,8 @@
       return Math.round(10 + w * 5);
     }
 
+    let waveBallTotal = 0;
+
     function startWave() {
       wave += 1;
       if (wave % FUN_FACT_EVERY === 0) showFunFact();
@@ -5712,6 +6053,7 @@
       const spawnGolden = wave % 10 === 0;
       const spawnPowerupCube = wave % POWERUP_WAVE_INTERVAL === 0;
       const { blackBallCount, blackHealthMult } = getBlackBallCycleInfo(wave);
+      waveBallTotal = count + blackBallCount;
 
       for (let i = 0; i < count; i++) {
         spawnBallForCurrentWave(minHp, maxHp, spawnGolden && i === 0);
@@ -5817,8 +6159,19 @@
       for (const b of balls) {
         if (b.dying) continue;
         if (b.isBoss) updateBossAbilities(b, dt);
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
+        let spdMult = 1;
+        if (b.slowTime > 0) {
+          b.slowTime = Math.max(0, b.slowTime - dt);
+          spdMult = b.slowMult || (1 - GRAVITY_SLOW_BASE);
+        }
+        if (b.pullTime > 0) {
+          b.pullTime = Math.max(0, b.pullTime - dt);
+          const k = 1 - Math.exp(-9 * dt);
+          b.x += (b.pullX - b.x) * k;
+          b.y += (b.pullY - b.y) * k;
+        }
+        b.x += b.vx * dt * spdMult;
+        b.y += b.vy * dt * spdMult;
 
         const { minX, maxX, minY, maxY } = getArenaBounds(b.r);
 
@@ -5954,6 +6307,13 @@
       }
     }
 
+    // Concussive: when 2+ balls are caught in a blast, each one adds +25% damage (linear).
+    // 1 ball = 1x, 2 = 1.5x, 3 = 1.75x, 4 = 2x.
+    const CONCUSSIVE_BONUS_PER_BALL = 0.25;
+    function concussiveMult(ballsInRange) {
+      return ballsInRange > 1 ? 1 + CONCUSSIVE_BONUS_PER_BALL * ballsInRange : 1;
+    }
+
     function applyAreaSplash(centerX, centerY, radiusPx, dmg, style = 'plasma', sourceBrickType = null, applyPoison = false, scheduleSecondBlast = false) {
       if (style === 'poison') SFX.splat();
       else if (style === 'plasma') SFX.boom();
@@ -5968,16 +6328,18 @@
 
       const poisonPct = getPoisonStackPercent();
 
+      const inRange = [];
       for (let j = balls.length - 1; j >= 0; j--) {
         const b = balls[j];
         if (b.dying) continue;
-        const dist = Math.hypot(b.x - centerX, b.y - centerY);
-        if (dist <= radiusPx + b.r * 0.5) {
-          if (applyPoison) {
-            applyPoisonStackToBall(b, poisonPct);
-          }
-          applyDamageToBall(b, dmg, sourceBrickType);
+        if (Math.hypot(b.x - centerX, b.y - centerY) <= radiusPx + b.r * 0.5) inRange.push(b);
+      }
+      const concussive = (sourceBrickType === 'plasma' || sourceBrickType === 'poison') ? concussiveMult(inRange.length) : 1;
+      for (const b of inRange) {
+        if (applyPoison) {
+          applyPoisonStackToBall(b, poisonPct);
         }
+        applyDamageToBall(b, dmg * concussive, sourceBrickType);
       }
 
       if (scheduleSecondBlast && sourceBrickType === 'plasma') {
@@ -5988,6 +6350,36 @@
           dmg,
           timeLeft: PLASMA_DOUBLE_BLAST_DELAY,
         });
+      }
+    }
+
+    // Gravity: damages everything in range, drags it toward the impact point and slows it by 25% for 3s.
+    function applyGravityBlast(centerX, centerY, radiusPx, dmg) {
+      splashEffects.push({
+        x: centerX,
+        y: centerY,
+        maxRadius: radiusPx,
+        age: 0,
+        duration: 0.45,
+        style: 'gravity',
+      });
+      const inRange = [];
+      for (let j = balls.length - 1; j >= 0; j--) {
+        const b = balls[j];
+        if (b.dying) continue;
+        if (Math.hypot(b.x - centerX, b.y - centerY) <= radiusPx + b.r * 0.5) inRange.push(b);
+      }
+      const concussive = concussiveMult(inRange.length);
+      for (const b of inRange) {
+        {
+          applyDamageToBall(b, dmg * concussive, 'gravity');
+          if (b.dying) continue;
+          b.slowTime = getGravitySlowSeconds();
+          b.slowMult = 1 - getGravitySlowPct();
+          b.pullTime = GRAVITY_PULL_SECONDS;
+          b.pullX = centerX;
+          b.pullY = centerY;
+        }
       }
     }
 
@@ -6109,6 +6501,7 @@
     }
 
     function getProjectileSpeedForBrickType(type) {
+      if (type === 'gravity') return GRAVITY_SPEED;
       if (type === 'sniper') return SNIPER_SPEED;
       if (type === 'plasma') return PLASMA_SPEED;
       if (type === 'scatter') return SCATTER_SPEED;
@@ -6169,6 +6562,7 @@
       const isScatter = brick.type === 'scatter';
       const isCannon = brick.type === 'cannon';
       const isPoison = brick.type === 'poison';
+      const isGravity = brick.type === 'gravity';
       const speed = getProjectileSpeedForBrickType(brick.type);
       const aim = computeInterceptPoint(brick.x, brick.y, target, speed);
       const dx = aim.x - brick.x;
@@ -6233,6 +6627,7 @@
       if (isPlasma) dmg = getEffectivePlasmaDamage();
       if (isSniper) dmg = getEffectiveSniperDamage();
       if (isPoison) dmg = getEffectivePoisonDamage();
+      if (isGravity) dmg = getEffectiveGravityDamage();
 
       bullets.push({
         type: brick.type,
@@ -6243,7 +6638,7 @@
         speed,
         angle: baseAngle,
         dmg,
-        splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : (isPoison ? getPoisonSplashRadiusPx() : 0),
+        splashRadius: isPlasma ? getPlasmaSplashRadiusPx() : (isPoison ? getPoisonSplashRadiusPx() : (isGravity ? getGravityRadiusPx() : 0)),
         bouncesLeft: isSniper ? getSniperBounces() : 0,
         hitBallIds: new Set(),
         life: 2.6,
@@ -6315,14 +6710,14 @@
       basicDamage = 1;
       basicDamageUpgrades = 0;
       plasmaRangeUpgrades = 0;
-      plasmaDamage = 3;
+      plasmaDamage = 4;
       plasmaDamageUpgrades = 0;
       sniperRate = 1.20;
       sniperRateUpgrades = 0;
       sniperDamage = 5;
       sniperDamageUpgrades = 0;
       scatterClusterUpgrades = 0;
-      scatterDamage = 2;
+      scatterDamage = 3;
       scatterDamageUpgrades = 0;
       cannonSpeedUpgrades = 0;
       cannonDamage = 10;
@@ -6330,6 +6725,9 @@
       poisonBonusUpgrades = 0;
       poisonDamage = 7;
       poisonDamageUpgrades = 0;
+      gravityRangeUpgrades = 0;
+      gravityDamage = 2;
+      gravityDamageUpgrades = 0;
 
       saveGame();
       startWave();
@@ -6396,7 +6794,18 @@
       if (type === 'cannon') {
         return '• Bouncing cannonball every ' + getEffectiveCannonRate().toFixed(2) + 's<br>• Bounces off walls for ' + CANNON_LIFE_SECONDS.toFixed(1) + 's at ' + getCannonSpeedMultiplier().toFixed(2) + 'x speed<br>• Cannon Damage: ' + formatCompactNumber(getEffectiveCannonDamage());
       }
+      if (type === 'gravity') {
+        return '• Gravity orb every ' + getEffectiveGravityRate().toFixed(2) + 's<br>• Pull Radius: ' + getGravityRadiusPx() + 'px (pulls balls to the impact point)<br>• Slows caught balls by ' + Math.round(getGravitySlowPct() * 100) + '% for ' + getGravitySlowSeconds() + 's<br>• Gravity Damage: ' + formatCompactNumber(getEffectiveGravityDamage());
+      }
       return '• Toxic splash orbs every ' + getEffectivePoisonRate().toFixed(2) + 's<br>• Splash Radius: ' + getPoisonSplashRadiusPx() + 'px<br>• Poison Stack: ' + getPoisonStackPercent() + '% extra damage from other bricks per stack, lasts ' + getPoisonDuration() + 's (stacks, affects bosses)<br>• Poison Damage: ' + formatCompactNumber(getEffectivePoisonDamage());
+    }
+
+    function getBrickAbilitiesSummaryWithExtras(type) {
+      let text = getBrickAbilitiesSummary(type);
+      if (type === 'plasma' || type === 'poison' || type === 'gravity') {
+        text += '<br>• Concussive: +' + Math.round(CONCUSSIVE_BONUS_PER_BALL * 100) + '% damage per ball when 2 or more are caught in the blast (4 balls = 2x)';
+      }
+      return text;
     }
 
     function refreshBrickInfoModal() {
@@ -6404,7 +6813,7 @@
       const meta = BRICK_META[activeBrickInfoType];
       document.getElementById('brickInfoTitle').textContent = meta.name + ' Info';
       document.getElementById('brickInfoDesc').textContent = meta.desc;
-      document.getElementById('brickInfoAbilities').innerHTML = getBrickAbilitiesSummary(activeBrickInfoType);
+      document.getElementById('brickInfoAbilities').innerHTML = getBrickAbilitiesSummaryWithExtras(activeBrickInfoType);
       document.getElementById('brickInfoTotalDmg').textContent = formatCompactNumber(brickDamageStats[activeBrickInfoType] || 0);
     }
 
@@ -7355,6 +7764,218 @@
       brickSkillDetailView.appendChild(pathsGrid);
     }
 
+    function unlockGravityRoot() {
+      if (gravityRootUnlocked) return;
+      if (sp < GRAVITY_ROOT_COST) return;
+      sp -= GRAVITY_ROOT_COST;
+      gravityRootUnlocked = true;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Gravity Brick Skill: 30% Slow Down Unlocked!');
+    }
+
+    function buyGravityPathStep(pathKey, stepIndex) {
+      if (!gravityRootUnlocked) return;
+      if (pathKey !== 'slow' && pathKey !== 'firerate') return;
+      if (gravitySkillPath && gravitySkillPath !== pathKey) return;
+      if (gravitySkillPathStep !== stepIndex) return;
+
+      const tiers = pathKey === 'slow' ? GRAVITY_SLOW_PATH_TIERS : GRAVITY_FIRERATE_PATH_TIERS;
+      const tier = tiers[stepIndex];
+      if (!tier || sp < tier.cost) return;
+
+      sp -= tier.cost;
+      gravitySkillPath = pathKey;
+      gravitySkillPathStep = tier.step;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Gravity Brick Upgraded: ' + tier.label + '!');
+    }
+
+    function unupgradeGravityPathStep() {
+      if (!gravitySkillPath || gravitySkillPathStep <= 0) return;
+      refundSkillTier(gravitySkillPath === 'slow' ? GRAVITY_SLOW_PATH_TIERS : GRAVITY_FIRERATE_PATH_TIERS, gravitySkillPathStep);
+      gravitySkillPathStep -= 1;
+      if (gravitySkillPathStep === 0) {
+        gravitySkillPath = null;
+      }
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Skill un-upgraded (SP refunded).');
+    }
+
+    function unupgradeGravityRoot() {
+      if (!gravityRootUnlocked) return;
+      if (gravitySkillPathStep > 0) {
+        showBanner('Un-upgrade path skills first!');
+        return;
+      }
+      sp += GRAVITY_ROOT_COST;
+      gravityRootUnlocked = false;
+      gravitySkillPath = null;
+      gravitySkillPathStep = 0;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('30% Slow Down skill un-upgraded (SP refunded).');
+    }
+
+    function renderGravitySkillDetail() {
+      brickSkillDetailView.innerHTML = '';
+      const now = performance.now();
+      const unupgradeArmed = now < unupgradeSkillArmedUntil;
+
+      const rootRow = document.createElement('div');
+      rootRow.className = 'basic-root-row';
+
+      const rootCard = document.createElement('div');
+      rootCard.className = 'skill-node-card basic-root-card' + (!gravityRootUnlocked && sp < GRAVITY_ROOT_COST ? ' locked-box' : '');
+
+      const rootBody = document.createElement('div');
+      rootBody.className = 'skill-node-body';
+      rootBody.innerHTML = '<strong>Start: 30% Slow Down</strong> <span style="color:var(--muted);">(' + GRAVITY_ROOT_COST + ' SP)</span>';
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      if (gravityRootUnlocked) {
+        rootBtn.className = 'action-btn sold-out';
+        rootBtn.disabled = true;
+        rootBtn.textContent = 'Unlocked (30% Slow)';
+      } else {
+        const canAffordRoot = sp >= GRAVITY_ROOT_COST;
+        rootBtn.className = 'action-btn ' + (canAffordRoot ? 'can-buy' : 'no-buy');
+        rootBtn.disabled = !canAffordRoot;
+        rootBtn.textContent = 'Unlock (' + GRAVITY_ROOT_COST + ' SP)';
+        rootBtn.addEventListener('click', unlockGravityRoot);
+      }
+
+      rootCard.appendChild(rootBody);
+      rootCard.appendChild(rootBtn);
+
+      if (gravityRootUnlocked && gravitySkillPathStep === 0) {
+        const rootDownBtn = document.createElement('button');
+        rootDownBtn.type = 'button';
+        rootDownBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+        rootDownBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+        handleTwoClickSkillAction(rootDownBtn, unupgradeGravityRoot);
+        rootCard.appendChild(rootDownBtn);
+      }
+
+      rootCard.addEventListener('click', (e) => {
+        if (e.target.closest('.downgrade-btn')) return;
+        if (!gravityRootUnlocked && sp >= GRAVITY_ROOT_COST) {
+          unlockGravityRoot();
+        }
+      });
+
+      rootRow.appendChild(rootCard);
+      brickSkillDetailView.appendChild(rootRow);
+
+      const pathsGrid = document.createElement('div');
+      pathsGrid.className = 'skill-paths-grid';
+
+      const pathDefs = [
+        {
+          key: 'slow',
+          title: 'Path A: Slow Down',
+          tiers: GRAVITY_SLOW_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+        {
+          key: 'firerate',
+          title: 'Path B: Cooldown & Slow Time',
+          tiers: GRAVITY_FIRERATE_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+      ];
+
+      for (const pDef of pathDefs) {
+        const col = document.createElement('div');
+        col.className = 'skill-path-col';
+
+        const heading = document.createElement('div');
+        heading.className = 'skill-path-heading';
+        heading.textContent = pDef.title;
+        col.appendChild(heading);
+
+        const blockedByOtherPath = gravitySkillPath && gravitySkillPath !== pDef.key;
+
+        for (let i = 0; i < pDef.tiers.length; i++) {
+          const tier = pDef.tiers[i];
+          const inThisPath = gravitySkillPath === pDef.key;
+          const isUnlocked = inThisPath && gravitySkillPathStep >= tier.step;
+          const isNext = !blockedByOtherPath && gravityRootUnlocked && (!gravitySkillPath ? i === 0 : (inThisPath && gravitySkillPathStep === i));
+          const canAfford = isNext && sp >= tier.cost;
+
+          const nodeCard = document.createElement('div');
+          nodeCard.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+
+          const body = document.createElement('div');
+          body.className = 'skill-node-body';
+          body.innerHTML =
+            '<strong>Tier ' + tier.step + ':</strong> ' + pDef.formatDesc(tier) +
+            ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (isUnlocked) {
+            btn.className = 'action-btn sold-out';
+            btn.disabled = true;
+            btn.textContent = 'Unlocked';
+          } else if (!gravityRootUnlocked) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Unlock 30% Slow Down First';
+          } else if (blockedByOtherPath) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Other Path)';
+          } else if (!isNext) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Tier ' + i + ' Req)';
+          } else {
+            btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
+            btn.disabled = !canAfford;
+            btn.textContent = 'Buy (' + tier.cost + ' SP)';
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              buyGravityPathStep(pDef.key, i);
+            });
+          }
+
+          nodeCard.appendChild(body);
+          nodeCard.appendChild(btn);
+
+          if (inThisPath && gravitySkillPathStep === tier.step) {
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+            downBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+            handleTwoClickSkillAction(downBtn, unupgradeGravityPathStep);
+            nodeCard.appendChild(downBtn);
+          }
+
+          nodeCard.addEventListener('click', (e) => {
+            if (e.target.closest('.downgrade-btn')) return;
+            if (isNext && canAfford) {
+              buyGravityPathStep(pDef.key, i);
+            }
+          });
+
+          col.appendChild(nodeCard);
+        }
+
+        pathsGrid.appendChild(col);
+      }
+
+      brickSkillDetailView.appendChild(pathsGrid);
+    }
+
     function renderPlasmaSkillDetail() {
       brickSkillDetailView.innerHTML = '';
       const now = performance.now();
@@ -7853,7 +8474,7 @@
         const grid = document.createElement('div');
         grid.className = 'brick-cards-grid';
 
-        for (const bType of ALL_BRICK_TYPES) {
+        for (const bType of SKILL_BRICK_TYPES) {
           const card = document.createElement('div');
           card.className = 'brick-skill-card';
           let statusLine = 'No skill path yet';
@@ -7863,6 +8484,7 @@
           else if (bType === 'scatter') statusLine = getScatterSkillSummaryText();
           else if (bType === 'cannon') statusLine = getCannonSkillSummaryText();
           else if (bType === 'poison') statusLine = getPoisonSkillSummaryText();
+          else if (bType === 'gravity') statusLine = getGravitySkillSummaryText();
           card.innerHTML =
             '<div class="brick-skill-card-title">' + BRICK_META[bType].name + '</div>' +
             '<div class="brick-skill-card-sub">' + statusLine + '</div>';
@@ -7894,6 +8516,8 @@
           renderCannonSkillDetail();
         } else if (selectedSkillBrickType === 'poison') {
           renderPoisonSkillDetail();
+        } else if (selectedSkillBrickType === 'gravity') {
+          renderGravitySkillDetail();
         } else {
           brickSkillDetailView.innerHTML =
             '<div class="empty-brick-path-box">' +
@@ -8348,6 +8972,25 @@
       Music.refresh();
       if (SFX.isEnabled()) SFX.buy();
     });
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const ICON_SOUND_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+    const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>';
+    function updateAudioToggleIcon() {
+      audioToggleBtn.innerHTML = SFX.isEnabled() ? ICON_SOUND_ON : ICON_SOUND_OFF;
+    }
+    audioToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SFX.setEnabled(!SFX.isEnabled());
+      soundSelect.value = SFX.isEnabled() ? 'on' : 'off';
+      SFX.init();
+      Music.init();
+      Music.refresh();
+      updateAudioToggleIcon();
+      if (SFX.isEnabled()) SFX.buy();
+    });
+    soundSelect.addEventListener('change', updateAudioToggleIcon);
+    updateAudioToggleIcon();
+
     volumeSlider.addEventListener('input', () => {
       SFX.setVolume(parseInt(volumeSlider.value, 10) / 100);
     });
@@ -8585,6 +9228,18 @@
     const deletePoisonBtn = document.getElementById('deletePoisonBtn');
     const deletePoisonHint = document.getElementById('deletePoisonHint');
 
+    const shopGravityCount = document.getElementById('shopGravityCount');
+    const shopGravityOwned = document.getElementById('shopGravityOwned');
+    const buyGravityBrick = document.getElementById('buyGravityBrick');
+    const noteGravityBrick = document.getElementById('noteGravityBrick');
+    const gravitySubcategories = document.getElementById('gravitySubcategories');
+    const shopGravityRange = document.getElementById('shopGravityRange');
+    const buyGravityRange = document.getElementById('buyGravityRange');
+    const shopGravityDmg = document.getElementById('shopGravityDmg');
+    const buyGravityDmg = document.getElementById('buyGravityDmg');
+    const deleteGravityBtn = document.getElementById('deleteGravityBtn');
+    const deleteGravityHint = document.getElementById('deleteGravityHint');
+
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
@@ -8673,11 +9328,11 @@
     }
 
     function cannonBrickCost() {
-      return Math.max(1, Math.round(10000 * Math.pow(1.85, countBricksByType('cannon'))));
+      return Math.max(1, Math.round(5000 * Math.pow(1.85, countBricksByType('cannon'))));
     }
 
     function cannonSpeedCost() {
-      return Math.max(1, Math.round(4000 * Math.pow(1.95, cannonSpeedUpgrades)));
+      return Math.max(1, Math.round(3500 * Math.pow(1.95, cannonSpeedUpgrades)));
     }
 
     function cannonDamageCost() {
@@ -8685,15 +9340,27 @@
     }
 
     function poisonBrickCost() {
-      return Math.max(1, Math.round(13500 * Math.pow(1.9, countBricksByType('poison'))));
+      return Math.max(1, Math.round(6500 * Math.pow(1.9, countBricksByType('poison'))));
     }
 
     function poisonBonusCost() {
-      return Math.max(1, Math.round(8000 * Math.pow(2.25, poisonBonusUpgrades)));
+      return Math.max(1, Math.round(5000 * Math.pow(2.25, poisonBonusUpgrades)));
     }
 
     function poisonDamageCost() {
-      return Math.max(1, Math.round(5000 * Math.pow(1.4, poisonDamageUpgrades)));
+      return Math.max(1, Math.round(4200 * Math.pow(1.4, poisonDamageUpgrades)));
+    }
+
+    function gravityBrickCost() {
+      return Math.max(1, Math.round(8250 * Math.pow(1.9, countBricksByType('gravity'))));
+    }
+
+    function gravityRangeCost() {
+      return Math.max(1, Math.round(5500 * Math.pow(1.7, gravityRangeUpgrades)));
+    }
+
+    function gravityDamageCost() {
+      return Math.max(1, Math.round(4500 * Math.pow(1.45, gravityDamageUpgrades)));
     }
 
     function styleActionButton(btn, canBuy, label) {
@@ -8725,6 +9392,7 @@
       const scatterCount = countBricksByType('scatter');
       const cannonCount = countBricksByType('cannon');
       const poisonCount = countBricksByType('poison');
+      const gravityCount = countBricksByType('gravity');
       const totalBricks = bricks.length;
       const atBrickCap = totalBricks >= MAX_TOTAL_BRICKS;
 
@@ -8734,6 +9402,7 @@
       scatterSubcategories.style.display = scatterCount > 0 ? 'block' : 'none';
       cannonSubcategories.style.display = cannonCount > 0 ? 'block' : 'none';
       poisonSubcategories.style.display = poisonCount > 0 ? 'block' : 'none';
+      gravitySubcategories.style.display = gravityCount > 0 ? 'block' : 'none';
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
@@ -8931,7 +9600,7 @@
 
       if (poisonCount > 0) {
         if (poisonBonusUpgrades >= POISON_BONUS_UPGRADES_MAX) {
-          markBoxSoldOut(buyPoisonBonus, 'Max (8%)');
+          markBoxSoldOut(buyPoisonBonus, 'Max (12%)');
         } else {
           const pbc = poisonBonusCost();
           styleActionButton(buyPoisonBonus, money >= pbc, 'Buy ($' + formatCompactNumber(pbc) + ')');
@@ -8948,6 +9617,41 @@
       } else {
         deletePoisonBtn.disabled = true;
         deletePoisonBtn.classList.remove('armed');
+      }
+
+      shopGravityCount.textContent = String(gravityCount);
+      shopGravityOwned.textContent = gravityCount + ' Owned';
+      shopGravityRange.textContent = getGravityRadiusPx() + 'px';
+      shopGravityDmg.textContent = formatCompactNumber(getEffectiveGravityDamage());
+
+      if (atBrickCap) {
+        markBoxSoldOut(buyGravityBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
+        noteGravityBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+      } else {
+        const gcb = gravityBrickCost();
+        styleActionButton(buyGravityBrick, money >= gcb, 'Buy ($' + formatCompactNumber(gcb) + ')');
+        noteGravityBrick.textContent = getEffectiveGravityRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+      }
+
+      if (gravityCount > 0) {
+        if (gravityRangeUpgrades >= GRAVITY_RANGE_UPGRADES_MAX) {
+          markBoxSoldOut(buyGravityRange, 'Max (' + getGravityRadiusPx() + 'px)');
+        } else {
+          const grc = gravityRangeCost();
+          styleActionButton(buyGravityRange, money >= grc, 'Buy ($' + formatCompactNumber(grc) + ')');
+        }
+
+        const gdc = gravityDamageCost();
+        styleActionButton(buyGravityDmg, money >= gdc, 'Buy ($' + formatCompactNumber(gdc) + ')');
+
+        deleteGravityBtn.disabled = false;
+        const gravityArmed = now < deleteGravityArmedUntil;
+        deleteGravityBtn.classList.toggle('armed', gravityArmed);
+        deleteGravityBtn.textContent = gravityArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deleteGravityHint.textContent = gravityArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
+      } else {
+        deleteGravityBtn.disabled = true;
+        deleteGravityBtn.classList.remove('armed');
       }
 
       const c1 = clickUpgradeCost();
@@ -9172,7 +9876,7 @@
       if (money < cost) return;
       money -= cost;
       plasmaDamageUpgrades++;
-      plasmaDamage += 3;
+      plasmaDamage += 4;
       saveGame();
       updateHud(true);
     }
@@ -9269,7 +9973,7 @@
       if (money < cost) return;
       money -= cost;
       scatterDamageUpgrades += 1;
-      scatterDamage += 2;
+      scatterDamage += 3;
       saveGame();
       updateHud(true);
     }
@@ -9386,6 +10090,54 @@
       }
     });
 
+    function handleBuyGravityBrick() {
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      const cost = gravityBrickCost();
+      if (money < cost) return;
+      money -= cost;
+      createBrick('gravity');
+      saveGame();
+      updateHud(true);
+    }
+    buyGravityBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyGravityBrick(); });
+
+    function handleBuyGravityRange() {
+      if (gravityRangeUpgrades >= GRAVITY_RANGE_UPGRADES_MAX) return;
+      const cost = gravityRangeCost();
+      if (money < cost) return;
+      money -= cost;
+      gravityRangeUpgrades += 1;
+      saveGame();
+      updateHud(true);
+    }
+    buyGravityRange.addEventListener('click', (e) => { e.stopPropagation(); handleBuyGravityRange(); });
+
+    function handleBuyGravityDmg() {
+      const cost = gravityDamageCost();
+      if (money < cost) return;
+      money -= cost;
+      gravityDamageUpgrades += 1;
+      gravityDamage += 2;
+      saveGame();
+      updateHud(true);
+    }
+    buyGravityDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyGravityDmg(); });
+
+    deleteGravityBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (countBricksByType('gravity') <= 0) return;
+      const now = performance.now();
+      if (now < deleteGravityArmedUntil) {
+        deleteGravityArmedUntil = 0;
+        deleteOneBrickOfType('gravity');
+        saveGame();
+        updateHud(true);
+      } else {
+        deleteGravityArmedUntil = now + 1400;
+        refreshShopModal();
+      }
+    });
+
     function handleBuyDmg() {
       const cost = clickUpgradeCost();
       if (money < cost) return;
@@ -9496,11 +10248,68 @@
       }
     }
 
+    const bbpHudEl = document.getElementById('bbpHud');
+    const ballCountTextEl = document.getElementById('ballCountText');
+
+    const QUICK_BUYS = [
+      { type: 'basic', name: 'Basic', color: '#e0b50c', core: '#3a3a3a', cost: () => basicBrickCost(), buy: () => handleBuyBasicBrick() },
+      { type: 'plasma', name: 'Plasma', color: '#6f2dbd', core: '#cfd3d8', cost: () => plasmaBrickCost(), buy: () => handleBuyPlasmaBrick() },
+      { type: 'sniper', name: 'Sniper', color: '#1c7c54', core: '#cfd3d8', cost: () => sniperBrickCost(), buy: () => handleBuySniperBrick() },
+      { type: 'scatter', name: 'Scatter', color: '#d97706', core: '#cfd3d8', cost: () => scatterBrickCost(), buy: () => handleBuyScatterBrick() },
+      { type: 'cannon', name: 'Cannon', color: '#4a4e54', core: '#b8bec4', cost: () => cannonBrickCost(), buy: () => handleBuyCannonBrick() },
+      { type: 'poison', name: 'Poison', color: '#c8231f', core: '#5a0b0b', cost: () => poisonBrickCost(), buy: () => handleBuyPoisonBrick() },
+      { type: 'gravity', name: 'Gravity', color: '#d9559f', core: '#ffd1ea', cost: () => gravityBrickCost(), buy: () => handleBuyGravityBrick() },
+    ];
+    // Icons are drawn with the exact same routine the arena uses for bricks, then scaled to fit.
+    function makeBrickIcon(type) {
+      const LW = 86, LH = 68, ox = LW / 2, oy = 40, res = 3;
+      const cv = document.createElement('canvas');
+      cv.width = LW * res;
+      cv.height = LH * res;
+      cv.className = 'qb-canvas';
+      const g = cv.getContext('2d');
+      g.scale(res, res);
+      drawSingleBrick(g, { type, x: ox, y: oy, width: BRICK_W, height: BRICK_H, aimAngle: -Math.PI / 2, disabledTime: 0 });
+      return cv;
+    }
+    const quickBuyBarEl = document.getElementById('quickBuyBar');
+    for (const q of QUICK_BUYS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'qb-btn';
+      btn.innerHTML = '<span class="qb-icon"></span><span class="qb-price"></span>';
+      btn.querySelector('.qb-icon').appendChild(makeBrickIcon(q.type));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        q.buy();
+      });
+      quickBuyBarEl.appendChild(btn);
+      q.btn = btn;
+      q.priceEl = btn.querySelector('.qb-price');
+    }
+
+    function updateQuickBuyBar() {
+      const atCap = bricks.length >= MAX_TOTAL_BRICKS;
+      for (const q of QUICK_BUYS) {
+        const cost = q.cost();
+        const can = !atCap && money >= cost;
+        const text = atCap ? 'MAX' : '$' + formatCompactNumber(cost);
+        if (q.priceEl.textContent !== text) q.priceEl.textContent = text;
+        q.btn.classList.toggle('cant', !can);
+        q.btn.title = 'Buy ' + q.name + ' Brick' + (atCap ? ' (cap reached)' : ' ($' + formatCompactNumber(cost) + ')');
+      }
+    }
+
     function updateHud(refreshOpenModal = false) {
       const waveVal = String(Math.max(1, wave));
-      const moneyText = '$' + formatCompactNumber(money);
+      const moneyText = formatCompactNumber(money);
       if (waveEl.textContent !== waveVal) waveEl.textContent = waveVal;
       if (moneyEl.textContent !== moneyText) moneyEl.textContent = moneyText;
+      const bbpText = formatCompactNumber(bbp);
+      if (bbpHudEl.textContent !== bbpText) bbpHudEl.textContent = bbpText;
+      const ballsHtml = bricks.length + '/' + MAX_TOTAL_BRICKS + '<br>BRICKS';
+      if (ballCountTextEl.innerHTML !== ballsHtml) ballCountTextEl.innerHTML = ballsHtml;
+      updateQuickBuyBar();
       updatePlayerTitleDisplay();
       renderActiveBuffsBar();
       checkAchievementFlags();
@@ -9820,8 +10629,7 @@
       ctx.textBaseline = 'alphabetic';
     }
 
-    function drawBricks() {
-      for (const br of bricks) {
+    function drawSingleBrick(g, br) {
         const w = br.width;
         const h = br.height;
         const isPlasma = br.type === 'plasma';
@@ -9829,16 +10637,17 @@
         const isScatter = br.type === 'scatter';
         const isCannon = br.type === 'cannon';
         const isPoison = br.type === 'poison';
+        const isGravity = br.type === 'gravity';
 
-        ctx.save();
-        ctx.translate(br.x, br.y);
+        g.save();
+        g.translate(br.x, br.y);
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-        ctx.fillRect(-w / 2 + 3, -h / 2 + 3, w, h);
+        g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+        g.fillRect(-w / 2 + 3, -h / 2 + 3, w, h);
 
         let bodyColor = '#e0b50c';
         let label = 'BASIC';
-        let labelColor = '#171717';
+        let labelColor = '#ffffff';
         if (isPlasma) {
           bodyColor = '#6f2dbd';
           label = 'PLASMA';
@@ -9859,88 +10668,101 @@
           bodyColor = '#c8231f';
           label = 'POISON';
           labelColor = '#ffffff';
+        } else if (isGravity) {
+          bodyColor = '#d9559f';
+          label = 'GRAVITY';
+          labelColor = '#ffffff';
         }
 
-        ctx.fillStyle = bodyColor;
-        ctx.strokeStyle = '#171717';
-        ctx.lineWidth = 2.5;
-        ctx.fillRect(-w / 2, -h / 2, w, h);
-        ctx.strokeRect(-w / 2, -h / 2, w, h);
+        g.fillStyle = bodyColor;
+        g.strokeStyle = '#171717';
+        g.lineWidth = 2.5;
+        g.fillRect(-w / 2, -h / 2, w, h);
+        g.strokeRect(-w / 2, -h / 2, w, h);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-w / 2 + 3, 0);
-        ctx.lineTo(w / 2 - 3, 0);
-        ctx.stroke();
+        g.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(-w / 2 + 3, 0);
+        g.lineTo(w / 2 - 3, 0);
+        g.stroke();
 
-        ctx.save();
-        ctx.rotate(br.aimAngle);
+        g.save();
+        g.rotate(br.aimAngle);
         if (isPlasma) {
-          ctx.fillStyle = '#3c1568';
-          ctx.fillRect(0, -6.5, h * 0.56, 13);
-          ctx.strokeStyle = '#171717';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(0, -6.5, h * 0.56, 13);
+          g.fillStyle = '#3c1568';
+          g.fillRect(0, -6.5, h * 0.56, 13);
+          g.strokeStyle = '#171717';
+          g.lineWidth = 2;
+          g.strokeRect(0, -6.5, h * 0.56, 13);
         } else if (isSniper) {
-          ctx.fillStyle = '#152019';
-          ctx.fillRect(0, -3.5, h * 0.85, 7);
-          ctx.strokeStyle = '#0e1612';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(0, -3.5, h * 0.85, 7);
+          g.fillStyle = '#152019';
+          g.fillRect(0, -3.5, h * 0.85, 7);
+          g.strokeStyle = '#0e1612';
+          g.lineWidth = 1.5;
+          g.strokeRect(0, -3.5, h * 0.85, 7);
         } else if (isScatter) {
-          ctx.fillStyle = '#5c3104';
-          ctx.fillRect(0, -8, h * 0.52, 16);
-          ctx.strokeStyle = '#171717';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(0, -8, h * 0.52, 16);
+          g.fillStyle = '#5c3104';
+          g.fillRect(0, -8, h * 0.52, 16);
+          g.strokeStyle = '#171717';
+          g.lineWidth = 2;
+          g.strokeRect(0, -8, h * 0.52, 16);
         } else if (isCannon) {
-          ctx.fillStyle = '#22252a';
-          ctx.fillRect(0, -9, h * 0.62, 18);
-          ctx.strokeStyle = '#111111';
-          ctx.lineWidth = 2.2;
-          ctx.strokeRect(0, -9, h * 0.62, 18);
+          g.fillStyle = '#22252a';
+          g.fillRect(0, -9, h * 0.62, 18);
+          g.strokeStyle = '#111111';
+          g.lineWidth = 2.2;
+          g.strokeRect(0, -9, h * 0.62, 18);
         } else if (isPoison) {
-          ctx.fillStyle = '#1b1b1d';
-          ctx.fillRect(0, -6.5, h * 0.58, 13);
-          ctx.strokeStyle = '#d92626';
-          ctx.lineWidth = 1.8;
-          ctx.strokeRect(0, -6.5, h * 0.58, 13);
+          g.fillStyle = '#1b1b1d';
+          g.fillRect(0, -6.5, h * 0.58, 13);
+          g.strokeStyle = '#d92626';
+          g.lineWidth = 1.8;
+          g.strokeRect(0, -6.5, h * 0.58, 13);
+        } else if (isGravity) {
+          g.fillStyle = '#6b1e4d';
+          g.fillRect(0, -7.5, h * 0.56, 15);
+          g.strokeStyle = '#171717';
+          g.lineWidth = 2;
+          g.strokeRect(0, -7.5, h * 0.56, 15);
         } else {
-          ctx.fillStyle = '#2a2a2a';
-          ctx.fillRect(0, -5, h * 0.6, 10);
-          ctx.strokeStyle = '#111111';
-          ctx.lineWidth = 1.8;
-          ctx.strokeRect(0, -5, h * 0.6, 10);
+          g.fillStyle = '#2a2a2a';
+          g.fillRect(0, -5, h * 0.6, 10);
+          g.strokeStyle = '#111111';
+          g.lineWidth = 1.8;
+          g.strokeRect(0, -5, h * 0.6, 10);
         }
-        ctx.restore();
+        g.restore();
 
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.min(8, w * 0.14), 0, Math.PI * 2);
-        ctx.fillStyle = isPlasma ? '#c77dff' : (isSniper ? '#5ef2a8' : (isScatter ? '#fde68a' : (isCannon ? '#b8bec4' : (isPoison ? '#5a0b0b' : '#3a3a3a'))));
-        ctx.fill();
-        ctx.strokeStyle = '#171717';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        g.beginPath();
+        g.arc(0, 0, Math.min(8, w * 0.14), 0, Math.PI * 2);
+        g.fillStyle = isPlasma ? '#c77dff' : (isSniper ? '#5ef2a8' : (isScatter ? '#fde68a' : (isCannon ? '#b8bec4' : (isPoison ? '#5a0b0b' : (isGravity ? '#ffd1ea' : '#3a3a3a')))));
+        g.fill();
+        g.strokeStyle = '#171717';
+        g.lineWidth = 2;
+        g.stroke();
 
-        ctx.fillStyle = labelColor;
-        ctx.font = 'bold ' + Math.max(7, Math.floor(w * 0.12)) + 'px Trebuchet MS, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(label, 0, h / 2 - 4);
+        g.fillStyle = labelColor;
+        g.font = 'bold ' + Math.max(7, Math.floor(w * 0.12)) + 'px Trebuchet MS, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(label, 0, h / 2 - 4);
 
         if ((br.disabledTime || 0) > 0) {
           const kind = br.disabledKind;
-          ctx.fillStyle = kind === 'freeze' ? 'rgba(150, 215, 255, 0.6)' : (kind === 'stun' ? 'rgba(255, 225, 80, 0.5)' : 'rgba(90, 90, 100, 0.6)');
-          ctx.fillRect(-w / 2, -h / 2, w, h);
-          ctx.fillStyle = '#171717';
-          ctx.font = '900 ' + Math.max(10, Math.floor(h * 0.5)) + 'px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(kind === 'freeze' ? '❄' : (kind === 'stun' ? '⚡' : '✖'), 0, -2);
+          g.fillStyle = kind === 'freeze' ? 'rgba(150, 215, 255, 0.6)' : (kind === 'stun' ? 'rgba(255, 225, 80, 0.5)' : 'rgba(90, 90, 100, 0.6)');
+          g.fillRect(-w / 2, -h / 2, w, h);
+          g.fillStyle = '#171717';
+          g.font = '900 ' + Math.max(10, Math.floor(h * 0.5)) + 'px sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(kind === 'freeze' ? '❄' : (kind === 'stun' ? '⚡' : '✖'), 0, -2);
         }
 
-        ctx.restore();
-      }
+        g.restore();
+    }
+
+    function drawBricks() {
+      for (const br of bricks) drawSingleBrick(ctx, br);
     }
 
     function drawBullets() {
@@ -9989,6 +10811,23 @@
           ctx.arc(-3, -3, 3, 0, Math.PI * 2);
           ctx.fillStyle = '#8b949e';
           ctx.fill();
+        } else if (p.type === 'gravity') {
+          ctx.beginPath();
+          ctx.arc(0, 0, 9, 0, Math.PI * 2);
+          ctx.fillStyle = '#d9559f';
+          ctx.fill();
+          ctx.strokeStyle = '#5b1244';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#2a0a1f';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(-3, -3, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffd1ea';
+          ctx.fill();
         } else if (p.type === 'poison') {
           ctx.beginPath();
           ctx.arc(0, 0, 8, 0, Math.PI * 2);
@@ -10014,13 +10853,23 @@
     function drawSplashEffects() {
       for (const s of splashEffects) {
         const t = s.age / s.duration;
-        const r = s.maxRadius * (0.35 + 0.65 * t);
+        const r = s.style === 'gravity' ? s.maxRadius * (1 - 0.72 * t) : s.maxRadius * (0.35 + 0.65 * t);
         const alpha = Math.max(0, 1 - t);
 
         ctx.save();
         ctx.beginPath();
         ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
-        if (s.style === 'demon') {
+        if (s.style === 'gravity') {
+          ctx.fillStyle = 'rgba(236, 100, 180, ' + (0.26 * alpha).toFixed(2) + ')';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(150, 28, 105, ' + alpha.toFixed(2) + ')';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r * 0.55, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 170, 220, ' + (0.8 * alpha).toFixed(2) + ')';
+          ctx.lineWidth = 2;
+        } else if (s.style === 'demon') {
           ctx.fillStyle = 'rgba(30, 144, 255, ' + (0.28 * alpha).toFixed(2) + ')';
           ctx.fill();
           ctx.strokeStyle = 'rgba(12, 74, 158, ' + alpha.toFixed(2) + ')';
@@ -10350,6 +11199,7 @@
             else if (br.type === 'scatter') cd = getEffectiveScatterRate();
             else if (br.type === 'cannon') cd = getEffectiveCannonRate();
             else if (br.type === 'poison') cd = getEffectivePoisonRate();
+            else if (br.type === 'gravity') cd = getEffectiveGravityRate();
             br.nextShotAt = nowMs + (cd * 1000) / Math.max(0.5, gameSpeedMult);
           } else {
             br.nextShotAt = nowMs + 80;
@@ -10399,7 +11249,7 @@
         }
 
         let removeBullet = false;
-        const hitPad = p.type === 'plasma' ? 10 : (p.type === 'cannon' ? 12 : (p.type === 'poison' ? 10 : (p.type === 'scatter' ? 6 : 8)));
+        const hitPad = p.type === 'plasma' ? 10 : (p.type === 'cannon' ? 12 : ((p.type === 'poison' || p.type === 'gravity') ? 10 : (p.type === 'scatter' ? 6 : 8)));
 
         for (let j = balls.length - 1; j >= 0; j--) {
           const b = balls[j];
@@ -10415,6 +11265,10 @@
           if (Math.hypot(b.x - p.x, b.y - p.y) <= b.r + hitPad) {
             if (p.type === 'plasma') {
               applyAreaSplash(b.x, b.y, p.splashRadius, p.dmg, 'plasma', 'plasma', false, hasPlasmaDoubleBlast());
+              removeBullet = true;
+              break;
+            } else if (p.type === 'gravity') {
+              applyGravityBlast(b.x, b.y, p.splashRadius, p.dmg);
               removeBullet = true;
               break;
             } else if (p.type === 'poison') {
@@ -10545,6 +11399,16 @@
           ctx.fillText(formatCompactNumber(Math.max(0, Math.ceil(b.clicksLeft))), 0, 0);
         }
 
+        if (b.slowTime > 0 && !b.dying) {
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r + 4, 0, Math.PI * 2);
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(236, 100, 180, ' + Math.min(0.9, 0.35 + b.slowTime * 0.25).toFixed(2) + ')';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
         if (b.burnTicksLeft > 0 && !b.dying) {
           ctx.beginPath();
           ctx.arc(0, 0, b.r + 3, 0, Math.PI * 2);
@@ -10601,3 +11465,5 @@
   </script>
 </body>
 </html>
+
+
