@@ -685,15 +685,15 @@
 
     .powerup-cards-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(140px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
       margin-bottom: 10px;
       align-items: stretch;
     }
 
     @media (max-width: 720px) {
       .powerup-cards-grid {
-        grid-template-columns: repeat(2, minmax(130px, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -1391,6 +1391,15 @@
       color: var(--muted);
     }
 
+    .update-log-desc ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .update-log-desc li {
+      margin-bottom: 3px;
+    }
+
     .update-log-desc {
       font-size: 12px;
       font-weight: 700;
@@ -1964,6 +1973,15 @@
 
         <div class="powerup-cards-grid">
           <div class="idle-power-card">
+            <div class="idle-power-title">FLAMING BRICK</div>
+            <div class="idle-power-icon-box">
+              <div style="width:34px; height:18px; background:linear-gradient(#4a2616,#120a07); border:2px solid #171717; box-shadow:0 0 6px #ff7a12; position:relative;"><div style="position:absolute; left:2px; right:2px; top:-9px; height:8px; background:#ffb02e; clip-path:polygon(0 100%,15% 0,30% 100%,50% 10%,70% 100%,85% 0,100% 100%);"></div></div>
+            </div>
+            <div class="idle-power-desc">CROSSES THE SCREEN MANY TIMES: 2 × WAVE DMG + BURN</div>
+            <div class="idle-power-status" id="statusFlaming">Ready</div>
+          </div>
+
+          <div class="idle-power-card">
             <div class="idle-power-title">150% MONEY</div>
             <div class="idle-power-icon-box">
               <span style="font-size:26px; font-weight:900; color:#45b818; -webkit-text-stroke:1.2px #171717;">$</span>
@@ -2263,6 +2281,23 @@
       <div id="settingsTabLog" style="display:none;">
         <div class="settings-panel update-log-card">
           <div class="update-log-head">
+            <div class="update-log-title">1.1</div>
+            <div class="update-log-date">12/21/2026</div>
+          </div>
+          <div class="update-log-desc">
+            <ul>
+              <li>Color Match: bricks deal +10% damage to balls of their own color (Basic yellow, Plasma purple, Sniper green, Scatter orange, Cannon black, Poison red).</li>
+              <li>New power-up, Flaming Brick: a burnt brick that crosses the screen many times (top to bottom, then back up) for 2x level damage and a burn of 0.5x level per second for 5s. Scales with Prestige damage upgrades.</li>
+              <li>Boss fights now have a 2 minute timer per boss. Running out of time means no rewards, no cost increase and Auto-Fight turns off.</li>
+              <li>Cannon Bricks adjusted.</li>
+              <li>Hoarder now also requires using every power-up once.</li>
+              <li>Duel at High Noon and Picasso swapped places.</li>
+              <li>Fixed the game resetting to level 1 on reload.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="settings-panel update-log-card">
+          <div class="update-log-head">
             <div class="update-log-title">1.0 Launch</div>
             <div class="update-log-date">12/20/2026</div>
           </div>
@@ -2507,7 +2542,14 @@
     const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison'];
 
     // Power-Up Lucky Block Constants
-    const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core'];
+    const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core', 'flaming_brick'];
+    const FLAME_PASSES_PER_SWEEP = 8; // side-to-side passes per top->bottom (or bottom->top) sweep
+    const FLAME_PASSES = FLAME_PASSES_PER_SWEEP * 2; // down, then up, then gone
+    const FLAME_SPEED = 1440;        // px/s
+    const FLAME_WAIT = 0.5;          // s off-screen between passes
+    const FLAME_BURN_TICKS = 5;      // 5 ticks (1/s) = 5s burn
+    const FLAME_W = 64;
+    const FLAME_H = 34;
     const POWERUP_CYCLE_SECONDS = 0.3;
     const POWERUP_SOLID_SECONDS = 10.0;
     const POWERUP_FADE_SECONDS = 2.0;
@@ -3144,20 +3186,6 @@
         titleColor: '#1e9e2e', // Green
       },
       {
-        id: 'boss_1',
-        fun: 'Duel at High Noon',
-        kind: 'boss',
-        title: 'Defeat a Boss',
-        targetWave: 0,
-        targetBosses: 1,
-        rewardText: '1 SP • Title: Brick Warrior',
-        moneyReward: 0,
-        goldReward: 0,
-        spReward: 1,
-        titleName: 'Brick Warrior',
-        titleColor: '#6b6f73', // Dark gray
-      },
-      {
         id: 'themes_all',
         fun: 'Picasso',
         kind: 'themes',
@@ -3172,12 +3200,26 @@
         titleColor: '#994ea3',
       },
       {
+        id: 'boss_1',
+        fun: 'Duel at High Noon',
+        kind: 'boss',
+        title: 'Defeat a Boss',
+        targetWave: 0,
+        targetBosses: 1,
+        rewardText: '1 SP • Title: Brick Warrior',
+        moneyReward: 0,
+        goldReward: 0,
+        spReward: 1,
+        titleName: 'Brick Warrior',
+        titleColor: '#6b6f73', // Dark gray
+      },
+      {
         id: 'bricks_all',
         fun: 'Hoarder',
         kind: 'bricks',
-        title: 'Own Every Brick',
+        title: 'Own Every Brick & Use Every Power-Up Once',
         targetWave: 0,
-        target: 6,
+        target: 11,
         rewardText: '5 Gold • Title: Brick Collector',
         moneyReward: 0,
         goldReward: 5,
@@ -3301,7 +3343,9 @@
         return { cur: achFlags.allThemes ? ach.target : used, target: ach.target, desc: 'Switch to every default theme' };
       }
       if (ach.kind === 'bricks') {
-        return { cur: achFlags.allBricks ? ach.target : getOwnedBrickTypeCount(), target: ach.target, desc: 'Have 1 of every brick type at once' };
+        const brickPart = achFlags.allBricks ? ALL_BRICK_TYPES.length : getOwnedBrickTypeCount();
+        const powerPart = POWERUP_POOL.filter((k) => powerupsUsed[k]).length;
+        return { cur: brickPart + powerPart, target: ach.target, desc: 'Own 1 of every brick at once & use every power-up once' };
       }
       if (ach.kind === 'skills') {
         return { cur: achFlags.allSkills ? ach.target : getMaxedSkillBrickCount(), target: ach.target, desc: 'Fully max at least 1 skill path for every brick' };
@@ -3316,7 +3360,7 @@
       if (ach.kind === 'boss') return bossesDefeated >= ach.targetBosses;
       if (ach.kind === 'collector') return ACHIEVEMENTS.every((a) => a.kind === 'collector' || claimedAchievements[a.id]);
       if (ach.kind === 'themes') return Boolean(achFlags.allThemes);
-      if (ach.kind === 'bricks') return Boolean(achFlags.allBricks);
+      if (ach.kind === 'bricks') return Boolean(achFlags.allBricks) && allPowerupsUsed();
       if (ach.kind === 'skills') return Boolean(achFlags.allSkills);
       return highestCompletedWave >= ach.targetWave;
     }
@@ -3330,9 +3374,12 @@
         achFlags.allThemes = true;
         found.push('Use Every Theme');
       }
+      const hoarderBefore = achFlags.allBricks && allPowerupsUsed();
       if (!achFlags.allBricks && getOwnedBrickTypeCount() >= ALL_BRICK_TYPES.length) {
         achFlags.allBricks = true;
-        found.push('Own Every Brick');
+      }
+      if (!hoarderBefore && achFlags.allBricks && allPowerupsUsed()) {
+        found.push('Hoarder');
       }
       if (!achFlags.allSkills && getMaxedSkillBrickCount() >= ALL_BRICK_TYPES.length) {
         achFlags.allSkills = true;
@@ -3347,27 +3394,27 @@
     const BRICK_META = {
       basic: {
         name: 'Basic Brick',
-        desc: 'A reliable starter brick, equiped with basic weaponry.',
+        desc: 'A reliable starter brick, equiped with basic weaponry. Color match: +10% damage to yellow balls.',
       },
       plasma: {
         name: 'Plasma Brick',
-        desc: 'Launches slow explosive bullets, set to destroy balls in groups.',
+        desc: 'Launches slow explosive bullets, set to destroy balls in groups. Color match: +10% damage to purple balls.',
       },
       sniper: {
         name: 'Sniper Brick',
-        desc: 'Fires high speed bullets that ricochet to others balls.',
+        desc: 'Fires high speed bullets that ricochet to others balls. Color match: +10% damage to green balls.',
       },
       scatter: {
         name: 'Scatter Brick',
-        desc: 'Fires a blast a small bullets, dealing wide spread damage.',
+        desc: 'Fires a blast a small bullets, dealing wide spread damage. Color match: +10% damage to orange balls.',
       },
       cannon: {
         name: 'Cannon Brick',
-        desc: 'Launches heavy cannonballs that bounce off walls and repeatedly hit balls for a short time.',
+        desc: 'Launches heavy cannonballs that bounce off walls and repeatedly hit balls for a short time. Color match: +10% damage to black balls.',
       },
       poison: {
         name: 'Poison Brick',
-        desc: 'Fires toxic explosive bullets that inflinct damage increases upon balls.',
+        desc: 'Fires toxic explosive bullets that inflinct damage increases upon balls. Color match: +10% damage to red balls.',
       },
     };
 
@@ -3436,7 +3483,7 @@
         soften.connect(comp);
         comp.connect(ac.destination);
 
-        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
         const data = noiseBuf.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
         if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -3634,6 +3681,14 @@
           if (!ready('splat', 70)) return;
           noise({ dur: 0.09, vol: 0.05, freq: 1300, freq1: 500, q: 1.4 });
           tone({ type: 'sine', f0: 420 * jit(0.1), f1: 190, dur: 0.1, vol: 0.07 });
+        },
+        rocket(pan) {
+          if (!ready('rocket', 120)) return;
+          // rising/falling jet whoosh + low rumble + crackle
+          noise({ dur: 0.75, vol: 0.11, freq: 300, freq1: 2600, q: 0.7, filter: 'bandpass', pan });
+          noise({ dur: 0.75, vol: 0.05, freq: 1800, freq1: 600, q: 0.5, filter: 'highpass', pan, t0: 0.05 });
+          tone({ type: 'sawtooth', f0: 70, f1: 150, dur: 0.75, vol: 0.09, lp: 420, attack: 0.15, pan });
+          tone({ type: 'sine', f0: 55, f1: 38, dur: 0.75, vol: 0.14, attack: 0.1, pan });
         },
         demon() {
           if (!ready('demon', 700)) return;
@@ -3948,6 +4003,8 @@
     let autoBossFight = false;
     let autoBossTimer = 0;
     let username = '';
+    const BOSS_TIME_LIMIT = 120; // seconds per boss
+    let bossTimeLeft = 0;
     let bossRun = null; // { queue, total, current, info } while a gauntlet is active
     let themeInkColor = '#171717';
 
@@ -4005,6 +4062,8 @@
     let gameSpeedMult = 1.0;
 
     // ---------- Power-Up State ----------
+    let powerupsUsed = {};     // power-up kinds picked up at least once (Hoarder)
+    let flamingBricks = [];
     let powerupPurchases = 0;
     let powerupCooldownUntil = 0;
     let gold2xCharges = 0;
@@ -4097,7 +4156,27 @@
     let luckyPending = false;
     const LUCKY_MIN_GAP_MS = 15000;
 
-    const normalColors = ['#d9483b', '#e68a1e', '#2a8c82', '#7a49b8', '#c9428c', '#2574a9'];
+    // Ball colors. A brick deals +10% damage to balls matching its own color.
+    const COLOR_MATCH_BONUS = 0.10;
+    const BALL_COLOR_HEX = {
+      yellow: '#d9ae0b',
+      purple: '#7a49b8',
+      green: '#2f9e57',
+      orange: '#e68a1e',
+      red: '#d9483b',
+      blue: '#2574a9',
+      pink: '#d9559f',
+      black: '#1b1b1d',
+    };
+    const NORMAL_BALL_COLOR_KEYS = ['yellow', 'purple', 'green', 'orange', 'red', 'blue', 'pink'];
+    const BRICK_COLOR_KEY = {
+      basic: 'yellow',
+      plasma: 'purple',
+      sniper: 'green',
+      scatter: 'orange',
+      cannon: 'black',
+      poison: 'red',
+    };
 
     const DEFAULT_TITLE = { id: 'default', title: 'Brick Enthusiast', color: '#8b4513' };
 
@@ -4589,6 +4668,7 @@
           poisonDamageUpgrades,
           brickDamageStats,
           powerupPurchases,
+          powerupsUsed,
           gold2xCharges,
           money150TimeLeft,
           click10xTimeLeft,
@@ -4773,6 +4853,9 @@
         }
 
         highestCompletedWave = Number.isFinite(d.highestCompletedWave) ? Math.max(0, Math.floor(d.highestCompletedWave)) : 0;
+        // Resume on the level you were on (saved as wave-1 because startWave() adds 1).
+        wave = Number.isFinite(d.wave) ? Math.max(0, Math.floor(d.wave)) : 0;
+        highestWave = Number.isFinite(d.highestWave) ? Math.max(1, Math.floor(d.highestWave)) : 1;
         claimedAchievements = {};
         if (d.claimedAchievements && typeof d.claimedAchievements === 'object') {
           for (const ach of ACHIEVEMENTS) {
@@ -4791,6 +4874,10 @@
         ballsDefeated = Number.isFinite(d.ballsDefeated) ? Math.max(0, Math.floor(d.ballsDefeated)) : 0;
 
         powerupPurchases = Number.isFinite(d.powerupPurchases) ? Math.max(0, Math.floor(d.powerupPurchases)) : 0;
+        powerupsUsed = {};
+        if (d.powerupsUsed && typeof d.powerupsUsed === 'object') {
+          for (const k of POWERUP_POOL) if (d.powerupsUsed[k]) powerupsUsed[k] = true;
+        }
         gold2xCharges = Number.isFinite(d.gold2xCharges) ? Math.max(0, Math.floor(d.gold2xCharges)) : 0;
         money150TimeLeft = Number.isFinite(d.money150TimeLeft) ? Math.max(0, d.money150TimeLeft) : 0;
         click10xTimeLeft = Number.isFinite(d.click10xTimeLeft) ? Math.max(0, d.click10xTimeLeft) : 0;
@@ -4867,6 +4954,8 @@
       bullets = [];
       splashEffects = [];
       pendingPlasmaBlasts = [];
+      flamingBricks = [];
+      powerupsUsed = {};
 
       wave = 0;
       highestWave = 1;
@@ -5034,11 +5123,99 @@
       if (kind === 'gold_2x') return '2X GOLD';
       if (kind === 'money_150') return '150% MONEY';
       if (kind === 'click_10x') return '10X CLICK POWER';
+      if (kind === 'flaming_brick') return 'FLAMING BRICK';
       return 'DEMON CORE';
+    }
+
+    function getFlameHitDamage() {
+      return Math.max(1, Math.round(getCurrentWaveNumber() * 2 * getPrestigeDamageMultiplier()));
+    }
+
+    function getFlameBurnDamage() {
+      return Math.max(1, Math.round(getCurrentWaveNumber() * 0.5 * getPrestigeDamageMultiplier()));
+    }
+
+    function spawnFlamingBrick() {
+      const top = 120;
+      const bottom = Math.max(top + 80, canvas.height - BOTTOM_CLEARANCE - 70);
+      flamingBricks.push({
+        pass: 0,
+        t: 0,
+        wait: 0,
+        x: -FLAME_W,
+        y: top,
+        dir: 1,
+        top,
+        bottom,
+        hit: new Set(),
+      });
+    }
+
+    function updateFlamingBricks(dt) {
+      for (let i = flamingBricks.length - 1; i >= 0; i--) {
+        const fb = flamingBricks[i];
+        if (fb.wait > 0) {
+          fb.wait -= dt;
+          if (fb.wait <= 0) {
+            fb.pass += 1;
+            fb.t = 0;
+            fb.hit.clear();
+          } else {
+            continue;
+          }
+        }
+        const span = canvas.width + FLAME_W * 2;
+        if (fb.t === 0) SFX.rocket(fb.pass % 2 === 0 ? -0.6 : 0.6);
+        fb.t = Math.min(1, fb.t + (dt * FLAME_SPEED) / span);
+        fb.dir = fb.pass % 2 === 0 ? 1 : -1;
+        fb.x = fb.dir > 0 ? -FLAME_W + fb.t * span : canvas.width + FLAME_W - fb.t * span;
+        const sweep = Math.floor(fb.pass / FLAME_PASSES_PER_SWEEP);
+        const u = ((fb.pass % FLAME_PASSES_PER_SWEEP) + fb.t) / FLAME_PASSES_PER_SWEEP;
+        fb.y = sweep % 2 === 0 ? fb.top + u * (fb.bottom - fb.top) : fb.bottom - u * (fb.bottom - fb.top);
+
+        const w = getCurrentWaveNumber();
+        for (const b of balls) {
+          if (b.dying || fb.hit.has(b.id)) continue;
+          if (Math.abs(b.x - fb.x) > FLAME_W / 2 + b.r) continue;
+          if (Math.abs(b.y - fb.y) > FLAME_H / 2 + b.r) continue;
+          fb.hit.add(b.id);
+          applyDamageToBall(b, getFlameHitDamage(), null);
+          if (!b.dying) {
+            b.burnTicksLeft = FLAME_BURN_TICKS;
+            b.burnTick = 1.0;
+            b.burnDmg = getFlameBurnDamage();
+          }
+        }
+
+        if (fb.t >= 1) {
+          if (fb.pass >= FLAME_PASSES - 1) {
+            flamingBricks.splice(i, 1);
+          } else {
+            fb.wait = FLAME_WAIT;
+          }
+        }
+      }
+    }
+
+    function updateBurns(dt) {
+      for (const b of balls) {
+        if (b.dying || !(b.burnTicksLeft > 0)) continue;
+        b.burnTick -= dt;
+        while (b.burnTick <= 0 && b.burnTicksLeft > 0 && !b.dying) {
+          b.burnTick += 1.0;
+          b.burnTicksLeft -= 1;
+          applyDamageToBall(b, b.burnDmg, null);
+        }
+      }
+    }
+
+    function allPowerupsUsed() {
+      return POWERUP_POOL.every((k) => powerupsUsed[k]);
     }
 
     function activatePowerup(kind) {
       SFX.pickup();
+      powerupsUsed[kind] = true;
       if (kind === 'gold_2x') {
         gold2xCharges += 1;
         showBanner('Power-Up: 2x Gold for next Golden Ball (' + gold2xCharges + 'x queued)!');
@@ -5058,6 +5235,9 @@
             ? '10x Click Power extended to ' + click10xTimeLeft.toFixed(0) + 's!'
             : 'Power-Up: 10x Click Power for ' + click10xTimeLeft.toFixed(0) + 's!'
         );
+      } else if (kind === 'flaming_brick') {
+        spawnFlamingBrick();
+        showBanner('Power-Up: Flaming Brick! ' + formatCompactNumber(getFlameHitDamage()) + ' dmg + burn ' + formatCompactNumber(getFlameBurnDamage()) + '/s for 5s!');
       } else if (kind === 'demon_core') {
         const wasActive = demonCoreTimeLeft > 0;
         demonCoreTimeLeft += POWERUP_BUFF_DURATION;
@@ -5140,6 +5320,9 @@
 
     function updatePowerups(dt) {
       let buffsChanged = false;
+
+      updateFlamingBricks(dt);
+      updateBurns(dt);
 
       if (demonCorePulseAnim > 0) {
         demonCorePulseAnim = Math.max(0, demonCorePulseAnim - dt * 1.4);
@@ -5226,6 +5409,7 @@
       const rawHp = Math.floor(Math.random() * (maxHp - minHp + 1)) + minHp;
       const baseHp = Math.max(1, rawHp);
       const hp = isGolden ? Math.max(10, baseHp * 10) : baseHp;
+      const colorKey = isGolden ? null : NORMAL_BALL_COLOR_KEYS[Math.floor(Math.random() * NORMAL_BALL_COLOR_KEYS.length)];
 
       const angle = Math.random() * Math.PI * 2;
       const baseSpeed = 58 + Math.random() * 82;
@@ -5244,7 +5428,8 @@
         bossName: '',
         poisonStacks: [],
         poisonTickTimer: 1.0,
-        color: isGolden ? '#f5b800' : normalColors[Math.floor(Math.random() * normalColors.length)],
+        colorKey,
+        color: isGolden ? '#f5b800' : BALL_COLOR_HEX[colorKey],
         popAnim: 0,
         dying: false,
       });
@@ -5284,6 +5469,7 @@
         bossName: '',
         poisonStacks: [],
         poisonTickTimer: 1.0,
+        colorKey: 'black',
         color: '#1b1b1d',
         popAnim: 0,
         dying: false,
@@ -5295,6 +5481,7 @@
     }
 
     function spawnBoss(idx) {
+      bossTimeLeft = BOSS_TIME_LIMIT;
       const def = BOSS_ROSTER[idx];
       const info = bossRun ? bossRun.info : getBossFightInfo(1);
       const bossHp = getBossHp(idx, info);
@@ -5704,6 +5891,9 @@
         for (const st of b.poisonStacks) poisonPct += st.pct;
         amount *= 1 + poisonPct / 100;
       }
+      if (sourceBrickType && b.colorKey && BRICK_COLOR_KEY[sourceBrickType] === b.colorKey) {
+        amount *= 1 + COLOR_MATCH_BONUS;
+      }
       if (b.isBoss && sourceBrickType) {
         amount *= getBossDefenseMult(b, sourceBrickType);
         if (amount <= 0) return;
@@ -6102,6 +6292,7 @@
       damagePerClick = 1;
       laserDamageUpgrades = 0; // laser damage resets like click damage; owned lasers are kept
       laserOnlyRun = true;     // a fresh run can try "Reduced to Atoms" again
+      flamingBricks = [];
       wave = 0;
       waveActive = false;
       bricks = [];
@@ -8241,6 +8432,20 @@
       showBanner('Boss fight cancelled (BBP not refunded). Auto-fight turned off.');
     }
 
+    function failBossFightTimeout() {
+      balls = balls.filter((b) => !b.isBoss && !b.isBossMinion);
+      bossRun = null;
+      bossFightsCount = Math.max(0, bossFightsCount - 1); // a failed run doesn't raise the entry cost
+      const wasAuto = autoBossFight;
+      autoBossFight = false;
+      syncAutoBossToggle();
+      cancelBossArmedUntil = 0;
+      refreshCancelBossBtn();
+      saveGame();
+      updateHud(true);
+      showBanner("TIME'S UP! The boss fight failed - no rewards, and the entry cost didn't go up." + (wasAuto ? ' Auto-fight turned off.' : ''));
+    }
+
     cancelBossBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const now = performance.now();
@@ -8769,6 +8974,8 @@
         click10xTimeLeft > 0 ? 'Active (' + click10xTimeLeft.toFixed(1) + 's left)' : 'Inactive';
       document.getElementById('statusDemonCore').textContent =
         demonCoreTimeLeft > 0 ? 'Active (' + demonCoreTimeLeft.toFixed(1) + 's left)' : 'Inactive';
+      document.getElementById('statusFlaming').textContent =
+        flamingBricks.length > 0 ? flamingBricks.length + ' Active' : 'Ready';
       document.getElementById('statusGold2x').textContent =
         gold2xCharges > 0 ? gold2xCharges + 'x Queued for Next Gold Ball' : '0x Queued';
 
@@ -9273,7 +9480,7 @@
         pills.push('🪙 2x Gold: ' + gold2xCharges + 'x Next');
       }
       if (hasActiveBoss()) {
-        { const ab = balls.find((x) => x.isBoss && !x.dying); pills.push('👑 BOSS: ' + (ab ? ab.bossName : 'Boss')); }
+        { const ab = balls.find((x) => x.isBoss && !x.dying); const secs = Math.max(0, Math.ceil(bossTimeLeft)); pills.push('👑 BOSS: ' + (ab ? ab.bossName : 'Boss') + ' ⏱ ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0')); }
       }
 
       const key = pills.join('|');
@@ -9354,6 +9561,109 @@
       ctx.restore();
     }
 
+    function drawFlamingBricks() {
+      const t = performance.now() / 1000;
+      const hw = FLAME_W / 2;
+      const hh = FLAME_H / 2;
+      for (const fb of flamingBricks) {
+        if (fb.wait > 0) continue;
+        ctx.save();
+        ctx.translate(fb.x, fb.y);
+        const back = -fb.dir; // direction the trail streams toward
+
+        // heat glow
+        const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 62);
+        glow.addColorStop(0, 'rgba(255, 140, 20, 0.55)');
+        glow.addColorStop(1, 'rgba(255, 60, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(-70, -70, 140, 140);
+
+        // layered fire trail (red outer -> orange -> yellow core)
+        for (let layer = 0; layer < 3; layer++) {
+          const cols = ['rgba(200,30,10,', 'rgba(255,120,10,', 'rgba(255,225,90,'][layer];
+          for (let i = 8; i >= 1; i--) {
+            const k = i / 8;
+            const size = (20 - layer * 5) * (1 - k * 0.7);
+            const wob = Math.sin(t * 24 + i * 1.3 + layer) * (4 - layer);
+            ctx.beginPath();
+            ctx.arc(back * (hw + i * 12 + layer * 3), wob, Math.max(2, size), 0, Math.PI * 2);
+            ctx.fillStyle = cols + (0.8 - k * 0.65) + ')';
+            ctx.fill();
+          }
+        }
+
+        // flying embers / sparks
+        for (let i = 0; i < 10; i++) {
+          const ph = (t * 2.2 + i * 0.37) % 1;
+          const ex = back * (hw + ph * 110);
+          const ey = Math.sin(i * 7.3 + t * 5) * 18 - ph * 16;
+          ctx.fillStyle = 'rgba(255,' + Math.floor(210 - ph * 120) + ',40,' + (1 - ph) + ')';
+          ctx.fillRect(ex, ey, 3, 3);
+        }
+
+        // charred body
+        const body = ctx.createLinearGradient(0, -hh, 0, hh);
+        body.addColorStop(0, '#4a2616');
+        body.addColorStop(0.55, '#2a1710');
+        body.addColorStop(1, '#120a07');
+        ctx.fillStyle = body;
+        ctx.fillRect(-hw, -hh, FLAME_W, FLAME_H);
+
+        // soot patches
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(-hw + 6, -hh + 5, 14, 8);
+        ctx.fillRect(hw - 22, hh - 13, 16, 8);
+        ctx.fillRect(-4, -hh + 2, 9, 6);
+
+        // glowing mortar lines
+        const pulse = 0.65 + Math.sin(t * 9) * 0.25;
+        ctx.strokeStyle = 'rgba(255,' + Math.floor(100 + pulse * 70) + ',20,' + pulse + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-hw, 0); ctx.lineTo(hw, 0);
+        ctx.moveTo(-hw / 2, -hh); ctx.lineTo(-hw / 2, 0);
+        ctx.moveTo(hw / 2, -hh); ctx.lineTo(hw / 2, 0);
+        ctx.moveTo(0, 0); ctx.lineTo(0, hh);
+        ctx.stroke();
+
+        // glowing cracks
+        ctx.strokeStyle = '#ffb02e';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-hw + 10, -hh); ctx.lineTo(-hw + 15, -hh + 8); ctx.lineTo(-hw + 11, 0);
+        ctx.moveTo(hw - 12, hh); ctx.lineTo(hw - 17, hh - 9); ctx.lineTo(hw - 10, 2);
+        ctx.moveTo(6, -hh + 4); ctx.lineTo(11, -2); ctx.lineTo(7, 5);
+        ctx.stroke();
+
+        // glowing edge + outline
+        ctx.strokeStyle = 'rgba(255,110,20,' + (0.7 + Math.sin(t * 12) * 0.2) + ')';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-hw + 1.5, -hh + 1.5, FLAME_W - 3, FLAME_H - 3);
+        ctx.strokeStyle = '#0c0605';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-hw, -hh, FLAME_W, FLAME_H);
+
+        // layered flames licking off the top
+        for (let layer = 0; layer < 3; layer++) {
+          ctx.fillStyle = ['#c81e0a', '#ff7a12', '#ffd84a'][layer];
+          ctx.beginPath();
+          ctx.moveTo(-hw, -hh);
+          const tongues = 6 - layer;
+          const scale = 1 - layer * 0.3;
+          for (let i = 0; i < tongues; i++) {
+            const seg = FLAME_W / tongues;
+            const fx = -hw + (i + 0.5) * seg;
+            const fh = (15 + Math.sin(t * 17 + i * 1.9 + layer) * 6) * scale;
+            ctx.quadraticCurveTo(fx - seg * 0.25, -hh - fh * 0.4, fx + Math.sin(t * 13 + i) * 3, -hh - fh);
+            ctx.quadraticCurveTo(fx + seg * 0.25, -hh - fh * 0.4, -hw + (i + 1) * seg, -hh);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     function drawLuckyCube() {
       if (!luckyCube) return;
       const { x, y, size, age, poolIndex } = luckyCube;
@@ -9403,6 +9713,25 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('10x', 0, 6);
+      } else if (kind === 'flaming_brick') {
+        ctx.fillStyle = '#2a1710';
+        ctx.fillRect(-15, -4, 30, 16);
+        ctx.strokeRect(-15, -4, 30, 16);
+        ctx.strokeStyle = '#ff8a1a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-15, 4); ctx.lineTo(15, 4); ctx.moveTo(0, -4); ctx.lineTo(0, 4);
+        ctx.stroke();
+        ctx.strokeStyle = '#171717';
+        ctx.lineWidth = 3;
+        ctx.fillStyle = '#ff9f1a';
+        ctx.beginPath();
+        ctx.moveTo(-13, -4); ctx.lineTo(-9, -15); ctx.lineTo(-4, -4);
+        ctx.lineTo(1, -18); ctx.lineTo(6, -4);
+        ctx.lineTo(10, -12); ctx.lineTo(13, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       } else {
         const g = ctx.createRadialGradient(-4, -5, 2, 0, 0, 14);
         g.addColorStop(0, '#c8f0ff');
@@ -9507,23 +9836,29 @@
         ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
         ctx.fillRect(-w / 2 + 3, -h / 2 + 3, w, h);
 
-        let bodyColor = '#b94e3c';
+        let bodyColor = '#e0b50c';
         let label = 'BASIC';
+        let labelColor = '#171717';
         if (isPlasma) {
           bodyColor = '#6f2dbd';
           label = 'PLASMA';
+          labelColor = '#ffffff';
         } else if (isSniper) {
           bodyColor = '#1c7c54';
           label = 'SNIPER';
+          labelColor = '#ffffff';
         } else if (isScatter) {
           bodyColor = '#d97706';
           label = 'SCATTER';
+          labelColor = '#ffffff';
         } else if (isCannon) {
           bodyColor = '#4a4e54';
           label = 'CANNON';
+          labelColor = '#ffffff';
         } else if (isPoison) {
-          bodyColor = '#7a1118';
+          bodyColor = '#c8231f';
           label = 'POISON';
+          labelColor = '#ffffff';
         }
 
         ctx.fillStyle = bodyColor;
@@ -9582,13 +9917,13 @@
 
         ctx.beginPath();
         ctx.arc(0, 0, Math.min(8, w * 0.14), 0, Math.PI * 2);
-        ctx.fillStyle = isPlasma ? '#c77dff' : (isSniper ? '#5ef2a8' : (isScatter ? '#fde68a' : (isCannon ? '#b8bec4' : (isPoison ? '#d92626' : '#3a3a3a'))));
+        ctx.fillStyle = isPlasma ? '#c77dff' : (isSniper ? '#5ef2a8' : (isScatter ? '#fde68a' : (isCannon ? '#b8bec4' : (isPoison ? '#5a0b0b' : '#3a3a3a'))));
         ctx.fill();
         ctx.strokeStyle = '#171717';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = labelColor;
         ctx.font = 'bold ' + Math.max(7, Math.floor(w * 0.12)) + 'px Trebuchet MS, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(label, 0, h / 2 - 4);
@@ -9979,6 +10314,11 @@
 
       if (bossRun && !hasActiveBoss()) bossRun = null;
 
+      if (hasActiveBoss()) {
+        bossTimeLeft -= rawDt;
+        if (bossTimeLeft <= 0) failBossFightTimeout();
+      }
+
       if (autoBossFight && !bossRun && !hasActiveBoss() && bbp >= getBossEntryCost()) {
         autoBossTimer += rawDt;
         if (autoBossTimer >= 1.2) {
@@ -10198,11 +10538,22 @@
           ctx.strokeStyle = b.isGolden ? '#fff3b0' : (hasPoison ? '#d92626' : (b.isBlack ? '#d92626' : '#171717'));
           ctx.stroke();
 
-          ctx.fillStyle = b.isGolden ? '#171717' : '#ffffff';
+          ctx.fillStyle = (b.isGolden || b.colorKey === 'yellow') ? '#171717' : '#ffffff';
           ctx.font = 'bold 12px Trebuchet MS, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(formatCompactNumber(Math.max(0, Math.ceil(b.clicksLeft))), 0, 0);
+        }
+
+        if (b.burnTicksLeft > 0 && !b.dying) {
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r + 3, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 130, 0, ' + (0.6 + Math.sin(performance.now() / 70) * 0.25) + ')';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.font = '12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔥', 0, -b.r - (b.isBoss ? 12 : 6));
         }
 
         if (hasPoison) {
@@ -10216,6 +10567,7 @@
       }
 
       drawLuckyCube();
+      drawFlamingBricks();
       drawBricks();
       drawLasers();
 
@@ -10249,5 +10601,3 @@
   </script>
 </body>
 </html>
-
-
