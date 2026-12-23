@@ -11846,13 +11846,16 @@
       xb('Baller Elf', 1000000, '#3fbf5f', { basic: 0.75, plasma: 0.75, sniper: 0.75, scatter: 0.75 }, '25% blocked', 'Toy Balls', [{ kind: 'toys', every: 14 }]),
       xb('Santa Ball', 1500000, '#d5101f', {}, 'None', 'Present Throw', [{ kind: 'presents', every: 11 }]),
     ];
-    const xmasCost = () => 150 * Math.pow(2, st().wins);
+    const xmasCost = () => 200 + 200 * st().wins; // 200, 400, 600, ... BBP
+    // Boss and minion health: base health, +90% of base per prestige damage level past 3,
+    // and +40% of base for every gauntlet win.
+    const xmasHpScale = () => 1 + 0.9 * Math.max(0, prestigeDmgLevel - 3) + 0.4 * st().wins;
 
     function spawnXmasBoss(i) {
       spawnBoss(0);
       const b = balls[balls.length - 1];
       const d = XMAS_BOSSES[i];
-      const hp = Math.round(d.hp * (1 + 0.5 * st().wins));
+      const hp = Math.round(d.hp * xmasHpScale());
       Object.assign(b, { custom: d, bossIndex: i, bossName: d.name, color: d.color, maxHp: hp, clicksLeft: hp, abTimers: d.abilities.map(() => 0) });
       if (d.name === 'Rubalph') { b.vx *= 3; b.vy *= 3; b.noGravity = true; }
       if (d.name === 'Nut Cracker') Object.assign(b, { stunSecs: 5, huntEvery: 8, huntCd: 4 });
@@ -11904,7 +11907,7 @@
         return;
       }
       const n = kind === 'toys' ? 5 : 2;
-      spawnBossMinions(b, n, Math.round((kind === 'toys' ? 50000 : 175000) * (1 + 0.5 * st().wins)));
+      spawnBossMinions(b, n, Math.round((kind === 'toys' ? 50000 : 175000) * xmasHpScale()));
       const spots = pickRandomBricks(2);
       for (const [i, m] of balls.slice(-n).entries()) {
         if (kind === 'toys') Object.assign(m, { paint: (c) => drawSoldier(c, m), color: '#3f7d2e', stunSecs: 1.5, huntEvery: 3, huntCd: 1 });
