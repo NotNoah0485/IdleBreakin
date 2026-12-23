@@ -2522,6 +2522,7 @@
               <li>Festive holiday music.</li>
               <li>Reworked Sniper Bricks.</li>
               <li>Adjusted Basic, Plasma, Scatter and Poison Bricks.</li>
+              <li>Modified visuals.</li>
             </ul>
           </div>
         </div>
@@ -6604,18 +6605,40 @@
       return false;
     }
 
-    function pickTarget(brick) {
-      let best = null;
-      let bestDist = Infinity;
-      for (const b of balls) {
-        if (b.dying) continue;
-        const d = Math.hypot(b.x - brick.x, b.y - brick.y);
-        if (d < bestDist) {
-          bestDist = d;
-          best = b;
-        }
-      }
-      return best;
+    // ---------- Turret aiming ----------
+    const TURRET_TURN_RATE = 14;     // higher = snappier turning
+    const TURRET_MAX_SPEED = 10;     // radians per second, so big swings stay smooth
+    const TARGET_HOLD_SECONDS = 1.2; // roughly how long a turret tracks a ball before swapping
+    const TURRET_FIRE_ARC = 0.1;     // radians; turrets fire once they are this close to on target
+
+    // Picks one of the 3 closest balls, avoiding the previous one when there is a choice.
+    function chooseTarget(brick, previous) {
+      let pool = balls.filter((b) => !b.dying);
+      if (pool.length > 1) pool = pool.filter((b) => b !== previous);
+      if (pool.length === 0) return null;
+      pool.sort((a, b) => Math.hypot(a.x - brick.x, a.y - brick.y) - Math.hypot(b.x - brick.x, b.y - brick.y));
+      return pool[Math.floor(Math.random() * Math.min(3, pool.length))];
+    }
+
+    function setTurretTarget(brick, target) {
+      brick.target = target;
+      brick.targetAge = 0;
+      brick.targetHold = TARGET_HOLD_SECONDS * (0.7 + Math.random() * 0.6);
+    }
+
+    // Eases the barrel toward its target every frame. Returns true when it is lined up to fire.
+    function updateTurret(brick, dt) {
+      const t = brick.target;
+      if (!t || t.dying || !balls.includes(t)) setTurretTarget(brick, chooseTarget(brick, t));
+      if (!brick.target) return false;
+      brick.targetAge += dt;
+      const aim = computeInterceptPoint(brick.x, brick.y, brick.target, getProjectileSpeedForBrickType(brick.type));
+      const want = Math.atan2(aim.y - brick.y, aim.x - brick.x);
+      const diff = Math.atan2(Math.sin(want - brick.aimAngle), Math.cos(want - brick.aimAngle));
+      const limit = TURRET_MAX_SPEED * dt;
+      const step = Math.max(-limit, Math.min(limit, diff * (1 - Math.exp(-TURRET_TURN_RATE * dt))));
+      brick.aimAngle += step;
+      return Math.abs(diff - step) < TURRET_FIRE_ARC;
     }
 
     function getProjectileSpeedForBrickType(type) {
@@ -11368,12 +11391,15 @@
           br.disabledTime = Math.max(0, br.disabledTime - dt);
           continue;
         }
+        const onTarget = updateTurret(br, dt);
         if (nowMs >= br.nextShotAt) {
-          const target = pickTarget(br);
+          const target = br.target;
+          if (target && !onTarget && !br.idle) continue; // still swinging round
           if (target) {
             const waited = br.idle;
             br.idle = false;
             if (!waited) spawnProjectileFromBrick(br, target);
+            if (br.targetAge >= br.targetHold) setTurretTarget(br, chooseTarget(br, target));
             let cd = getEffectiveBasicRate();
             if (br.type === 'plasma') cd = getEffectivePlasmaRate();
             else if (br.type === 'sniper') cd = getEffectiveSniperRate();
