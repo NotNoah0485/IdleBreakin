@@ -1890,7 +1890,7 @@
               <span>Basic Brick</span>
               <strong id="shopBasicOwned">0 Owned</strong>
             </div>
-            <button type="button" class="action-btn no-buy" id="buyBasicBrick">Buy ($40)</button>
+            <button type="button" class="action-btn no-buy" id="buyBasicBrick">Buy ($50)</button>
           </div>
           <div class="note-text" id="noteBasicBrick">Max 20 total bricks.</div>
 
@@ -9425,7 +9425,7 @@
     }
 
     function basicBrickCost() {
-      return Math.max(1, Math.round(40 * Math.pow(1.75, countBricksByType('basic'))));
+      return Math.max(1, Math.round(50 * Math.pow(1.75, countBricksByType('basic'))));
     }
 
     function basicRateCost() {
@@ -10463,12 +10463,7 @@
     function updateQuickBuyBar() {
       syncBrickChain();
       window.HolidayEvent?.tick();
-      const skillsOpen = highestWave >= 100;
-      const bossTab = document.querySelector('.tab-btn[data-tab="skills"]');
-      const bossTabName = 'Skills';
-      if (bossTab.textContent !== bossTabName) bossTab.textContent = bossTabName;
-      document.querySelector('.skill-tree-panel').style.display = skillsOpen ? '' : 'none';
-      for (const [tab, level] of [['prestige', 10]]) {
+      for (const [tab, level] of [['prestige', 10], ['skills', 100]]) {
         document.querySelector('.tab-btn[data-tab="' + tab + '"]').style.display = highestWave >= level ? '' : 'none';
       }
       const atCap = bricks.length >= MAX_TOTAL_BRICKS;
@@ -12145,3 +12140,5 @@
   <!-- ===== END EVENT ===== -->
 </body>
 </html>
+
+
