@@ -2508,6 +2508,25 @@
       <div id="settingsTabLog" style="display:none;">
         <div class="settings-panel update-log-card">
           <div class="update-log-head">
+            <div class="update-log-title">1.2 CHRISTMAS EVENT</div>
+            <div class="update-log-date">12/22/2026</div>
+          </div>
+          <div class="update-log-desc">
+            <ul>
+              <li>Christmas Event: open it with the new Event button.</li>
+              <li>Battle five festive bosses in a row: Gingerball, Nut Cracker, Rubalph, Baller Elf and Santa Ball.</li>
+              <li>Entry costs BBP, starting at 200 and rising by 200 with every win. Each win also makes the bosses and their minions tougher.</li>
+              <li>Beat all five to earn a Candy Cane.</li>
+              <li>Three daily quests, refreshing at 6 pm, each award a Candy Cane.</li>
+              <li>Trade Candy Canes for the Brick Christmas title (8) and the Christmas background (15).</li>
+              <li>Festive holiday music.</li>
+              <li>Reworked Sniper Bricks.</li>
+              <li>Adjusted Basic, Plasma, Scatter and Poison Bricks.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="settings-panel update-log-card">
+          <div class="update-log-head">
             <div class="update-log-title">1.1</div>
             <div class="update-log-date">12/21/2026</div>
           </div>
@@ -10446,7 +10465,7 @@
       window.HolidayEvent?.tick();
       const skillsOpen = highestWave >= 100;
       const bossTab = document.querySelector('.tab-btn[data-tab="skills"]');
-      const bossTabName = skillsOpen ? 'Skills' : 'Bosses';
+      const bossTabName = 'Skills';
       if (bossTab.textContent !== bossTabName) bossTab.textContent = bossTabName;
       document.querySelector('.skill-tree-panel').style.display = skillsOpen ? '' : 'none';
       for (const [tab, level] of [['prestige', 10]]) {
@@ -12126,5 +12145,3 @@
   <!-- ===== END EVENT ===== -->
 </body>
 </html>
-
-
