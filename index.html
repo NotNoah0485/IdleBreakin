@@ -114,11 +114,29 @@
       --bad-text: #8c1d18;
     }
 
-    html[data-theme="gold"],
-    html[data-theme="gold"] body {
+    html[data-theme="gold"] {
       background: radial-gradient(circle at 25% 15%, #e6b83d 0%, #b5851f 55%, #8a6012 100%);
     }
+    html[data-theme="gold"] body { background: none; }
+    /* the only animated backdrop: a soft shine sweeping across the gold */
+    html[data-theme="gold"] body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 247, 200, 0.55) 50%, transparent 62%) 0 0 / 300% 100%;
+      animation: goldShine 5s linear infinite;
+    }
+    @keyframes goldShine {
+      from { background-position: 150% 0; }
+      to { background-position: -50% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-theme="gold"] body::before { animation: none; }
+    }
 
+    html[data-theme="gold"] #hud,
     html[data-theme="gold"] #gameStage {
       background: linear-gradient(135deg, #f6dd86 0%, #e3bb52 45%, #f2d57a 70%, #d9ab3c 100%);
     }
@@ -143,7 +161,7 @@
     html[data-theme="christmas"], html[data-theme="christmas"] body {
       background: repeating-linear-gradient(45deg, #c4202b 0 28px, #ffffff 28px 56px);
     }
-    html[data-theme="christmas"] #gameStage { background: #c4202b; }
+    html[data-theme="christmas"] #hud, html[data-theme="christmas"] #gameStage { background: #c4202b; }
     .cc { -webkit-text-stroke: 3px #222; paint-order: stroke fill; white-space: pre; }
     * {
       box-sizing: border-box;
@@ -228,15 +246,39 @@
     }
 
     #hud {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
+      width: 1000px;
+      min-height: 80px;
+      margin-bottom: 10px;
+      padding: 8px;
       display: flex;
       gap: 8px;
       align-items: stretch;
-      z-index: 2;
-      pointer-events: none;
+      background: var(--bg-parchment);
+      border: 3px solid var(--border);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    #moveBricksBtn {
+      align-self: flex-start;
+      margin-top: 24px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 900;
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+      background: var(--panel-cream);
+      border: 3px solid var(--border);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    #moveBricksBtn:focus { outline: none; }
+    #moveBricksBtn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); }
+    #moveBricksBtn.active { background: #ffd23f; color: #171717; }
+
+    #arenaRow {
+      position: relative;
     }
 
     .hud-group {
@@ -255,7 +297,7 @@
     .qb-btn {
       pointer-events: auto;
       touch-action: manipulation;
-      width: 56px;
+      width: 51px;
       padding: 0;
       display: flex;
       flex-direction: column;
@@ -593,8 +635,8 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
       align-items: start;
     }
 
@@ -748,6 +790,15 @@
       border-bottom: 2px solid var(--border);
       flex-grow: 1;
     }
+
+    .shop-grid .sub-label,
+    .shop-grid .upgrade-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .prestige-card-body > * { display: block; }
 
     .upgrade-info strong {
       display: block;
@@ -1287,8 +1338,7 @@
       gap: 8px;
     }
 
-    .brick-cards-grid .brick-skill-card:nth-child(-n+4) { grid-column: span 3; }
-    .brick-cards-grid .brick-skill-card:nth-child(n+5) { grid-column: span 4; }
+    .brick-cards-grid .brick-skill-card { grid-column: span 3; }
 
     @media (max-width: 640px) {
       .brick-cards-grid { gap: 4px; }
@@ -1661,10 +1711,10 @@
 
     #funFactBox {
       position: absolute;
-      right: 10px;
-      top: 76px;
+      right: 100%;
+      top: 0;
       transform: translateY(-8px);
-      width: min(250px, 30%);
+      width: 190px;
       background: var(--panel-cream);
       border: 2px solid var(--border);
       color: var(--ink);
@@ -1678,6 +1728,13 @@
       pointer-events: none;
       z-index: 2;
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* narrow screens have no room beside the arena, so the box goes back inside it */
+    #funFactBox.inside {
+      right: auto;
+      left: 10px;
+      top: 76px;
     }
 
     #funFactBox.show {
@@ -2151,6 +2208,44 @@
             <div class="note-text" id="deleteGravityHint">2 clicks to remove 1.</div>
           </div>
         </div>
+        <!-- Column 8: Vulcan Brick + Sub-Categories -->
+        <div class="col-card">
+          <h3 class="col-title">
+            <span>Vulcan (<span id="shopVulcanCount">0</span>)</span>
+            <button type="button" class="info-icon-btn" data-brick-info="vulcan" title="Vulcan Brick Info" aria-label="Vulcan Brick Info">i</button>
+          </h3>
+          <div class="upgrade-box" id="cardVulcanBrick">
+            <div class="upgrade-info">
+              <span>Ramping Fire</span>
+              <strong id="shopVulcanOwned">0 Owned</strong>
+            </div>
+            <button type="button" class="action-btn no-buy" id="buyVulcanBrick">Buy ($12,000)</button>
+          </div>
+          <div class="note-text" id="noteVulcanBrick">0.12s ramping fire.</div>
+
+          <div class="sub-block" id="vulcanSubcategories">
+            <div class="sub-label">Damage Increase (+1)</div>
+            <div class="upgrade-box" id="cardVulcanRamp">
+              <div class="upgrade-info">
+                <span>Damage Gain</span>
+                <strong id="shopVulcanRamp">+1</strong>
+              </div>
+              <button type="button" class="action-btn no-buy" id="buyVulcanRamp">Buy ($9,000)</button>
+            </div>
+
+            <div class="sub-label">Vulcan Power (+2)</div>
+            <div class="upgrade-box" id="cardVulcanDmg">
+              <div class="upgrade-info">
+                <span>Vulcan Damage</span>
+                <strong id="shopVulcanDmg">2</strong>
+              </div>
+              <button type="button" class="action-btn no-buy" id="buyVulcanDmg">Buy ($6,750)</button>
+            </div>
+
+            <button type="button" class="delete-btn" id="deleteVulcanBtn">2-Click: Delete x1</button>
+            <div class="note-text" id="deleteVulcanHint">2 clicks to remove 1.</div>
+          </div>
+        </div>
       </div>
 
       <!-- Bottom Row: Click Damage & Close -->
@@ -2508,6 +2603,22 @@
       <div id="settingsTabLog" style="display:none;">
         <div class="settings-panel update-log-card">
           <div class="update-log-head">
+            <div class="update-log-title">1.3 VULCAN BRICK</div>
+            <div class="update-log-date">12/23/2026</div>
+          </div>
+          <div class="update-log-desc">
+            <ul>
+              <li>Meet the Vulcan Brick, our final brick: a rapid-fire machine gun that locks onto one ball and hits harder the longer it keeps firing, making it perfect for taking down bosses and tough balls.</li>
+              <li>Adjusted Gravity Brick.</li>
+              <li>Updated UI: menus, buttons and panels have been cleaned up so everything lines up and reads better, and the Achievements menu no longer flickers.</li>
+              <li>Move Bricks: a new MOVE BRICKS button under the arena lets you rearrange your bricks. Turn it on, drag a brick to an empty spot or onto another brick to swap them, then click the button again to lock in your layout. Bricks hold their places and don't fire while you carry them.</li>
+              <li>24 Brick cap: you can now own up to 24 bricks, across two rows of 12. Balls and lasers now stay between the rows, and bricks need a clear line of sight to shoot.</li>
+              <li>Adjusted visuals for certain titles and themes: the Gold theme now has a shining animated backdrop, and the Brick God title glows with a white aura.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="settings-panel update-log-card">
+          <div class="update-log-head">
             <div class="update-log-title">1.2 CHRISTMAS EVENT</div>
             <div class="update-log-date">12/22/2026</div>
           </div>
@@ -2527,7 +2638,7 @@
         </div>
         <div class="settings-panel update-log-card">
           <div class="update-log-head">
-            <div class="update-log-title">1.1</div>
+            <div class="update-log-title">1.1 GRAVITY BRICK</div>
             <div class="update-log-date">12/21/2026</div>
           </div>
           <div class="update-log-desc">
@@ -2549,7 +2660,7 @@
             <div class="update-log-date">12/20/2026</div>
           </div>
           <div class="update-log-desc">
-            Welcome to Idle Breakin! Click the bouncing balls to pop them for money, clear every wave to earn a bonus, and spend your cash in the Shop on six kinds of auto-firing bricks: Basic, Plasma, Sniper, Scatter, Cannon and Poison, each with its own fire rate and power upgrades and a 2-click delete. Black Balls stun your bricks for 10s but drop BBP, which now grows by +1 for every 1,000 levels, and BBP buys entry to the Boss Gauntlet, a 20-boss roster with unique defenses, healing and abilities that awards Skill Points. Spend SP on the Skills tab to unlock a skill tree for each brick. Golden Balls appear every 10 waves and give Gold, which you claim by Prestiging to buy permanent upgrades: wave and all-money bonuses, 2x damage, faster fire rate and the VAUS wall Lasers. Grab Lucky Power-Up Blocks or buy random power-ups for 150% money, 10x click power, the Demon Core and 2x Gold. Work toward achievements for titles, Gold, SP and bonus themes, then customize your title, theme, username, sound and music, and download or import your save in Settings.
+            Welcome to Idle Breakin! Click the bouncing balls to pop them for money, clear every wave to earn a bonus, and spend your cash in the Shop on six kinds of auto-firing bricks: Basic, Plasma, Sniper, Scatter, Cannon and Poison, each with its own fire rate and power upgrades and a 2-click delete. Black Balls stun any brick they bump into for 3s but drop BBP, which now grows by +1 for every 1,000 levels, and BBP buys entry to the Boss Gauntlet, a 20-boss roster with unique defenses, healing and abilities that awards Skill Points. Spend SP on the Skills tab to unlock a skill tree for each brick. Golden Balls appear every 10 waves and give Gold, which you claim by Prestiging to buy permanent upgrades: wave and all-money bonuses, 2x damage, faster fire rate and the VAUS wall Lasers. Grab Lucky Power-Up Blocks or buy random power-ups for 150% money, 10x click power, the Demon Core and 2x Gold. Work toward achievements for titles, Gold, SP and bonus themes, then customize your title, theme, username, sound and music, and download or import your save in Settings.
           </div>
         </div>
       </div>
@@ -2585,6 +2696,10 @@
         <button type="button" class="cheat-toggle-btn" id="toggleInfSp">OFF</button>
       </div>
       <div class="cheat-toggle-row">
+        <span>Claim All Achievements</span>
+        <button type="button" class="cheat-toggle-btn" id="toggleClaimAll">OFF</button>
+      </div>
+      <div class="cheat-toggle-row">
         <span>Inf Event Currency</span>
         <button type="button" class="cheat-toggle-btn" id="toggleInfEvent">OFF</button>
       </div>
@@ -2616,10 +2731,9 @@
   <div id="stageWrap">
     <div id="playerTitleDisplay">Brick Enthusiast</div>
     <div id="usernameDisplay"></div>
-    <div id="gameStage">
       <div id="hud">
         <div class="hud-group" id="quickBuyBar"></div>
-        <div class="hud-balls" id="ballCountBox"><span id="ballCountText">0/12<br>BRICKS</span></div>
+        <div class="hud-balls" id="ballCountBox"><span id="ballCountText">0/24<br>BRICKS</span></div>
         <div class="hud-level"><span>Level</span><span id="wave">1</span></div>
         <button type="button" class="hud-btn" id="openShopBtn">Shop</button>
         <div class="hud-end">
@@ -2635,11 +2749,15 @@
           </div>
         </div>
       </div>
+    <div id="arenaRow">
+      <div id="funFactBox"><strong>Brick Fun Fact</strong><span id="funFactText"></span></div>
+    <div id="gameStage">
       <div id="activeBuffsBar"></div>
       <div id="banner"></div>
-      <div id="funFactBox"><strong>Brick Fun Fact</strong><span id="funFactText"></span></div>
       <canvas id="c"></canvas>
     </div>
+    </div>
+    <button type="button" id="moveBricksBtn">MOVE BRICKS</button>
   </div>
 
   <script>
@@ -2658,18 +2776,20 @@
     const CHEAT_GOLD_AMOUNT = Infinity;
     const CHEAT_SP_AMOUNT = Infinity;
     const CHEAT_BBP_AMOUNT = Infinity;
-    const MAX_TOTAL_BRICKS = 12;
+    const MAX_TOTAL_BRICKS = 24;
+    const BRICKS_PER_ROW = 12;           // bottom row fills first, then the top row
     const BRICK_W = 74;
     const BRICK_H = 42;
-    const BOTTOM_CLEARANCE = 96;
-    const BULLET_SPEED = 600;
-    const PLASMA_SPEED = 350;
-    const SNIPER_SPEED = 900;
+    const BRICK_ROW_CLEARANCE = 84;      // balls spawn clear of the brick rows
+    const BRICK_ROW_OFFSET = 24;         // gap between a brick row and the arena edge
+    const BULLET_SPEED = 650;
+    const PLASMA_SPEED = 470;
+    const SNIPER_SPEED = 1050;
     const PLASMA_FIRE_RATE = 1.20;
     const PLASMA_DOUBLE_BLAST_DELAY = 0.50;
     const PLASMA_RANGE_UPGRADES_MAX = 5;
     const SNIPER_RATE_UPGRADES_MAX = 10;
-    const SCATTER_SPEED = 500;
+    const SCATTER_SPEED = 525;
     const SCATTER_FIRE_RATE = 1.00;
     const SCATTER_CLUSTER_BASE = 2;
     const SCATTER_CLUSTER_UPGRADES_MAX = 5;
@@ -2678,12 +2798,12 @@
     const CANNON_BASE_SPEED = 750;
     const CANNON_SPEED_UPGRADES_MAX = 8;
     const CANNON_LIFE_SECONDS = 3.0;
-    const POISON_SPEED = 420;
+    const POISON_SPEED = 425;
     const POISON_FIRE_RATE = 1.60;
     const POISON_BONUS_UPGRADES_MAX = 8;
     const POISON_STACK_DURATION = 2.0;
     const POISON_SPLASH_RADIUS_PX = 50;
-    const GRAVITY_SPEED = 700;
+    const GRAVITY_SPEED = 580;
     const GRAVITY_FIRE_RATE = 2.0;
     const GRAVITY_RADIUS_BASE = 90;
     const GRAVITY_RADIUS_STEP = 10;
@@ -2691,6 +2811,12 @@
     const GRAVITY_SLOW_BASE = 0.25;         // base -25% speed
     const GRAVITY_SLOW_SECONDS = 1.5;       // base slow duration
     const GRAVITY_PULL_SECONDS = 0.35;
+    const VULCAN_SPEED = 900;
+    const VULCAN_FIRE_RATE = 0.12;
+    const VULCAN_RAMP_SECONDS = 1.0;        // damage goes up once per this many seconds on one target
+    const VULCAN_RAMP_UPGRADES_MAX = 19;    // +1 base damage increase up to +20
+    const VULCAN_RETARGET_SECONDS = 0.75;    // downtime after its ball is destroyed
+    const VULCAN_BASE_MAX_OUTPUT = 5;       // ramped damage caps at this multiple of base damage
 
     // BBP, SP & Boss Constants
     const BBP_PER_BLACK_BALL = 1;
@@ -2824,8 +2950,26 @@
       { step: 4, cost: 5, rateMult: 0.75, slowTime: 2.5, label: '-25% Cooldown & Slowdown Lasts 2.5s' },
     ];
 
-    const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison', 'gravity'];
-    const SKILL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison', 'gravity']; // bricks that have a skill tree
+    // Vulcan Brick Skill Tree Constants
+    const VULCAN_ROOT_COST = 1;
+    const VULCAN_ROOT_INTERVAL_CUT = 0.03;
+
+    const VULCAN_SPEED_PATH_TIERS = [
+      { step: 1, cost: 2, cut: 0.09, label: '-0.09s Damage Increase Time (Total)' },
+      { step: 2, cost: 3, cut: 0.18, label: '-0.18s Damage Increase Time (Total)' },
+      { step: 3, cost: 4, cut: 0.30, label: '-0.30s Damage Increase Time (Total)' },
+      { step: 4, cost: 5, cut: 0.45, label: '-0.45s Damage Increase Time (Total)' },
+    ];
+
+    const VULCAN_OUTPUT_PATH_TIERS = [
+      { step: 1, cost: 2, bonus: 0.03, maxOutput: 6, label: '+3% Damage Increase & 6x Max Output' },
+      { step: 2, cost: 3, bonus: 0.06, maxOutput: 7, label: '+6% Damage Increase & 7x Max Output' },
+      { step: 3, cost: 4, bonus: 0.12, maxOutput: 8, label: '+12% Damage Increase & 8x Max Output' },
+      { step: 4, cost: 5, bonus: 0.24, maxOutput: 9, label: '+24% Damage Increase & 9x Max Output' },
+    ];
+
+    const ALL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison', 'gravity', 'vulcan'];
+    const SKILL_BRICK_TYPES = ['basic', 'plasma', 'sniper', 'scatter', 'cannon', 'poison', 'gravity', 'vulcan']; // bricks that have a skill tree
 
     // Power-Up Lucky Block Constants
     const POWERUP_POOL = ['gold_2x', 'money_150', 'click_10x', 'demon_core', 'flaming_brick'];
@@ -3100,7 +3244,7 @@
       {
         name: 'Roball', from: 'Robot', hp: 50000000,
         color: '#9aa6b2', aura: 'rgba(154, 166, 178, 0.35)', labelUp: 36,
-        def: { plasma: 3, basic: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, poison: 0.75, gravity: 0.75 },
+        def: { plasma: 3, basic: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, poison: 0.75, gravity: 0.75, vulcan: 0.75 },
         defText: '300% Plasma (3x dmg), 25% blocked from everything else', heal: null, abilities: [], abilityText: 'None',
         draw(c, r) {
           c.strokeStyle = '#6b7480'; c.lineWidth = 5; c.lineCap = 'round';
@@ -3276,7 +3420,7 @@
       {
         name: 'Naballean', from: 'Napoleon', hp: 1000000000,
         color: '#e6bf99', aura: 'rgba(28, 43, 90, 0.35)', labelUp: 30,
-        def: { basic: 0.75, plasma: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, gravity: 0.75 }, defText: '25% blocked from everything except Poison',
+        def: { basic: 0.75, plasma: 0.75, sniper: 0.75, scatter: 0.75, cannon: 0.75, gravity: 0.75, vulcan: 0.75 }, defText: '25% blocked from everything except Poison',
         heal: null, abilities: [], abilityText: 'None',
         draw(c, r) {
           c.save();
@@ -3491,7 +3635,7 @@
         kind: 'bricks',
         title: 'Own Every Brick & Use Every Power-Up Once',
         targetWave: 0,
-        target: 12,
+        target: 13,
         rewardText: '5 Gold • Title: Brick Collector',
         moneyReward: 0,
         goldReward: 5,
@@ -3519,7 +3663,7 @@
         kind: 'skills',
         title: 'Max a Skill Path on Every Brick',
         targetWave: 0,
-        target: 7,
+        target: 8,
         rewardText: 'Title: Brick God',
         moneyReward: 0,
         goldReward: 0,
@@ -3594,7 +3738,7 @@
     function getMaxedSkillBrickCount() {
       return [
         basicSkillPathStep, plasmaSkillPathStep, sniperSkillPathStep,
-        scatterSkillPathStep, cannonSkillPathStep, poisonSkillPathStep, gravitySkillPathStep,
+        scatterSkillPathStep, cannonSkillPathStep, poisonSkillPathStep, gravitySkillPathStep, vulcanSkillPathStep,
       ].filter((s) => s >= 4).length;
     }
 
@@ -3706,6 +3850,10 @@
         name: 'Gravity Brick',
         desc: 'Fires fast gravity orbs that drag every ball in range toward the point of impact and slow them down for a short time. Color match: +10% damage to pink balls.',
       },
+      vulcan: {
+        name: 'Vulcan Brick',
+        desc: 'A rapid-fire machine gun that locks onto one ball until it is destroyed, hitting harder the longer it fires. Needs ' + VULCAN_RETARGET_SECONDS + 's to lock onto a new ball, so it is best against bosses and high health balls. Color match: +10% damage to blue balls.',
+      },
     };
 
     function getWaveMoneyBonusForLevel(lvl) {
@@ -3721,9 +3869,15 @@
       canvas.height = ARENA_H;
       const vw = window.innerWidth || ARENA_W;
       const vh = window.innerHeight || ARENA_H;
-      const totalH = ARENA_H + 34; // Account for title above border
-      const stageScale = Math.min(1, (vw - 12) / ARENA_W, (vh - 12) / totalH);
-      stageWrap.style.transform = stageScale < 1 ? 'scale(' + stageScale + ')' : '';
+      const factW = 196; // room for the fun fact box left of the arena
+      const totalH = (stageWrap.offsetHeight || ARENA_H + 124) + 6;
+      const plain = Math.min(1, (vw - 12) / ARENA_W, (vh - 12) / totalH);
+      // the game stays dead centre, so the fun fact needs the same spare room on both sides
+      const withFacts = Math.min(plain, (vw - 12) / (ARENA_W + 2 * factW));
+      const outside = withFacts >= plain * 0.8;
+      const stageScale = outside ? withFacts : plain;
+      document.getElementById('funFactBox').classList.toggle('inside', !outside);
+      stageWrap.style.transform = 'scale(' + stageScale + ')';
       stageWrap.style.transformOrigin = 'center center';
       repositionBricks();
     }
@@ -3914,6 +4068,12 @@
           tone({ type: 'sine', f0: 320 * j, f1: 800 * j, dur: 0.13, vol: 0.05, t0: 0.03, pan });
           noise({ dur: 0.06, vol: 0.03, freq: 1100, q: 2, pan });
         },
+        // Short, dry rattle
+        vulcan(pan) {
+          const j = jit(0.08);
+          tone({ type: 'square', f0: 240 * j, f1: 110, dur: 0.03, vol: 0.035, pan });
+          noise({ dur: 0.025, vol: 0.03, freq: 1900, q: 0.9, pan });
+        },
         // Warbly downward "whoomp"
         gravity(pan) {
           const j = jit(0.05);
@@ -3922,7 +4082,7 @@
         },
       };
 
-      const hitPitch = { basic: 900, plasma: 400, sniper: 1300, scatter: 1000, cannon: 260, poison: 520, gravity: 330 };
+      const hitPitch = { basic: 900, plasma: 400, sniper: 1300, scatter: 1000, cannon: 260, poison: 520, gravity: 330, vulcan: 760 };
 
       return {
         init,
@@ -4340,6 +4500,9 @@
     let gravityRootUnlocked = false;
     let gravitySkillPath = null; // 'slow' or 'firerate'
     let gravitySkillPathStep = 0; // 0..4
+    let vulcanRootUnlocked = false;
+    let vulcanSkillPath = null; // 'speed' or 'output'
+    let vulcanSkillPathStep = 0; // 0..4
 
     let unupgradeSkillArmedUntil = 0;
 
@@ -4373,6 +4536,7 @@
     let cheatInfMoney = false;
     let cheatInfGold = false;
     let cheatInfBbp = false;
+    let cheatClaimAll = false;
     let cheatInfEvent = false; // every event reads this for its currency
     let cheatInfSp = false;
     let gameSpeedMult = 1.0;
@@ -4425,6 +4589,10 @@
     let gravityDamage = 2;
     let gravityDamageUpgrades = 0;
 
+    let vulcanRampUpgrades = 0;
+    let vulcanDamage = 2;
+    let vulcanDamageUpgrades = 0;
+
     let brickDamageStats = {
       basic: 0,
       plasma: 0,
@@ -4433,6 +4601,7 @@
       cannon: 0,
       poison: 0,
       gravity: 0,
+      vulcan: 0,
     };
 
     let deleteBasicArmedUntil = 0;
@@ -4442,6 +4611,7 @@
     let deleteCannonArmedUntil = 0;
     let deletePoisonArmedUntil = 0;
     let deleteGravityArmedUntil = 0;
+    let deleteVulcanArmedUntil = 0;
     let resetStatsArmedUntil = 0;
     let resetStatsClicks = 0;
 
@@ -4499,6 +4669,7 @@
       cannon: 'black',
       poison: 'red',
       gravity: 'pink',
+      vulcan: 'blue',
     };
 
     const DEFAULT_TITLE = { id: 'default', title: 'Brick Enthusiast', color: '#8b4513' };
@@ -4518,11 +4689,12 @@
       const earned = getEarnedTitles();
       const chosen = selectedTitleId ? earned.find((t) => t.id === selectedTitleId) : null;
       const t = chosen || earned[earned.length - 1];
-      return { title: t.title, color: t.color, candy: t.candy };
+      return { id: t.id, title: t.title, color: t.color, candy: t.candy };
     }
 
     function updatePlayerTitleDisplay() {
       const info = getCurrentTitleInfo();
+      playerTitleDisplay.style.textShadow = info.id === 'skills_all' ? '0 0 4px #fff, 0 0 9px #fff, 0 0 18px rgba(255, 255, 255, 0.9)' : '';
       if (info.candy) {
         if (!playerTitleDisplay.querySelector('.cc')) playerTitleDisplay.innerHTML = candyText(info.title);
         updateUsernameDisplay();
@@ -4791,6 +4963,52 @@
       return GRAVITY_FIRE_RATE * getGravityRateMult() * getPrestigeFirerateMultiplier();
     }
 
+    function getVulcanTier(path) {
+      if (!vulcanRootUnlocked || vulcanSkillPath !== path || vulcanSkillPathStep <= 0) return null;
+      const tiers = path === 'speed' ? VULCAN_SPEED_PATH_TIERS : VULCAN_OUTPUT_PATH_TIERS;
+      return tiers[Math.min(tiers.length, vulcanSkillPathStep) - 1] || null;
+    }
+
+    function getVulcanRampSeconds() {
+      if (!vulcanRootUnlocked) return VULCAN_RAMP_SECONDS;
+      const t = getVulcanTier('speed');
+      return VULCAN_RAMP_SECONDS - (t ? t.cut : VULCAN_ROOT_INTERVAL_CUT);
+    }
+
+    function getVulcanMaxOutput() {
+      const t = getVulcanTier('output');
+      return t ? t.maxOutput : VULCAN_BASE_MAX_OUTPUT;
+    }
+
+    function getEffectiveVulcanDamage() {
+      return vulcanDamage * getPrestigeDamageMultiplier();
+    }
+
+    function getEffectiveVulcanRamp() {
+      const t = getVulcanTier('output');
+      return (1 + vulcanRampUpgrades) * (1 + (t ? t.bonus : 0)) * getPrestigeDamageMultiplier();
+    }
+
+    // Shot damage after 'heat' seconds of firing at the same ball.
+    function getVulcanShotDamage(heat) {
+      const base = getEffectiveVulcanDamage();
+      const stacks = Math.floor(heat / getVulcanRampSeconds() + 1e-6);
+      return Math.min(base + stacks * getEffectiveVulcanRamp(), base * getVulcanMaxOutput());
+    }
+
+    function getEffectiveVulcanRate() {
+      return VULCAN_FIRE_RATE * getPrestigeFirerateMultiplier();
+    }
+
+    function getVulcanSkillSummaryText() {
+      if (!vulcanRootUnlocked) return 'Vulcan Skill: None';
+      const a = getVulcanTier('speed');
+      if (a) return 'Vulcan Skill: ' + getVulcanRampSeconds().toFixed(2) + 's Ramp';
+      const b = getVulcanTier('output');
+      if (b) return 'Vulcan Skill: +' + Math.round(b.bonus * 100) + '% Ramp / ' + b.maxOutput + 'x Max';
+      return 'Vulcan Skill: -0.03s Ramp';
+    }
+
     function getEffectivePoisonDamage() {
       return Math.round(poisonDamage * getPrestigeDamageMultiplier());
     }
@@ -5023,6 +5241,9 @@
           gravityRootUnlocked,
           gravitySkillPath,
           gravitySkillPathStep,
+          vulcanRootUnlocked,
+          vulcanSkillPath,
+          vulcanSkillPathStep,
           wave: Math.max(0, wave - 1),
           prestigeCount,
           ownedEver,
@@ -5035,6 +5256,7 @@
           themesUsed,
           achFlags,
           brickTypes,
+          brickSlots: bricks.map((b) => b.slot),
           basicRate,
           basicRateUpgrades,
           basicDamage,
@@ -5058,6 +5280,9 @@
           gravityRangeUpgrades,
           gravityDamage,
           gravityDamageUpgrades,
+          vulcanRampUpgrades,
+          vulcanDamage,
+          vulcanDamageUpgrades,
           brickDamageStats,
           powerupPurchases,
           powerupsUsed,
@@ -5191,6 +5416,17 @@
         } else if (!gravitySkillPath) {
           gravitySkillPathStep = 0;
         }
+        vulcanRootUnlocked = Boolean(d.vulcanRootUnlocked);
+        vulcanSkillPath = (d.vulcanSkillPath === 'speed' || d.vulcanSkillPath === 'output') ? d.vulcanSkillPath : null;
+        vulcanSkillPathStep = Number.isFinite(d.vulcanSkillPathStep)
+          ? Math.max(0, Math.min(4, Math.floor(d.vulcanSkillPathStep)))
+          : 0;
+        if (!vulcanRootUnlocked) {
+          vulcanSkillPath = null;
+          vulcanSkillPathStep = 0;
+        } else if (!vulcanSkillPath) {
+          vulcanSkillPathStep = 0;
+        }
 
         basicRateUpgrades = Number.isFinite(d.basicRateUpgrades)
           ? Math.max(0, Math.min(10, Math.floor(d.basicRateUpgrades)))
@@ -5255,6 +5491,10 @@
           ? Math.max(0, Math.floor(d.gravityDamageUpgrades))
           : 0;
         gravityDamage = 2 + gravityDamageUpgrades * 2;
+        const savedCount = (v) => (Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+        vulcanRampUpgrades = Math.min(VULCAN_RAMP_UPGRADES_MAX, savedCount(d.vulcanRampUpgrades));
+        vulcanDamageUpgrades = savedCount(d.vulcanDamageUpgrades);
+        vulcanDamage = 2 + vulcanDamageUpgrades * 2;
 
         if (d.brickDamageStats && typeof d.brickDamageStats === 'object') {
           for (const key of Object.keys(brickDamageStats)) {
@@ -5302,11 +5542,20 @@
 
         bricks = [];
         if (Array.isArray(d.brickTypes)) {
-          for (const t of d.brickTypes) {
-            if (ALL_BRICK_TYPES.includes(t)) {
-              createBrick(t);
+          const used = new Set();
+          d.brickTypes.forEach((t, i) => {
+            if (!ALL_BRICK_TYPES.includes(t)) return;
+            const before = bricks.length;
+            createBrick(t);
+            const slot = d.brickSlots?.[i];
+            if (bricks.length > before && Number.isInteger(slot) && slot >= 0 && slot < MAX_TOTAL_BRICKS && !used.has(slot)) {
+              bricks[before].slot = slot;
+              used.add(slot);
             }
-          }
+          });
+          // anything without a valid saved spot takes a free one
+          bricks.forEach((br) => { if (!used.has(br.slot)) br.slot = undefined; });
+          repositionBricks();
         }
 
         goldenKills = Number.isFinite(d.goldenKills) ? Math.max(0, Math.floor(d.goldenKills)) : 0;
@@ -5368,6 +5617,9 @@
       gravityRootUnlocked = false;
       gravitySkillPath = null;
       gravitySkillPathStep = 0;
+      vulcanRootUnlocked = false;
+      vulcanSkillPath = null;
+      vulcanSkillPathStep = 0;
       unupgradeSkillArmedUntil = 0;
 
       balls = [];
@@ -5432,6 +5684,9 @@
       gravityRangeUpgrades = 0;
       gravityDamage = 2;
       gravityDamageUpgrades = 0;
+      vulcanRampUpgrades = 0;
+      vulcanDamage = 2;
+      vulcanDamageUpgrades = 0;
 
       brickDamageStats = {
         basic: 0,
@@ -5441,6 +5696,7 @@
         cannon: 0,
         poison: 0,
         gravity: 0,
+        vulcan: 0,
       };
 
       goldenKills = 0;
@@ -5469,6 +5725,7 @@
       cheatInfGold = false;
       cheatInfBbp = false;
       cheatInfEvent = false;
+      cheatClaimAll = false;
       cheatInfSp = false;
       gameSpeedMult = 1.0;
       cheatMenu.style.display = 'none';
@@ -5565,8 +5822,8 @@
     }
 
     function spawnFlamingBrick() {
-      const top = 120;
-      const bottom = Math.max(top + 80, canvas.height - BOTTOM_CLEARANCE - 70);
+      const top = BRICK_ROW_OFFSET + BRICK_H + FLAME_H / 2;
+      const bottom = canvas.height - BRICK_ROW_OFFSET - BRICK_H - FLAME_H / 2;
       flamingBricks.push({
         pass: 0,
         t: 0,
@@ -5696,7 +5953,7 @@
       const minX = 80;
       const maxX = canvas.width - 80;
       const minY = 120;
-      const maxY = canvas.height - BOTTOM_CLEARANCE - 70;
+      const maxY = canvas.height - 166;
       const startIndex = Math.floor(Math.random() * POWERUP_POOL.length);
 
       luckyCube = {
@@ -5713,7 +5970,7 @@
     function getDemonCoreCenter() {
       return {
         x: canvas.width / 2,
-        y: (canvas.height - BOTTOM_CLEARANCE) * 0.45 + 24,
+        y: canvas.height / 2,
       };
     }
 
@@ -5800,19 +6057,28 @@
     function getArenaBounds(r) {
       const minX = Math.min(r + 12, canvas.width * 0.5);
       const maxX = Math.max(minX + 10, canvas.width - r - 12);
-      const minY = Math.min(r + 92, canvas.height * 0.5);
-      const maxY = Math.max(minY + 10, canvas.height - BOTTOM_CLEARANCE - r);
+      // the space between the two brick rows: nothing can slip behind a brick
+      const rowEdge = BRICK_ROW_OFFSET + BRICK_H;
+      const minY = Math.min(rowEdge + r, canvas.height * 0.5);
+      const maxY = Math.max(minY + 10, canvas.height - rowEdge - r);
       return { minX, maxX, minY, maxY };
     }
 
+    // New balls appear between the brick rows, then roam the whole arena.
+    function getSpawnBounds(r) {
+      const { minX, maxX } = getArenaBounds(r);
+      const minY = BRICK_ROW_CLEARANCE + r;
+      return { minX, maxX, minY, maxY: canvas.height - BRICK_ROW_CLEARANCE - r };
+    }
+
     function spawnBallForCurrentWave(minHp, maxHp, isGolden = false) {
-      const maxR = Math.max(16, Math.min(28, (canvas.height - BOTTOM_CLEARANCE - 74) / 2.8));
+      const maxR = Math.max(16, Math.min(28, (canvas.height - 170) / 2.8));
       const minR = Math.min(16, maxR);
       const r = isGolden
         ? Math.min(31, maxR + 3)
         : minR + Math.random() * Math.max(4, maxR - minR);
 
-      const { minX, maxX, minY, maxY } = getArenaBounds(r);
+      const { minX, maxX, minY, maxY } = getSpawnBounds(r);
 
       let x = minX + Math.random() * (maxX - minX);
       let y = minY + Math.random() * (maxY - minY);
@@ -5874,7 +6140,7 @@
 
     function spawnBlackBallForCurrentWave(minHp, maxHp, healthMult) {
       const r = 24;
-      const { minX, maxX, minY } = getArenaBounds(r);
+      const { minX, maxX, minY } = getSpawnBounds(r);
       const x = minX + Math.random() * Math.max(10, maxX - minX);
       const y = minY + Math.random() * 14;
 
@@ -6100,12 +6366,6 @@
       const firstHp = spawnBoss(0);
       SFX.bossIntro();
 
-      const now = performance.now();
-      for (const br of bricks) {
-        if (br.type === 'cannon' && hasLiveCannonball(br)) continue;
-        br.nextShotAt = now + 40;
-      }
-
       saveGame();
       if (!isAuto) closeAllModals();
       updateHud(true);
@@ -6159,14 +6419,6 @@
         spawnLuckyCube();
       }
 
-      const now = performance.now();
-      for (const br of bricks) {
-        if (br.type === 'cannon' && hasLiveCannonball(br)) continue;
-        if (br.nextShotAt > now + 60) {
-          br.nextShotAt = now + 40;
-        }
-      }
-
       if (spawnGolden) {
         showBanner('Wave ' + wave + ' — GOLDEN BALL SPAWNED (10x HP + Faster!)');
       } else if (spawnPowerupCube && luckyCube) {
@@ -6190,48 +6442,70 @@
       startWave();
     }
 
+    // A black ball (or stunning boss ball) bumped a brick: stun it. Normal balls never call this.
     function destroySingleBrickAtIndex(idx, blackBall) {
       if (idx < 0 || idx >= bricks.length) return false;
-      const removed = bricks[idx];
-      disableBrick(removed, blackBall.stunSecs || 10, 'stun');
-      blackBall.huntCd = blackBall.huntEvery;
+      const hit = bricks[idx];
+      const wasStunned = (hit.disabledTime || 0) > 0;
+      disableBrick(hit, blackBall.stunSecs || 3, 'stun');
+      if (blackBall.huntEvery) blackBall.huntCd = blackBall.huntEvery;
       blackBall.hasStunned = true;
-      SFX.brickBreak();
-
-      splashEffects.push({
-        x: removed.x,
-        y: removed.y,
-        maxRadius: 46,
-        age: 0,
-        duration: 0.25,
-        style: 'black_brick',
-      });
-
-      if (blackBall && !blackBall.dying) {
-        blackBall.vy = -Math.max(100, Math.abs(blackBall.vy));
+      blackBall.stunCd = 0.5; // don't re-trigger every frame while touching
+      if (!wasStunned) {
+        SFX.brickBreak();
+        splashEffects.push({
+          x: hit.x,
+          y: hit.y,
+          maxRadius: 46,
+          age: 0,
+          duration: 0.25,
+          style: 'black_brick',
+        });
+        if (!blackBall.stunSecs) showBanner('Black Ball stunned a ' + (BRICK_META[hit.type]?.name || 'Brick') + ' for 3s!');
       }
-
-      saveGame();
-      updateHud(true);
-      if (!blackBall.stunSecs) showBanner('Black Ball stunned a ' + (BRICK_META[removed.type]?.name || 'Brick') + ' for 10s!');
       return true;
     }
 
+    // Bricks are solid: every ball bounces off them. Normal balls do nothing else;
+    // black balls (and stunning boss balls) also stun the brick they touch.
     function checkBlackBallBrickCollisions() {
       for (const b of balls) {
-        if (b.dying || !((b.isBlack && !b.hasStunned) || (b.stunSecs && b.huntCd <= 0))) continue;
+        if (b.dying) continue;
         for (let i = 0; i < bricks.length; i++) {
           const br = bricks[i];
+          if (br === draggedBrick) continue; // a brick being moved never shoves balls
           const halfW = br.width * 0.5;
           const halfH = br.height * 0.5;
           const closestX = Math.max(br.x - halfW, Math.min(b.x, br.x + halfW));
           const closestY = Math.max(br.y - halfH, Math.min(b.y, br.y + halfH));
           const dx = b.x - closestX;
           const dy = b.y - closestY;
-          if (dx * dx + dy * dy <= b.r * b.r) {
-            destroySingleBrickAtIndex(i, b);
-            break;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > b.r * b.r) continue;
+
+          let nx, ny, pen;
+          if (d2 > 1e-6) {
+            const d = Math.sqrt(d2);
+            nx = dx / d;
+            ny = dy / d;
+            pen = b.r - d;
+          } else {
+            // centre is inside the brick: shove out along the shallowest axis
+            const ox = halfW + b.r - Math.abs(b.x - br.x);
+            const oy = halfH + b.r - Math.abs(b.y - br.y);
+            if (ox < oy) { nx = b.x >= br.x ? 1 : -1; ny = 0; pen = ox; }
+            else { nx = 0; ny = b.y >= br.y ? 1 : -1; pen = oy; }
           }
+          b.x += nx * pen;
+          b.y += ny * pen;
+          const vn = b.vx * nx + b.vy * ny;
+          if (vn < 0) {
+            b.vx -= 2 * vn * nx;
+            b.vy -= 2 * vn * ny;
+          }
+
+          const canStun = b.isBlack || (b.stunSecs && b.huntCd <= 0);
+          if (canStun && !(b.stunCd > 0)) destroySingleBrickAtIndex(i, b);
         }
       }
     }
@@ -6271,6 +6545,7 @@
         }
         let seeking = null;
         if (b.huntCd > 0) b.huntCd -= dt;
+        if (b.stunCd > 0) b.stunCd -= dt;
         if ((b.isBlack && !b.hasStunned) || (b.stunSecs && b.huntCd <= 0)) {
           let best = Infinity;
           for (const br of bricks) {
@@ -6286,9 +6561,7 @@
         b.x += b.vx * dt * spdMult;
         b.y += b.vy * dt * spdMult;
 
-        let { minX, maxX, minY, maxY } = getArenaBounds(b.r);
-        // black balls may dip into the brick row to hit, and to climb back out
-        if ((b.isBlack || b.stunSecs) && (seeking || (b.vy < 0 && b.y > maxY))) maxY = canvas.height;
+        const { minX, maxX, minY, maxY } = getArenaBounds(b.r);
 
         if (b.x < minX) {
           b.x = minX;
@@ -6522,6 +6795,51 @@
     }
 
     // ---------- Click Input ----------
+    let moveMode = false;
+    let draggedBrick = null;
+    const moveBricksBtn = document.getElementById('moveBricksBtn');
+
+    function canvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / (rect.width || ARENA_W)),
+        y: (e.clientY - rect.top) * (canvas.height / (rect.height || ARENA_H)),
+      };
+    }
+
+    function endDrag(e) {
+      if (!draggedBrick) return;
+      if (e && e.type === 'pointerup') {
+        const p = canvasPoint(e);
+        for (let i = 0; i < MAX_TOTAL_BRICKS; i++) {
+          const s = slotPosition(i);
+          if (Math.abs(p.x - s.x) <= s.width / 2 + 3 && Math.abs(p.y - s.y) <= BRICK_H / 2 + 8) {
+            const other = bricks.find((br) => br.slot === i && br !== draggedBrick);
+            if (other) other.slot = draggedBrick.slot; // swap
+            draggedBrick.slot = i;
+            SFX.tap();
+            break;
+          }
+        }
+      }
+      draggedBrick = null;
+      repositionBricks(); // dropped outside a spot: snaps back
+      saveGame();
+    }
+
+    moveBricksBtn.addEventListener('click', () => {
+      endDrag();
+      moveBricksBtn.blur();
+      moveMode = !moveMode;
+      moveBricksBtn.classList.toggle('active', moveMode);
+      canvas.style.touchAction = moveMode ? 'none' : '';
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (draggedBrick) Object.assign(draggedBrick, canvasPoint(e));
+    });
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
     canvas.addEventListener('pointerdown', (e) => {
       // Stop clicking balls/lucky cubes underneath when any menu is open
       if (isAnyMenuOpen()) {
@@ -6533,6 +6851,11 @@
       const scaleY = canvas.height / (rect.height || ARENA_H);
       const mx = (e.clientX - rect.left) * scaleX;
       const my = (e.clientY - rect.top) * scaleY;
+
+      if (moveMode) {
+        draggedBrick = bricks.find((br) => Math.abs(mx - br.x) <= br.width / 2 && Math.abs(my - br.y) <= br.height / 2) || null;
+        return;
+      }
 
       if (luckyCube) {
         const half = luckyCube.size / 2 + 6;
@@ -6555,26 +6878,35 @@
       }
     });
 
-    // ---------- Bricks Along Bottom (Up to 20) ----------
-    function repositionBricks() {
-      if (bricks.length === 0) return;
+    // ---------- Brick Rows (bottom, then top) ----------
+    function slotPosition(slot) {
       const gap = 6;
-      const maxRowWidth = canvas.width - 24;
-      const rawStep = BRICK_W + gap;
-      const neededWidth = bricks.length * rawStep - gap;
-      const scale = neededWidth > maxRowWidth ? maxRowWidth / neededWidth : 1;
-      const bw = BRICK_W * scale;
-      const bgap = gap * scale;
-      const step = bw + bgap;
-      const totalWidth = bricks.length * step - bgap;
-      const startX = (canvas.width - totalWidth) / 2 + bw / 2;
-      const y = canvas.height - BRICK_H / 2 - 24;
+      const scale = Math.min(1, (canvas.width - 24) / (BRICKS_PER_ROW * (BRICK_W + gap) - gap));
+      const step = (BRICK_W + gap) * scale;
+      const startX = (canvas.width - (BRICKS_PER_ROW * step - gap * scale)) / 2 + (BRICK_W * scale) / 2;
+      const inset = BRICK_H / 2 + BRICK_ROW_OFFSET;
+      return {
+        x: startX + (slot % BRICKS_PER_ROW) * step,
+        y: slot < BRICKS_PER_ROW ? canvas.height - inset : inset,
+        width: BRICK_W * scale,
+      };
+    }
 
-      for (let i = 0; i < bricks.length; i++) {
-        bricks[i].x = startX + i * step;
-        bricks[i].y = y;
-        bricks[i].width = bw;
-        bricks[i].height = BRICK_H;
+    function firstFreeSlot() {
+      const taken = new Set(bricks.map((br) => br.slot));
+      for (let row = 0; row < 2; row++) {
+        for (let i = 0; i < BRICKS_PER_ROW; i++) {
+          const col = Math.floor((BRICKS_PER_ROW - 1) / 2) + (i % 2 ? (i + 1) / 2 : -i / 2);
+          if (!taken.has(row * BRICKS_PER_ROW + col)) return row * BRICKS_PER_ROW + col;
+        }
+      }
+      return 0;
+    }
+
+    function repositionBricks() {
+      for (const br of bricks) {
+        if (br.slot === undefined) br.slot = firstFreeSlot();
+        Object.assign(br, slotPosition(br.slot), { height: BRICK_H });
       }
     }
 
@@ -6611,8 +6943,27 @@
     const TURRET_FIRE_ARC = 0.1;     // radians; turrets fire once they are this close to on target
 
     // Picks one of the 3 closest balls, avoiding the previous one when there is a choice.
+    // true when no other brick sits on the straight line between the brick and the ball
+    function hasLineOfSight(brick, ball) {
+      const x0 = brick.x, y0 = brick.y, dx = ball.x - x0, dy = ball.y - y0;
+      for (const o of bricks) {
+        if (o === brick || o === draggedBrick) continue;
+        const hx = o.width / 2 + 3, hy = o.height / 2 + 3;
+        let t0 = 0, t1 = 1;
+        for (const [p, d, lo, hi] of [[x0, dx, o.x - hx, o.x + hx], [y0, dy, o.y - hy, o.y + hy]]) {
+          if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) { t0 = 2; break; } continue; }
+          let a = (lo - p) / d, b = (hi - p) / d;
+          if (a > b) [a, b] = [b, a];
+          t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+          if (t0 > t1) break;
+        }
+        if (t0 <= t1) return false;
+      }
+      return true;
+    }
+
     function chooseTarget(brick, previous) {
-      let pool = balls.filter((b) => !b.dying);
+      let pool = balls.filter((b) => !b.dying && hasLineOfSight(brick, b));
       if (pool.length > 1) pool = pool.filter((b) => b !== previous);
       if (pool.length === 0) return null;
       pool.sort((a, b) => Math.hypot(a.x - brick.x, a.y - brick.y) - Math.hypot(b.x - brick.x, b.y - brick.y));
@@ -6621,6 +6972,8 @@
 
     function setTurretTarget(brick, target) {
       brick.target = target;
+      brick.heat = 0;
+      brick.spooled = false;
       brick.targetAge = 0;
       brick.targetHold = TARGET_HOLD_SECONDS * (0.7 + Math.random() * 0.6);
     }
@@ -6628,7 +6981,9 @@
     // Eases the barrel toward its target every frame. Returns true when it is lined up to fire.
     function updateTurret(brick, dt) {
       const t = brick.target;
-      if (!t || t.dying || !balls.includes(t)) setTurretTarget(brick, chooseTarget(brick, t));
+      // only the Vulcan is ever 'spooled': losing the ball it was firing at costs it some downtime
+      if (brick.spooled && t && (t.dying || !balls.includes(t))) brick.reload = VULCAN_RETARGET_SECONDS;
+      if (!t || t.dying || !balls.includes(t) || !hasLineOfSight(brick, t)) setTurretTarget(brick, chooseTarget(brick, t));
       if (!brick.target) return false;
       brick.targetAge += dt;
       const aim = computeInterceptPoint(brick.x, brick.y, brick.target, getProjectileSpeedForBrickType(brick.type));
@@ -6642,6 +6997,7 @@
 
     function getProjectileSpeedForBrickType(type) {
       if (type === 'gravity') return GRAVITY_SPEED;
+      if (type === 'vulcan') return VULCAN_SPEED;
       if (type === 'sniper') return SNIPER_SPEED;
       if (type === 'plasma') return PLASMA_SPEED;
       if (type === 'scatter') return SCATTER_SPEED;
@@ -6696,7 +7052,14 @@
       return false;
     }
 
+    // Tag every bullet a brick fires with that brick so it can ignore its own shooter.
     function spawnProjectileFromBrick(brick, target) {
+      const before = bullets.length;
+      spawnProjectileFromBrickRaw(brick, target);
+      for (let i = before; i < bullets.length; i++) bullets[i].src = brick;
+    }
+
+    function spawnProjectileFromBrickRaw(brick, target) {
       const isPlasma = brick.type === 'plasma';
       const isSniper = brick.type === 'sniper';
       const isScatter = brick.type === 'scatter';
@@ -6715,6 +7078,27 @@
       const snoutDist = brick.height * 0.5 + 11;
       const startX = brick.x + Math.cos(baseAngle) * snoutDist;
       const startY = brick.y + Math.sin(baseAngle) * snoutDist;
+
+      if (brick.type === 'vulcan') {
+        brick.spooled = true;
+        const side = (brick.barrel = -(brick.barrel || 1)) * 4; // alternate barrels
+        bullets.push({
+          type: 'vulcan',
+          target,
+          x: startX - Math.sin(baseAngle) * side,
+          y: startY + Math.cos(baseAngle) * side,
+          vx: Math.cos(baseAngle) * speed,
+          vy: Math.sin(baseAngle) * speed,
+          speed,
+          angle: baseAngle,
+          dmg: getVulcanShotDamage(brick.heat || 0),
+          splashRadius: 0,
+          bouncesLeft: 0,
+          hitBallIds: new Set(),
+          life: 2.6,
+        });
+        return;
+      }
 
       if (isScatter) {
         const count = getScatterClusterCount();
@@ -6870,6 +7254,9 @@
       gravityRangeUpgrades = 0;
       gravityDamage = 2;
       gravityDamageUpgrades = 0;
+      vulcanRampUpgrades = 0;
+      vulcanDamage = 2;
+      vulcanDamageUpgrades = 0;
 
       saveGame();
       startWave();
@@ -6938,6 +7325,9 @@
       }
       if (type === 'gravity') {
         return '• Gravity orb every ' + getEffectiveGravityRate().toFixed(2) + 's<br>• Pull Radius: ' + getGravityRadiusPx() + 'px (pulls balls to the impact point)<br>• Slows caught balls by ' + Math.round(getGravitySlowPct() * 100) + '% for ' + getGravitySlowSeconds() + 's<br>• Gravity Damage: ' + formatCompactNumber(getEffectiveGravityDamage());
+      }
+      if (type === 'vulcan') {
+        return '• Machine gun round every ' + getEffectiveVulcanRate().toFixed(2) + 's, locked on one ball<br>• Starting Damage: ' + formatCompactNumber(getEffectiveVulcanDamage()) + '<br>• Damage Increase: +' + formatCompactNumber(getEffectiveVulcanRamp()) + ' every ' + getVulcanRampSeconds().toFixed(2) + 's<br>• Max Output: ' + formatCompactNumber(getEffectiveVulcanDamage() * getVulcanMaxOutput()) + ' (' + getVulcanMaxOutput() + 'x)';
       }
       return '• Toxic splash orbs every ' + getEffectivePoisonRate().toFixed(2) + 's<br>• Splash Radius: ' + getPoisonSplashRadiusPx() + 'px<br>• Poison Stack: ' + getPoisonStackPercent() + '% extra damage from other bricks per stack, lasts ' + getPoisonDuration() + 's (stacks, affects bosses)<br>• Poison Damage: ' + formatCompactNumber(getEffectivePoisonDamage());
     }
@@ -8119,6 +8509,218 @@
       brickSkillDetailView.appendChild(pathsGrid);
     }
 
+    function unlockVulcanRoot() {
+      if (vulcanRootUnlocked) return;
+      if (sp < VULCAN_ROOT_COST) return;
+      sp -= VULCAN_ROOT_COST;
+      vulcanRootUnlocked = true;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Vulcan Brick Skill: -0.03s Damage Increase Time Unlocked!');
+    }
+
+    function buyVulcanPathStep(pathKey, stepIndex) {
+      if (!vulcanRootUnlocked) return;
+      if (pathKey !== 'speed' && pathKey !== 'output') return;
+      if (vulcanSkillPath && vulcanSkillPath !== pathKey) return;
+      if (vulcanSkillPathStep !== stepIndex) return;
+
+      const tiers = pathKey === 'speed' ? VULCAN_SPEED_PATH_TIERS : VULCAN_OUTPUT_PATH_TIERS;
+      const tier = tiers[stepIndex];
+      if (!tier || sp < tier.cost) return;
+
+      sp -= tier.cost;
+      vulcanSkillPath = pathKey;
+      vulcanSkillPathStep = tier.step;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Vulcan Brick Upgraded: ' + tier.label + '!');
+    }
+
+    function unupgradeVulcanPathStep() {
+      if (!vulcanSkillPath || vulcanSkillPathStep <= 0) return;
+      refundSkillTier(vulcanSkillPath === 'speed' ? VULCAN_SPEED_PATH_TIERS : VULCAN_OUTPUT_PATH_TIERS, vulcanSkillPathStep);
+      vulcanSkillPathStep -= 1;
+      if (vulcanSkillPathStep === 0) {
+        vulcanSkillPath = null;
+      }
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('Skill un-upgraded (SP refunded).');
+    }
+
+    function unupgradeVulcanRoot() {
+      if (!vulcanRootUnlocked) return;
+      if (vulcanSkillPathStep > 0) {
+        showBanner('Un-upgrade path skills first!');
+        return;
+      }
+      sp += VULCAN_ROOT_COST;
+      vulcanRootUnlocked = false;
+      vulcanSkillPath = null;
+      vulcanSkillPathStep = 0;
+      unupgradeSkillArmedUntil = 0;
+      saveGame();
+      updateHud(true);
+      showBanner('-0.03s skill un-upgraded (SP refunded).');
+    }
+
+    function renderVulcanSkillDetail() {
+      brickSkillDetailView.innerHTML = '';
+      const now = performance.now();
+      const unupgradeArmed = now < unupgradeSkillArmedUntil;
+
+      const rootRow = document.createElement('div');
+      rootRow.className = 'basic-root-row';
+
+      const rootCard = document.createElement('div');
+      rootCard.className = 'skill-node-card basic-root-card' + (!vulcanRootUnlocked && sp < VULCAN_ROOT_COST ? ' locked-box' : '');
+
+      const rootBody = document.createElement('div');
+      rootBody.className = 'skill-node-body';
+      rootBody.innerHTML = '<strong>Start: -0.03s Damage Increase Time</strong> <span style="color:var(--muted);">(' + VULCAN_ROOT_COST + ' SP)</span>';
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      if (vulcanRootUnlocked) {
+        rootBtn.className = 'action-btn sold-out';
+        rootBtn.disabled = true;
+        rootBtn.textContent = 'Unlocked (-0.03s)';
+      } else {
+        const canAffordRoot = sp >= VULCAN_ROOT_COST;
+        rootBtn.className = 'action-btn ' + (canAffordRoot ? 'can-buy' : 'no-buy');
+        rootBtn.disabled = !canAffordRoot;
+        rootBtn.textContent = 'Unlock (' + VULCAN_ROOT_COST + ' SP)';
+        rootBtn.addEventListener('click', unlockVulcanRoot);
+      }
+
+      rootCard.appendChild(rootBody);
+      rootCard.appendChild(rootBtn);
+
+      if (vulcanRootUnlocked && vulcanSkillPathStep === 0) {
+        const rootDownBtn = document.createElement('button');
+        rootDownBtn.type = 'button';
+        rootDownBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+        rootDownBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+        handleTwoClickSkillAction(rootDownBtn, unupgradeVulcanRoot);
+        rootCard.appendChild(rootDownBtn);
+      }
+
+      rootCard.addEventListener('click', (e) => {
+        if (e.target.closest('.downgrade-btn')) return;
+        if (!vulcanRootUnlocked && sp >= VULCAN_ROOT_COST) {
+          unlockVulcanRoot();
+        }
+      });
+
+      rootRow.appendChild(rootCard);
+      brickSkillDetailView.appendChild(rootRow);
+
+      const pathsGrid = document.createElement('div');
+      pathsGrid.className = 'skill-paths-grid';
+
+      const pathDefs = [
+        {
+          key: 'speed',
+          title: 'Path A: Faster Ramp',
+          tiers: VULCAN_SPEED_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+        {
+          key: 'output',
+          title: 'Path B: Damage Increase & Max Output',
+          tiers: VULCAN_OUTPUT_PATH_TIERS,
+          formatDesc: (t) => t.label,
+        },
+      ];
+
+      for (const pDef of pathDefs) {
+        const col = document.createElement('div');
+        col.className = 'skill-path-col';
+
+        const heading = document.createElement('div');
+        heading.className = 'skill-path-heading';
+        heading.textContent = pDef.title;
+        col.appendChild(heading);
+
+        const blockedByOtherPath = vulcanSkillPath && vulcanSkillPath !== pDef.key;
+
+        for (let i = 0; i < pDef.tiers.length; i++) {
+          const tier = pDef.tiers[i];
+          const inThisPath = vulcanSkillPath === pDef.key;
+          const isUnlocked = inThisPath && vulcanSkillPathStep >= tier.step;
+          const isNext = !blockedByOtherPath && vulcanRootUnlocked && (!vulcanSkillPath ? i === 0 : (inThisPath && vulcanSkillPathStep === i));
+          const canAfford = isNext && sp >= tier.cost;
+
+          const nodeCard = document.createElement('div');
+          nodeCard.className = 'skill-node-card' + (!canAfford ? ' locked-box' : '');
+
+          const body = document.createElement('div');
+          body.className = 'skill-node-body';
+          body.innerHTML =
+            '<strong>Tier ' + tier.step + ':</strong> ' + pDef.formatDesc(tier) +
+            ' <span style="color:var(--muted);">(' + tier.cost + ' SP)</span>';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (isUnlocked) {
+            btn.className = 'action-btn sold-out';
+            btn.disabled = true;
+            btn.textContent = 'Unlocked';
+          } else if (!vulcanRootUnlocked) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Unlock -0.03s First';
+          } else if (blockedByOtherPath) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Other Path)';
+          } else if (!isNext) {
+            btn.className = 'action-btn no-buy';
+            btn.disabled = true;
+            btn.textContent = 'Locked (Tier ' + i + ' Req)';
+          } else {
+            btn.className = 'action-btn ' + (canAfford ? 'can-buy' : 'no-buy');
+            btn.disabled = !canAfford;
+            btn.textContent = 'Buy (' + tier.cost + ' SP)';
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              buyVulcanPathStep(pDef.key, i);
+            });
+          }
+
+          nodeCard.appendChild(body);
+          nodeCard.appendChild(btn);
+
+          if (inThisPath && vulcanSkillPathStep === tier.step) {
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'downgrade-btn' + (unupgradeArmed ? ' armed' : '');
+            downBtn.textContent = unupgradeArmed ? 'Click Again: Confirm Un-Upgrade' : '2-Click: Un-Upgrade';
+            handleTwoClickSkillAction(downBtn, unupgradeVulcanPathStep);
+            nodeCard.appendChild(downBtn);
+          }
+
+          nodeCard.addEventListener('click', (e) => {
+            if (e.target.closest('.downgrade-btn')) return;
+            if (isNext && canAfford) {
+              buyVulcanPathStep(pDef.key, i);
+            }
+          });
+
+          col.appendChild(nodeCard);
+        }
+
+        pathsGrid.appendChild(col);
+      }
+
+      brickSkillDetailView.appendChild(pathsGrid);
+    }
+
     function renderPlasmaSkillDetail() {
       brickSkillDetailView.innerHTML = '';
       const now = performance.now();
@@ -8579,6 +9181,7 @@
     }
 
     function renderSkillsTab() {
+      requestAnimationFrame(alignMenuRows);
       const nextFightNumber = bossFightsCount + 1;
       const nextInfo = getBossFightInfo(nextFightNumber);
       const bossCost = getBossEntryCost();
@@ -8628,6 +9231,7 @@
           else if (bType === 'cannon') statusLine = getCannonSkillSummaryText();
           else if (bType === 'poison') statusLine = getPoisonSkillSummaryText();
           else if (bType === 'gravity') statusLine = getGravitySkillSummaryText();
+          else if (bType === 'vulcan') statusLine = getVulcanSkillSummaryText();
           card.innerHTML =
             '<div class="brick-skill-card-title">' + BRICK_META[bType].name + '</div>' +
             '<div class="brick-skill-card-sub">' + statusLine + '</div>';
@@ -8661,6 +9265,8 @@
           renderPoisonSkillDetail();
         } else if (selectedSkillBrickType === 'gravity') {
           renderGravitySkillDetail();
+        } else if (selectedSkillBrickType === 'vulcan') {
+          renderVulcanSkillDetail();
         } else {
           brickSkillDetailView.innerHTML =
             '<div class="empty-brick-path-box">' +
@@ -8674,10 +9280,10 @@
     const achievementsGrid = document.getElementById('achievementsGrid');
     const collectorRow = document.getElementById('achievementsCollectorRow');
 
-    function claimAchievement(ach) {
+    function claimAchievement(ach, force) {
       if (!ach) return;
       if (claimedAchievements[ach.id]) return;
-      if (!isAchievementUnlocked(ach)) return;
+      if (!force && !isAchievementUnlocked(ach)) return;
 
       claimedAchievements[ach.id] = true;
 
@@ -8709,6 +9315,7 @@
       showBanner('Claimed ' + (ach.fun || ach.title) + '! (' + rewardParts.join(', ') + ')');
     }
 
+    let lastAchievementsHtml = '';
     function renderAchievementsTab() {
       const claimedCount = ACHIEVEMENTS.filter((ach) => Boolean(claimedAchievements[ach.id])).length;
       document.getElementById('achHighestWaveBadge').textContent =
@@ -8716,8 +9323,8 @@
       document.getElementById('achCompletedCountBadge').textContent =
         'Achievements Claimed: ' + claimedCount + ' / ' + ACHIEVEMENTS.length;
 
-      achievementsGrid.innerHTML = '';
-      collectorRow.innerHTML = '';
+      const nextGrid = document.createElement('div');
+      const nextCollector = document.createElement('div');
       for (const ach of ACHIEVEMENTS) {
         const isUnlocked = isAchievementUnlocked(ach);
         const isClaimed = Boolean(claimedAchievements[ach.id]);
@@ -8759,8 +9366,18 @@
 
         card.appendChild(body);
         card.appendChild(actionBtn);
-        achievementsGrid.appendChild(card);
+        nextGrid.appendChild(card);
       }
+      const html = nextGrid.innerHTML + nextCollector.innerHTML;
+      const modal = achievementsGrid.closest('.retro-modal');
+      const scroll = modal.scrollTop;
+      if (html !== lastAchievementsHtml) {
+        lastAchievementsHtml = html;
+        achievementsGrid.replaceChildren(...nextGrid.children);
+        collectorRow.replaceChildren(...nextCollector.children);
+      }
+      alignMenuRows(); // now, so an unaligned frame is never painted
+      modal.scrollTop = scroll;
     }
 
     // ---------- Cheats & Reset Stats Sub-Menus ----------
@@ -8803,6 +9420,7 @@
       syncBtn(toggleInfGold, cheatInfGold);
       syncBtn(toggleInfBbp, cheatInfBbp);
       syncBtn(document.getElementById('toggleInfEvent'), cheatInfEvent);
+      syncBtn(document.getElementById('toggleClaimAll'), cheatClaimAll);
       syncBtn(toggleInfSp, cheatInfSp);
       cheatSpeedSlider.value = String(gameSpeedMult);
       cheatSpeedLabel.textContent = gameSpeedMult.toFixed(1) + 'x';
@@ -8813,6 +9431,12 @@
       if (cheatInfGold) gold = CHEAT_GOLD_AMOUNT;
       if (cheatInfBbp) bbp = CHEAT_BBP_AMOUNT;
       if (cheatInfSp) sp = CHEAT_SP_AMOUNT;
+      if (cheatClaimAll) {
+        // collector last, since it needs every other one claimed
+        for (const ach of [...ACHIEVEMENTS].sort((a, b) => (a.kind === 'collector') - (b.kind === 'collector'))) {
+          if (!claimedAchievements[ach.id]) claimAchievement(ach, true);
+        }
+      }
     }
 
     function jumpToWave(targetWave) {
@@ -8856,6 +9480,12 @@
     toggleInfBbp.addEventListener('click', () => {
       cheatInfBbp = !cheatInfBbp;
       if (cheatInfBbp) bbp = CHEAT_BBP_AMOUNT;
+      syncCheatMenuUI();
+      updateHud(true);
+    });
+
+    document.getElementById('toggleClaimAll').addEventListener('click', () => {
+      cheatClaimAll = !cheatClaimAll;
       syncCheatMenuUI();
       updateHud(true);
     });
@@ -9184,6 +9814,7 @@
 
     function updateUsernameDisplay() {
       const info = getCurrentTitleInfo();
+      usernameDisplay.style.textShadow = info.id === 'skills_all' ? '0 0 4px #fff, 0 0 9px #fff, 0 0 18px rgba(255, 255, 255, 0.9)' : '';
       if (info.candy && username) {
         // Brick Christmas title: the username gets the same red & white candy-cane lettering
         if (usernameDisplay.dataset.candy !== username) {
@@ -9406,6 +10037,17 @@
     const buyGravityDmg = document.getElementById('buyGravityDmg');
     const deleteGravityBtn = document.getElementById('deleteGravityBtn');
     const deleteGravityHint = document.getElementById('deleteGravityHint');
+    const shopVulcanCount = document.getElementById('shopVulcanCount');
+    const shopVulcanOwned = document.getElementById('shopVulcanOwned');
+    const buyVulcanBrick = document.getElementById('buyVulcanBrick');
+    const noteVulcanBrick = document.getElementById('noteVulcanBrick');
+    const vulcanSubcategories = document.getElementById('vulcanSubcategories');
+    const shopVulcanRamp = document.getElementById('shopVulcanRamp');
+    const buyVulcanRamp = document.getElementById('buyVulcanRamp');
+    const shopVulcanDmg = document.getElementById('shopVulcanDmg');
+    const buyVulcanDmg = document.getElementById('buyVulcanDmg');
+    const deleteVulcanBtn = document.getElementById('deleteVulcanBtn');
+    const deleteVulcanHint = document.getElementById('deleteVulcanHint');
 
     const shopDmg = document.getElementById('shopDmg');
     const buyDmg = document.getElementById('buyDmg');
@@ -9518,6 +10160,18 @@
       return Math.max(1, Math.round(4200 * Math.pow(1.4, poisonDamageUpgrades)));
     }
 
+    function vulcanBrickCost() {
+      return Math.max(1, Math.round(12000 * Math.pow(1.85, countBricksByType('vulcan'))));
+    }
+
+    function vulcanRampCost() {
+      return Math.max(1, Math.round(9000 * Math.pow(2.25, vulcanRampUpgrades)));
+    }
+
+    function vulcanDamageCost() {
+      return Math.max(1, Math.round(6750 * Math.pow(1.4, vulcanDamageUpgrades)));
+    }
+
     function gravityBrickCost() {
       return Math.max(1, Math.round(8250 * Math.pow(1.9, countBricksByType('gravity'))));
     }
@@ -9551,7 +10205,38 @@
       }
     }
 
+    // Gives matching parts of side-by-side cards the same height, so every row lines up
+    // no matter how much text wraps.
+    function alignMenuRows() {
+      // measuring shrinks the cards for a moment, so keep every menu's scroll position
+      const scrolls = [...document.querySelectorAll('.retro-modal')].map((m) => [m, m.scrollTop]);
+      const groups = [
+        ['.shop-grid > .col-card', [':scope > .col-title', ':scope > .upgrade-box .upgrade-info', ':scope > .upgrade-box .action-btn',
+          ':scope > .note-text', '.sub-block > .sub-label', '.sub-block .upgrade-info', '.sub-block .action-btn', '.delete-btn']],
+        ['.powerup-cards-grid > *', [':scope > *']],
+        ['#achievementsGrid .achievement-card', ['.achievement-body > *']],
+        ['.prestige-upgrades-row .prestige-card', ['.prestige-card-body > *', '.action-btn']],
+        ['#brickSkillDetailView .skill-path-col', [':scope > *']],
+      ];
+      for (const [cardSelector, parts] of groups) {
+        const cards = [...document.querySelectorAll(cardSelector)];
+        for (const part of parts) {
+          const lists = cards.map((c) => [...c.querySelectorAll(part)]);
+          const rows = Math.max(0, ...lists.map((l) => l.length));
+          for (let i = 0; i < rows; i++) {
+            const els = lists.map((l) => l[i]).filter(Boolean);
+            els.forEach((el) => { el.style.minHeight = ''; });
+            const tallest = Math.max(...els.map((el) => el.offsetHeight));
+            if (tallest > 0) els.forEach((el) => { el.style.minHeight = tallest + 'px'; });
+          }
+        }
+      }
+      for (const [m, top] of scrolls) m.scrollTop = top;
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(alignMenuRows));
+
     function refreshShopModal() {
+      requestAnimationFrame(alignMenuRows); // runs after this refresh, before it is painted
       const now = performance.now();
       const basicCount = countBricksByType('basic');
       const plasmaCount = countBricksByType('plasma');
@@ -9560,6 +10245,7 @@
       const cannonCount = countBricksByType('cannon');
       const poisonCount = countBricksByType('poison');
       const gravityCount = countBricksByType('gravity');
+      const vulcanCount = countBricksByType('vulcan');
       const totalBricks = bricks.length;
       const atBrickCap = totalBricks >= MAX_TOTAL_BRICKS;
 
@@ -9570,6 +10256,7 @@
       cannonSubcategories.style.display = cannonCount > 0 ? 'block' : 'none';
       poisonSubcategories.style.display = poisonCount > 0 ? 'block' : 'none';
       gravitySubcategories.style.display = gravityCount > 0 ? 'block' : 'none';
+      vulcanSubcategories.style.display = vulcanCount > 0 ? 'block' : 'none';
 
       shopBasicCount.textContent = String(basicCount);
       shopBasicOwned.textContent = basicCount + ' Owned';
@@ -9597,7 +10284,7 @@
       } else {
         const cb = basicBrickCost();
         styleActionButton(buyBasicBrick, money >= cb, 'Buy ($' + formatCompactNumber(cb) + ')');
-        noteBasicBrick.textContent = 'Bricks: ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteBasicBrick.textContent = getEffectiveBasicRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (basicCount > 0) {
@@ -9657,7 +10344,7 @@
       } else {
         const cs = sniperBrickCost();
         styleActionButton(buySniperBrick, money >= cs, 'Buy ($' + formatCompactNumber(cs) + ')');
-        noteSniperBrick.textContent = 'Up to ' + (sBounces + 1) + ' hits/shot • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+        noteSniperBrick.textContent = getEffectiveSniperRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
       }
 
       if (sniperCount > 0) {
@@ -9819,6 +10506,41 @@
       } else {
         deleteGravityBtn.disabled = true;
         deleteGravityBtn.classList.remove('armed');
+      }
+
+      shopVulcanCount.textContent = String(vulcanCount);
+      shopVulcanOwned.textContent = vulcanCount + ' Owned';
+      shopVulcanRamp.textContent = '+' + formatCompactNumber(getEffectiveVulcanRamp());
+      shopVulcanDmg.textContent = formatCompactNumber(getEffectiveVulcanDamage());
+
+      if (atBrickCap) {
+        markBoxSoldOut(buyVulcanBrick, 'Max (' + MAX_TOTAL_BRICKS + ')');
+        noteVulcanBrick.textContent = 'Cap reached (' + totalBricks + '/' + MAX_TOTAL_BRICKS + ').';
+      } else {
+        const gcb = vulcanBrickCost();
+        styleActionButton(buyVulcanBrick, money >= gcb, 'Buy ($' + formatCompactNumber(gcb) + ')');
+        noteVulcanBrick.textContent = getEffectiveVulcanRate().toFixed(2) + 's • ' + totalBricks + '/' + MAX_TOTAL_BRICKS;
+      }
+
+      if (vulcanCount > 0) {
+        if (vulcanRampUpgrades >= VULCAN_RAMP_UPGRADES_MAX) {
+          markBoxSoldOut(buyVulcanRamp, 'Max (' + (vulcanRampUpgrades + 1) + ')');
+        } else {
+          const vrc = vulcanRampCost();
+          styleActionButton(buyVulcanRamp, money >= vrc, 'Buy ($' + formatCompactNumber(vrc) + ')');
+        }
+
+        const gdc = vulcanDamageCost();
+        styleActionButton(buyVulcanDmg, money >= gdc, 'Buy ($' + formatCompactNumber(gdc) + ')');
+
+        deleteVulcanBtn.disabled = false;
+        const vulcanArmed = now < deleteVulcanArmedUntil;
+        deleteVulcanBtn.classList.toggle('armed', vulcanArmed);
+        deleteVulcanBtn.textContent = vulcanArmed ? 'Click Again: Confirm' : '2-Click: Delete x1';
+        deleteVulcanHint.textContent = vulcanArmed ? 'Click once more to delete.' : '2 clicks to remove 1.';
+      } else {
+        deleteVulcanBtn.disabled = true;
+        deleteVulcanBtn.classList.remove('armed');
       }
 
       syncBrickChain();
@@ -10332,6 +11054,55 @@
       }
     });
 
+    function handleBuyVulcanBrick() {
+      if (!isBrickUnlocked('vulcan')) return;
+      if (bricks.length >= MAX_TOTAL_BRICKS) return;
+      const cost = vulcanBrickCost();
+      if (money < cost) return;
+      money -= cost;
+      createBrick('vulcan');
+      saveGame();
+      updateHud(true);
+    }
+    buyVulcanBrick.addEventListener('click', (e) => { e.stopPropagation(); handleBuyVulcanBrick(); });
+
+    function handleBuyVulcanRamp() {
+      if (vulcanRampUpgrades >= VULCAN_RAMP_UPGRADES_MAX) return;
+      const cost = vulcanRampCost();
+      if (money < cost) return;
+      money -= cost;
+      vulcanRampUpgrades += 1;
+      saveGame();
+      updateHud(true);
+    }
+    buyVulcanRamp.addEventListener('click', (e) => { e.stopPropagation(); handleBuyVulcanRamp(); });
+
+    function handleBuyVulcanDmg() {
+      const cost = vulcanDamageCost();
+      if (money < cost) return;
+      money -= cost;
+      vulcanDamageUpgrades += 1;
+      vulcanDamage += 2;
+      saveGame();
+      updateHud(true);
+    }
+    buyVulcanDmg.addEventListener('click', (e) => { e.stopPropagation(); handleBuyVulcanDmg(); });
+
+    deleteVulcanBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (countBricksByType('vulcan') <= 0) return;
+      const now = performance.now();
+      if (now < deleteVulcanArmedUntil) {
+        deleteVulcanArmedUntil = 0;
+        deleteOneBrickOfType('vulcan');
+        saveGame();
+        updateHud(true);
+      } else {
+        deleteVulcanArmedUntil = now + 1400;
+        refreshShopModal();
+      }
+    });
+
     function handleBuyDmg() {
       const cost = clickUpgradeCost();
       if (money < cost) return;
@@ -10453,6 +11224,7 @@
       { type: 'cannon', name: 'Cannon', color: '#4a4e54', core: '#b8bec4', cost: () => cannonBrickCost(), buy: () => handleBuyCannonBrick() },
       { type: 'poison', name: 'Poison', color: '#c8231f', core: '#5a0b0b', cost: () => poisonBrickCost(), buy: () => handleBuyPoisonBrick() },
       { type: 'gravity', name: 'Gravity', color: '#d9559f', core: '#ffd1ea', cost: () => gravityBrickCost(), buy: () => handleBuyGravityBrick() },
+      { type: 'vulcan', name: 'Vulcan', color: '#1d5fd1', core: '#00e5ff', cost: () => vulcanBrickCost(), buy: () => handleBuyVulcanBrick() },
     ];
     // Icons are drawn with the exact same routine the arena uses for bricks, then scaled to fit.
     function makeBrickIcon(type) {
@@ -10875,6 +11647,12 @@
           labelColor = '#ffffff';
         }
 
+        if (br.type === 'vulcan') {
+          bodyColor = '#1d5fd1';
+          label = 'VULCAN';
+          labelColor = '#ffffff';
+        }
+
         g.fillStyle = bodyColor;
         g.strokeStyle = '#171717';
         g.lineWidth = 2.5;
@@ -10920,6 +11698,18 @@
           g.strokeStyle = '#d92626';
           g.lineWidth = 1.8;
           g.strokeRect(0, -6.5, h * 0.58, 13);
+        } else if (br.type === 'vulcan') {
+          g.fillStyle = '#0a1a33';
+          g.fillRect(0, -6, h * 0.66, 12);
+          // charge: neon fills the barrel from base to tip as the damage ramps up
+          const base = getEffectiveVulcanDamage();
+          const charge = br.spooled ? (getVulcanShotDamage(br.heat) - base) / (base * (getVulcanMaxOutput() - 1)) : 0;
+          g.fillStyle = '#00e5ff';
+          const hub = Math.min(8, w * 0.14); // start at the edge of the centre dot so low charge is visible
+          g.fillRect(0, -6, hub + (h * 0.66 - hub) * Math.max(0, Math.min(1, charge)), 12);
+          g.strokeStyle = '#00e5ff';
+          g.lineWidth = 1.8;
+          g.strokeRect(0, -6, h * 0.66, 12);
         } else if (isGravity) {
           g.fillStyle = '#6b1e4d';
           g.fillRect(0, -7.5, h * 0.56, 15);
@@ -10937,7 +11727,7 @@
 
         g.beginPath();
         g.arc(0, 0, Math.min(8, w * 0.14), 0, Math.PI * 2);
-        g.fillStyle = isPlasma ? '#c77dff' : (isSniper ? '#5ef2a8' : (isScatter ? '#fde68a' : (isCannon ? '#b8bec4' : (isPoison ? '#5a0b0b' : (isGravity ? '#ffd1ea' : '#3a3a3a')))));
+        g.fillStyle = isPlasma ? '#c77dff' : (isSniper ? '#5ef2a8' : (isScatter ? '#fde68a' : (isCannon ? '#b8bec4' : (isPoison ? '#5a0b0b' : (isGravity ? '#ffd1ea' : (br.type === 'vulcan' ? '#00e5ff' : '#3a3a3a'))))));
         g.fill();
         g.strokeStyle = '#171717';
         g.lineWidth = 2;
@@ -10963,7 +11753,31 @@
     }
 
     function drawBricks() {
-      for (const br of bricks) drawSingleBrick(ctx, br);
+      if (!moveMode) {
+        for (const br of bricks) drawSingleBrick(ctx, br);
+        return;
+      }
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(90, 90, 90, 0.75)';
+      for (let i = 0; i < MAX_TOTAL_BRICKS; i++) {
+        const p = slotPosition(i);
+        ctx.strokeRect(p.x - p.width / 2, p.y - BRICK_H / 2, p.width, BRICK_H);
+      }
+      ctx.restore();
+      for (const br of bricks) if (br !== draggedBrick) drawGrayBrick(br);
+    }
+
+    function drawGrayBrick(br) {
+      drawSingleBrick(ctx, br);
+      ctx.fillStyle = 'rgba(200, 200, 200, 0.55)';
+      ctx.fillRect(br.x - br.width / 2, br.y - br.height / 2, br.width, br.height);
+    }
+
+    // the brick being carried floats above every ball
+    function drawDraggedBrick() {
+      if (moveMode && draggedBrick) drawGrayBrick(draggedBrick);
     }
 
     function drawBullets() {
@@ -11029,6 +11843,13 @@
           ctx.arc(-3, -3, 2.2, 0, Math.PI * 2);
           ctx.fillStyle = '#ffd1ea';
           ctx.fill();
+        } else if (p.type === 'vulcan') {
+          ctx.fillStyle = 'rgba(0, 229, 255, 0.35)';
+          ctx.fillRect(-11, -3.5, 18, 7);
+          ctx.fillStyle = '#00e5ff';
+          ctx.fillRect(-7, -2, 13, 4);
+          ctx.fillStyle = '#0d2a5c';
+          ctx.fillRect(2, -1, 4, 2);
         } else if (p.type === 'poison') {
           ctx.beginPath();
           ctx.arc(0, 0, 8, 0, Math.PI * 2);
@@ -11390,7 +12211,10 @@
           br.disabledTime = Math.max(0, br.disabledTime - dt);
           continue;
         }
+        if (br === draggedBrick) continue; // no firing while being moved
         const onTarget = updateTurret(br, dt);
+        if (br.spooled) br.heat += dt;
+        if (br.reload > 0) { br.reload -= dt; continue; } // turret still turns, but holds fire
         if (nowMs >= br.nextShotAt) {
           const target = br.target;
           if (target && !onTarget && !br.idle) continue; // still swinging round
@@ -11398,7 +12222,7 @@
             const waited = br.idle;
             br.idle = false;
             if (!waited) spawnProjectileFromBrick(br, target);
-            if (br.targetAge >= br.targetHold) setTurretTarget(br, chooseTarget(br, target));
+            if (br.type !== 'vulcan' && br.targetAge >= br.targetHold) setTurretTarget(br, chooseTarget(br, target));
             let cd = getEffectiveBasicRate();
             if (br.type === 'plasma') cd = getEffectivePlasmaRate();
             else if (br.type === 'sniper') cd = getEffectiveSniperRate();
@@ -11406,9 +12230,13 @@
             else if (br.type === 'cannon') cd = getEffectiveCannonRate();
             else if (br.type === 'poison') cd = getEffectivePoisonRate();
             else if (br.type === 'gravity') cd = getEffectiveGravityRate();
+            else if (br.type === 'vulcan') cd = getEffectiveVulcanRate();
             // after a gap: full cooldown plus a random offset; otherwise slight jitter
             const spread = waited ? 1 + Math.random() * 0.5 : 0.94 + Math.random() * 0.12;
-            br.nextShotAt = nowMs + (cd * spread * 1000) / Math.max(0.5, gameSpeedMult);
+            const gapMs = (cd * spread * 1000) / Math.max(0.5, gameSpeedMult);
+            // the Vulcan fires so fast that frame rounding would slow it, so carry the remainder over
+            const carry = br.type === 'vulcan' && !waited && nowMs - br.nextShotAt < gapMs;
+            br.nextShotAt = (carry ? br.nextShotAt : nowMs) + gapMs;
           } else {
             if (!balls.some((b) => !b.dying)) br.idle = true;
             br.nextShotAt = nowMs + 80;
@@ -11416,12 +12244,36 @@
         }
       }
 
-      const arenaBottomLimit = canvas.height - BOTTOM_CLEARANCE;
+      const arenaBottomLimit = canvas.height;
       for (let i = bullets.length - 1; i >= 0; i--) {
         const p = bullets[i];
+        if (p.type === 'vulcan') {
+          if (p.target.dying || !balls.includes(p.target)) {
+            bullets.splice(i, 1);
+            continue;
+          }
+          p.angle = Math.atan2(p.target.y - p.y, p.target.x - p.x);
+          p.vx = Math.cos(p.angle) * p.speed;
+          p.vy = Math.sin(p.angle) * p.speed;
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.life -= dt;
+
+        // Bullets are stopped by any brick other than the one that fired them (cannonballs just bounce on)
+        if (p.type !== 'cannon') {
+          let blocked = false;
+          for (const br of bricks) {
+            if (br === p.src) continue;
+            const cx = Math.max(br.x - br.width * 0.5, Math.min(p.x, br.x + br.width * 0.5));
+            const cy = Math.max(br.y - br.height * 0.5, Math.min(p.y, br.y + br.height * 0.5));
+            if ((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) <= 16) { blocked = true; break; }
+          }
+          if (blocked) {
+            bullets.splice(i, 1);
+            continue;
+          }
+        }
 
         if (p.type === 'cannon') {
           const r = 10;
@@ -11434,12 +12286,13 @@
             p.vx = -Math.abs(p.vx);
             p.angle = Math.atan2(p.vy, p.vx);
           }
-          if (p.y < r + 8) {
-            p.y = r + 8;
+          const faceTop = BRICK_ROW_OFFSET + BRICK_H + r, faceBottom = canvas.height - BRICK_ROW_OFFSET - BRICK_H - r;
+          if (p.y < faceTop) {
+            p.y = faceTop;
             p.vy = Math.abs(p.vy);
             p.angle = Math.atan2(p.vy, p.vx);
-          } else if (p.y > arenaBottomLimit - r) {
-            p.y = arenaBottomLimit - r;
+          } else if (p.y > faceBottom) {
+            p.y = faceBottom;
             p.vy = -Math.abs(p.vy);
             p.angle = Math.atan2(p.vy, p.vx);
           }
@@ -11463,6 +12316,7 @@
         for (let j = balls.length - 1; j >= 0; j--) {
           const b = balls[j];
           if (b.dying) continue;
+          if (p.type === 'vulcan' && b !== p.target) continue;
 
           if (p.type === 'cannon') {
             const lastHit = p.hitCooldowns.get(b.id) || 0;
@@ -11506,6 +12360,10 @@
               p.vy = (p.vy / spd) * p.speed;
               p.angle = Math.atan2(p.vy, p.vx);
               break;
+            } else if (p.type === 'vulcan') {
+              applyDamageToBall(b, p.dmg, 'vulcan');
+              removeBullet = true;
+              break;
             } else if (p.type === 'scatter') {
               applyDamageToBall(b, p.dmg, 'scatter');
               if (hasScatterSplitAbility() && !p.isSplitChild && Math.random() < 0.33) {
@@ -11525,6 +12383,7 @@
                     bouncesLeft: 0,
                     hitBallIds: new Set([b.id]),
                     isSplitChild: true,
+                    src: p.src,
                     life: 1.4,
                   });
                 }
@@ -11553,16 +12412,8 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = 'rgba(29, 29, 29, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(12, canvas.height - BOTTOM_CLEARANCE);
-      ctx.lineTo(canvas.width - 12, canvas.height - BOTTOM_CLEARANCE);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
       drawDemonCoreSphere();
+      drawBricks();
       drawSplashEffects();
       drawBullets();
 
@@ -11642,9 +12493,9 @@
         ctx.restore();
       }
 
+      drawDraggedBrick();
       drawLuckyCube();
       drawFlamingBricks();
-      drawBricks();
       drawLasers();
 
       if (waveActive && aliveCount === 0) {
