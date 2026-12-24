@@ -613,6 +613,10 @@
       margin-bottom: 10px;
     }
 
+    #shopModal .top-tabs { display: flex; }
+    #shopModal .top-tabs .tab-btn { flex: 1; }
+    #shopModal .top-tabs .tab-btn.tab-off { display: none; }
+
     .tab-btn {
       background: var(--bg-parchment);
       color: var(--ink);
@@ -1927,10 +1931,11 @@
   <div class="retro-modal" id="shopModal">
     <div class="top-tabs">
       <button type="button" class="tab-btn active" data-tab="upgrades">Upgrades</button>
-      <button type="button" class="tab-btn" data-tab="powerups">Power Ups</button>
-      <button type="button" class="tab-btn" data-tab="achievements">Achievements</button>
       <button type="button" class="tab-btn" data-tab="prestige">Prestige</button>
       <button type="button" class="tab-btn" data-tab="skills">Skills</button>
+      <button type="button" class="tab-btn tab-off" data-tab="event">Events</button>
+      <button type="button" class="tab-btn tab-off" data-tab="powerups">Power Ups</button>
+      <button type="button" class="tab-btn tab-off" data-tab="achievements">Achievements</button>
     </div>
 
     <!-- UPGRADES / SHOP TAB -->
@@ -1956,7 +1961,7 @@
             <div class="upgrade-box" id="cardBasicRate">
               <div class="upgrade-info">
                 <span>Cooldown</span>
-                <strong id="shopBasicRate">0.75s</strong>
+                <strong id="shopBasicRate">1.20s</strong>
               </div>
               <button type="button" class="action-btn no-buy" id="buyBasicRate">Buy ($175)</button>
             </div>
@@ -2022,7 +2027,7 @@
           </h3>
           <div class="upgrade-box" id="cardSniperBrick">
             <div class="upgrade-info">
-              <span id="shopSniperLabel">2-Hit Ricochet</span>
+              <span id="shopSniperLabel">2-Hit Pierce</span>
               <strong id="shopSniperOwned">0 Owned</strong>
             </div>
             <button type="button" class="action-btn no-buy" id="buySniperBrick">Buy ($950)</button>
@@ -2221,7 +2226,7 @@
             </div>
             <button type="button" class="action-btn no-buy" id="buyVulcanBrick">Buy ($12,000)</button>
           </div>
-          <div class="note-text" id="noteVulcanBrick">0.12s ramping fire.</div>
+          <div class="note-text" id="noteVulcanBrick">0.15s ramping fire.</div>
 
           <div class="sub-block" id="vulcanSubcategories">
             <div class="sub-label">Damage Increase (+1)</div>
@@ -2283,16 +2288,6 @@
     <!-- POWER UPS TAB -->
     <div id="tab-powerups" style="display:none;">
       <div class="powerups-wrap">
-        <div class="powerups-top-bar">
-          <div class="powerup-purchase-card" id="cardPowerup">
-            <div class="powerup-purchase-body">
-              <strong>Buy Random Power-Up (+30s Stack)</strong>
-              <span id="powerupPurchaseInfo">Purchases: 0 • $25,000 per buy • 10s cooldown</span>
-            </div>
-            <button type="button" class="action-btn no-buy" id="buyPowerupBtn">Buy ($25,000)</button>
-          </div>
-        </div>
-
         <div class="powerup-cards-grid">
           <div class="idle-power-card">
             <div class="idle-power-title">FLAMING BRICK</div>
@@ -2603,6 +2598,26 @@
       <div id="settingsTabLog" style="display:none;">
         <div class="settings-panel update-log-card">
           <div class="update-log-head">
+            <div class="update-log-title">1.4 SNIPER REWORK</div>
+            <div class="update-log-date">12/24/2026</div>
+          </div>
+          <div class="update-log-desc">
+            <ul>
+              <li>Snipers now pierce instead of ricochet, and damage upgrades cost less.</li>
+              <li>Bricks can shoot past bricks on their own side. Missed shots stop on bricks across the arena.</li>
+              <li>Balls only bounce off real bricks, not the empty spaces in the brick rows.</li>
+              <li>Balls now spawn around the middle. Bosses spawn dead centre and head in a random direction.</li>
+              <li>The Christmas boss rush clears the arena, then restarts your wave when it ends.</li>
+              <li>Easier daily quests: 1,000 Green or Red balls, any boss, and 200,000 damage.</li>
+              <li>Basic Brick base fire rate is now 1.2s, down to 0.7s fully upgraded.</li>
+              <li>Vulcan Brick fire rate is now 0.15s.</li>
+              <li>New menus: Shop has Upgrades, Prestige and Skills. Info has Events, Power Ups and Achievements.</li>
+              <li>Power Ups can no longer be bought. The tab now just shows them.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="settings-panel update-log-card">
+          <div class="update-log-head">
             <div class="update-log-title">1.3 VULCAN BRICK</div>
             <div class="update-log-date">12/23/2026</div>
           </div>
@@ -2812,7 +2827,7 @@
     const GRAVITY_SLOW_SECONDS = 1.5;       // base slow duration
     const GRAVITY_PULL_SECONDS = 0.35;
     const VULCAN_SPEED = 900;
-    const VULCAN_FIRE_RATE = 0.12;
+    const VULCAN_FIRE_RATE = 0.15;
     const VULCAN_RAMP_SECONDS = 1.0;        // damage goes up once per this many seconds on one target
     const VULCAN_RAMP_UPGRADES_MAX = 19;    // +1 base damage increase up to +20
     const VULCAN_RETARGET_SECONDS = 0.75;    // downtime after its ball is destroyed
@@ -2872,10 +2887,10 @@
     ];
 
     const SNIPER_BOUNCE_PATH_TIERS = [
-      { step: 1, cost: 2, ricochet: 0.75, dmgMult: 1.05, label: 'Ricochet 75% + 5% Damage' },
-      { step: 2, cost: 3, ricochet: 1.15, dmgMult: 1.10, label: 'Ricochet 115% + 10% Damage' },
-      { step: 3, cost: 4, ricochet: 1.70, dmgMult: 1.15, label: 'Ricochet 170% + 15% Damage' },
-      { step: 4, cost: 5, ricochet: 2.40, dmgMult: 1.20, label: 'Ricochet 240% + 20% Damage' },
+      { step: 1, cost: 2, pierce: 1.20, dmgMult: 1.05, label: 'Pierce 120% + 5% Damage' },
+      { step: 2, cost: 3, pierce: 1.80, dmgMult: 1.10, label: 'Pierce 180% + 10% Damage' },
+      { step: 3, cost: 4, pierce: 2.70, dmgMult: 1.15, label: 'Pierce 270% + 15% Damage' },
+      { step: 4, cost: 5, pierce: 4.05, dmgMult: 1.20, label: 'Pierce 405% + 20% Damage' },
     ];
 
     // Scatter Brick Skill Tree Constants
@@ -3832,7 +3847,7 @@
       },
       sniper: {
         name: 'Sniper Brick',
-        desc: 'Fires high speed bullets that ricochet to others balls. Color match: +10% damage to green balls.',
+        desc: 'Fires high speed bullets that pierce through balls. Color match: +10% damage to green balls.',
       },
       scatter: {
         name: 'Scatter Brick',
@@ -4468,6 +4483,7 @@
     let username = '';
     const BOSS_TIME_LIMIT = 120; // seconds per boss
     let bossTimeLeft = 0;
+    let rushRestart = false; // replay the current wave after the Christmas rush
     let bossRun = null; // { queue, total, current, info } while a gauntlet is active
     let themeInkColor = '#171717';
 
@@ -4557,9 +4573,9 @@
     // ---------- Bricks (Up to 20 Combined) ----------
     let bricks = [];
 
-    let basicRate = 0.75;
+    let basicRate = 1.2;
     let basicRateUpgrades = 0;
-    const BASIC_RATE_MIN = 0.25;
+    const BASIC_RATE_MIN = 0.7;
     let basicDamage = 1;
     let basicDamageUpgrades = 0;
 
@@ -4813,7 +4829,7 @@
 
     function getSniperRicochetPct() {
       const tier = getSniperPowerTier();
-      return tier ? tier.ricochet : 0.5;
+      return tier ? tier.pierce : 0.8;
     }
 
     function getSniperSkillSummaryText() {
@@ -5431,7 +5447,7 @@
         basicRateUpgrades = Number.isFinite(d.basicRateUpgrades)
           ? Math.max(0, Math.min(10, Math.floor(d.basicRateUpgrades)))
           : 0;
-        basicRate = Math.max(BASIC_RATE_MIN, +(0.75 - basicRateUpgrades * 0.05).toFixed(2));
+        basicRate = Math.max(BASIC_RATE_MIN, +(1.2 - basicRateUpgrades * 0.05).toFixed(2));
 
         basicDamageUpgrades = Number.isFinite(d.basicDamageUpgrades)
           ? Math.max(0, Math.floor(d.basicDamageUpgrades))
@@ -5656,7 +5672,7 @@
 
       bricks = [];
 
-      basicRate = 0.75;
+      basicRate = 1.2;
       basicRateUpgrades = 0;
       basicDamage = 1;
       basicDamageUpgrades = 0;
@@ -6055,6 +6071,15 @@
 
     // ---------- Arena & Ball / Boss Spawning ----------
     function getArenaBounds(r) {
+      // balls roam the whole arena; only real bricks block them
+      const minX = Math.min(r + 12, canvas.width * 0.5);
+      const maxX = Math.max(minX + 10, canvas.width - r - 12);
+      const minY = Math.min(r + 12, canvas.height * 0.5);
+      const maxY = Math.max(minY + 10, canvas.height - r - 12);
+      return { minX, maxX, minY, maxY };
+    }
+
+    function getRowBounds(r) {
       const minX = Math.min(r + 12, canvas.width * 0.5);
       const maxX = Math.max(minX + 10, canvas.width - r - 12);
       // the space between the two brick rows: nothing can slip behind a brick
@@ -6071,6 +6096,23 @@
       return { minX, maxX, minY, maxY: canvas.height - BRICK_ROW_CLEARANCE - r };
     }
 
+    // Random point in an invisible, centred, rounded oval; picks a spot clear of other balls.
+    function pickSpawnPoint(r) {
+      const rx = canvas.width * 0.35, ry = canvas.height * 0.33;
+      let best = null, bestGap = -Infinity;
+      for (let n = 0, tries = 0; n < 150 && tries < 2000; tries++) {
+        const u = Math.random() * 2 - 1, v = Math.random() * 2 - 1;
+        if (Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6) > 1) continue;
+        n++;
+        const x = canvas.width / 2 + u * rx, y = canvas.height / 2 + v * ry;
+        let gap = Infinity;
+        for (const b of balls) if (!b.dying) gap = Math.min(gap, Math.hypot(b.x - x, b.y - y) - b.r - r);
+        if (gap > bestGap) { bestGap = gap; best = { x, y }; }
+        if (gap >= 4) break;
+      }
+      return best;
+    }
+
     function spawnBallForCurrentWave(minHp, maxHp, isGolden = false) {
       const maxR = Math.max(16, Math.min(28, (canvas.height - 170) / 2.8));
       const minR = Math.min(16, maxR);
@@ -6078,28 +6120,7 @@
         ? Math.min(31, maxR + 3)
         : minR + Math.random() * Math.max(4, maxR - minR);
 
-      const { minX, maxX, minY, maxY } = getSpawnBounds(r);
-
-      let x = minX + Math.random() * (maxX - minX);
-      let y = minY + Math.random() * (maxY - minY);
-
-      for (let attempt = 0; attempt < 25; attempt++) {
-        const candX = minX + Math.random() * (maxX - minX);
-        const candY = minY + Math.random() * (maxY - minY);
-        let overlaps = false;
-        for (const b of balls) {
-          if (b.dying) continue;
-          if (Math.hypot(b.x - candX, b.y - candY) < b.r + r + 4) {
-            overlaps = true;
-            break;
-          }
-        }
-        if (!overlaps) {
-          x = candX;
-          y = candY;
-          break;
-        }
-      }
+      const { x, y } = pickSpawnPoint(r);
 
       const rawHp = Math.floor(Math.random() * (maxHp - minHp + 1)) + minHp;
       const baseHp = Math.max(1, rawHp);
@@ -6140,15 +6161,12 @@
 
     function spawnBlackBallForCurrentWave(minHp, maxHp, healthMult) {
       const r = 24;
-      const { minX, maxX, minY } = getSpawnBounds(r);
-      const x = minX + Math.random() * Math.max(10, maxX - minX);
-      const y = minY + Math.random() * 14;
+      const { x, y } = pickSpawnPoint(r);
 
       const rawHp = Math.floor(Math.random() * (maxHp - minHp + 1)) + minHp;
       const hp = Math.max(2, Math.round(rawHp * healthMult));
 
-      const angleJitter = (Math.random() - 0.5) * 0.45;
-      const downwardAngle = Math.PI / 2 + angleJitter;
+      const downwardAngle = Math.random() * Math.PI * 2;
       const speed = 115 + Math.random() * 45;
 
       balls.push({
@@ -6181,10 +6199,9 @@
       const info = bossRun ? bossRun.info : getBossFightInfo(1);
       const bossHp = getBossHp(idx, info);
       const r = 68;
-      const { minX, maxX, minY, maxY } = getArenaBounds(r);
-      const x = Math.max(minX, Math.min(maxX, canvas.width * 0.5));
-      const y = Math.max(minY + 12, Math.min(maxY - 24, 210));
-      const angle = (Math.random() < 0.5 ? 1 : -1) * (Math.PI * 0.22);
+      const x = canvas.width / 2;
+      const y = canvas.height / 2;
+      const angle = Math.random() * Math.PI * 2;
       const speed = 78;
 
       balls.push({
@@ -6323,6 +6340,7 @@
     function handleBossDefeated(b, payout) {
       if (b.custom) { b.custom.onDefeat(b); return; }
       bossesDefeated += 1;
+      window.HolidayEvent?.onBoss();
       if (Number.isInteger(b.bossIndex)) {
         const had = Object.keys(bossTypesDefeated).length;
         bossTypesDefeated[b.bossIndex] = true;
@@ -6447,7 +6465,7 @@
       if (idx < 0 || idx >= bricks.length) return false;
       const hit = bricks[idx];
       const wasStunned = (hit.disabledTime || 0) > 0;
-      disableBrick(hit, blackBall.stunSecs || 3, 'stun');
+      disableBrick(hit, blackBall.stunSecs || 2, 'stun');
       if (blackBall.huntEvery) blackBall.huntCd = blackBall.huntEvery;
       blackBall.hasStunned = true;
       blackBall.stunCd = 0.5; // don't re-trigger every frame while touching
@@ -6461,7 +6479,7 @@
           duration: 0.25,
           style: 'black_brick',
         });
-        if (!blackBall.stunSecs) showBanner('Black Ball stunned a ' + (BRICK_META[hit.type]?.name || 'Brick') + ' for 3s!');
+        if (!blackBall.stunSecs) showBanner('Black Ball stunned a ' + (BRICK_META[hit.type]?.name || 'Brick') + ' for 2s!');
       }
       return true;
     }
@@ -6944,26 +6962,9 @@
 
     // Picks one of the 3 closest balls, avoiding the previous one when there is a choice.
     // true when no other brick sits on the straight line between the brick and the ball
-    function hasLineOfSight(brick, ball) {
-      const x0 = brick.x, y0 = brick.y, dx = ball.x - x0, dy = ball.y - y0;
-      for (const o of bricks) {
-        if (o === brick || o === draggedBrick) continue;
-        const hx = o.width / 2 + 3, hy = o.height / 2 + 3;
-        let t0 = 0, t1 = 1;
-        for (const [p, d, lo, hi] of [[x0, dx, o.x - hx, o.x + hx], [y0, dy, o.y - hy, o.y + hy]]) {
-          if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) { t0 = 2; break; } continue; }
-          let a = (lo - p) / d, b = (hi - p) / d;
-          if (a > b) [a, b] = [b, a];
-          t0 = Math.max(t0, a); t1 = Math.min(t1, b);
-          if (t0 > t1) break;
-        }
-        if (t0 <= t1) return false;
-      }
-      return true;
-    }
 
     function chooseTarget(brick, previous) {
-      let pool = balls.filter((b) => !b.dying && hasLineOfSight(brick, b));
+      let pool = balls.filter((b) => !b.dying);
       if (pool.length > 1) pool = pool.filter((b) => b !== previous);
       if (pool.length === 0) return null;
       pool.sort((a, b) => Math.hypot(a.x - brick.x, a.y - brick.y) - Math.hypot(b.x - brick.x, b.y - brick.y));
@@ -6983,7 +6984,7 @@
       const t = brick.target;
       // only the Vulcan is ever 'spooled': losing the ball it was firing at costs it some downtime
       if (brick.spooled && t && (t.dying || !balls.includes(t))) brick.reload = VULCAN_RETARGET_SECONDS;
-      if (!t || t.dying || !balls.includes(t) || !hasLineOfSight(brick, t)) setTurretTarget(brick, chooseTarget(brick, t));
+      if (!t || t.dying || !balls.includes(t)) setTurretTarget(brick, chooseTarget(brick, t));
       if (!brick.target) return false;
       brick.targetAge += dt;
       const aim = computeInterceptPoint(brick.x, brick.y, brick.target, getProjectileSpeedForBrickType(brick.type));
@@ -7170,34 +7171,6 @@
       });
     }
 
-    function redirectSniperBullet(p, hitBall) {
-      let nextTarget = null;
-      let bestDist = Infinity;
-      for (const b of balls) {
-        if (b.dying || p.hitBallIds.has(b.id) || b.id === hitBall.id) continue;
-        const d = Math.hypot(b.x - p.x, b.y - p.y);
-        if (d < bestDist) {
-          bestDist = d;
-          nextTarget = b;
-        }
-      }
-
-      if (nextTarget) {
-        const aim = computeInterceptPoint(p.x, p.y, nextTarget, p.speed);
-        const dx = aim.x - p.x;
-        const dy = aim.y - p.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        p.vx = (dx / dist) * p.speed;
-        p.vy = (dy / dist) * p.speed;
-        p.angle = Math.atan2(dy, dx);
-      } else {
-        const bounceAngle = p.angle + (Math.random() * 0.9 - 0.45) + Math.PI * 0.65;
-        p.vx = Math.cos(bounceAngle) * p.speed;
-        p.vy = Math.sin(bounceAngle) * p.speed;
-        p.angle = bounceAngle;
-      }
-      p.life = Math.max(p.life, 1.4);
-    }
 
     // ---------- Prestige Reset ----------
     function performPrestigeClaim() {
@@ -7231,7 +7204,7 @@
       demonCoreTimeLeft = 0;
       demonCoreBlastTimer = 0;
 
-      basicRate = 0.75;
+      basicRate = 1.2;
       basicRateUpgrades = 0;
       basicDamage = 1;
       basicDamageUpgrades = 0;
@@ -7315,7 +7288,7 @@
       }
       if (type === 'sniper') {
         const bCount = getSniperBounces();
-        return '• High-speed shots every ' + getEffectiveSniperRate().toFixed(2) + 's<br>• Ricochets up to ' + bCount + (bCount === 1 ? ' time' : ' times') + ' (up to ' + (bCount + 1) + ' hits/shot)<br>• Ricochet Damage: ' + formatCompactNumber(getEffectiveSniperDamage());
+        return '• High-speed shots every ' + getEffectiveSniperRate().toFixed(2) + 's<br>• Pierces through ' + bCount + ' ball (up to ' + (bCount + 1) + ' hits/shot)<br>• Pierce Damage: ' + formatCompactNumber(getEffectiveSniperDamage());
       }
       if (type === 'scatter') {
         return '• Cluster volley every ' + getEffectiveScatterRate().toFixed(2) + 's<br>• Pellets Per Shot: ' + getScatterClusterCount() + '<br>• Pellet Damage: ' + formatCompactNumber(getEffectiveScatterDamage());
@@ -7381,8 +7354,10 @@
 
     function setShopTab(tabName) {
       unupgradeSkillArmedUntil = 0;
+      const infoTabs = ['event', 'powerups', 'achievements'];
       tabButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
+        btn.classList.toggle('tab-off', infoTabs.includes(btn.dataset.tab) !== infoTabs.includes(tabName));
       });
       Object.entries(tabPanels).forEach(([name, el]) => {
         el.style.display = name === tabName ? 'block' : 'none';
@@ -8937,7 +8912,7 @@
         },
         {
           key: 'bounces',
-          title: 'Path B: Ricochet Damage',
+          title: 'Path B: Pierce Damage',
           tiers: SNIPER_BOUNCE_PATH_TIERS,
           formatDesc: (t) => t.label,
         },
@@ -9861,6 +9836,7 @@
     }
 
     function cancelBossFight() {
+      if (bossRun && bossRun.isEvent) rushRestart = true;
       balls = balls.filter((b) => !b.isBoss && !b.isBossMinion);
       bossRun = null;
       autoBossFight = false;
@@ -9874,6 +9850,7 @@
 
     function failBossFightTimeout() {
       const wasEvent = Boolean(bossRun && bossRun.isEvent);
+      if (wasEvent) rushRestart = true;
       balls = balls.filter((b) => !b.isBoss && !b.isBossMinion);
       bossRun = null;
       if (!wasEvent) bossFightsCount = Math.max(0, bossFightsCount - 1); // a failed run doesn't raise the entry cost
@@ -10053,7 +10030,6 @@
     const buyDmg = document.getElementById('buyDmg');
     const noteDmg = document.getElementById('noteDmg');
 
-    const buyPowerupBtn = document.getElementById('buyPowerupBtn');
     const enterBossBattleBtn = document.getElementById('enterBossBattleBtn');
 
     const prestigeNextHint = document.getElementById('prestigeNextHint');
@@ -10121,7 +10097,7 @@
     }
 
     function sniperDamageCost() {
-      return Math.max(1, Math.round(650 * Math.pow(1.45, sniperDamageUpgrades)));
+      return Math.max(1, Math.round(650 * Math.pow(1.35, sniperDamageUpgrades)));
     }
 
     function scatterBrickCost() {
@@ -10271,7 +10247,7 @@
 
       const sBounces = getSniperBounces();
       shopSniperCount.textContent = String(sniperCount);
-      shopSniperLabel.textContent = (sBounces + 1) + '-Hit Ricochet';
+      shopSniperLabel.textContent = (sBounces + 1) + '-Hit Pierce';
       shopSniperOwned.textContent = sniperCount + ' Owned';
       shopSniperRate.textContent = getEffectiveSniperRate().toFixed(2) + 's';
       shopSniperDmg.textContent = formatCompactNumber(getEffectiveSniperDamage());
@@ -10549,16 +10525,6 @@
       styleActionButton(buyDmg, money >= c1, 'Buy ($' + formatCompactNumber(c1) + ')');
       noteDmg.textContent = 'Base +1 • Prestige: ' + getPrestigeDamageMultiplier() + 'x';
 
-      const puCost = getPowerupPurchaseCost();
-      document.getElementById('powerupPurchaseInfo').textContent =
-        'Purchases: ' + powerupPurchases + ' • $25,000 per buy • 10s cooldown';
-      const puCooldownLeft = Math.ceil((powerupCooldownUntil - performance.now()) / 1000);
-      if (puCooldownLeft > 0) {
-        markBoxSoldOut(buyPowerupBtn, 'Cooldown (' + puCooldownLeft + 's)');
-      } else {
-        styleActionButton(buyPowerupBtn, money >= puCost, 'Buy ($' + formatCompactNumber(puCost) + ')');
-      }
-
       const dcBase = getDemonCoreBaseDamage();
       const dcBlast = getDemonCoreBlastDamage();
       document.getElementById('descDemonCore').textContent =
@@ -10676,19 +10642,6 @@
       refreshBrickInfoModal();
     }
 
-    function handleBuyPowerup() {
-      const cost = getPowerupPurchaseCost();
-      if (performance.now() < powerupCooldownUntil) return;
-      if (money < cost) return;
-      money -= cost;
-      powerupCooldownUntil = performance.now() + POWERUP_COOLDOWN_MS;
-      powerupPurchases += 1;
-      const pickedKind = POWERUP_POOL[Math.floor(Math.random() * POWERUP_POOL.length)];
-      activatePowerup(pickedKind);
-      saveGame();
-      updateHud(true);
-    }
-    buyPowerupBtn.addEventListener('click', (e) => { e.stopPropagation(); handleBuyPowerup(); });
     enterBossBattleBtn.addEventListener('click', (e) => { e.stopPropagation(); enterBossBattle(); });
 
     function isBrickUnlocked(type) {
@@ -10699,7 +10652,7 @@
       const prev = ALL_BRICK_TYPES[i];
       BRICK_META[t].desc += ' Unlocks after you have owned a ' + prev[0].toUpperCase() + prev.slice(1) + ' Brick.';
     });
-    BRICK_META.sniper.desc = BRICK_META.sniper.desc.replace('ricochet to others balls.', 'ricochet to another ball for half damage.');
+    BRICK_META.sniper.desc = BRICK_META.sniper.desc.replace('pierce through balls.', 'pierce through one ball, dealing 80% damage to the next.');
     function syncBrickChain() {
       for (const br of bricks) ownedEver[br.type] = true;
       for (const t of ALL_BRICK_TYPES) {
@@ -11934,7 +11887,7 @@
     function syncLasers() {
       while (lasers.length < lasersOwned) {
         const idx = lasers.length;
-        const { minY, maxY } = getArenaBounds(16);
+        const { minY, maxY } = getRowBounds(16);
         lasers.push({
           side: idx % 2 === 0 ? 'left' : 'right',
           y: idx % 2 === 0 ? minY + (maxY - minY) * 0.3 : minY + (maxY - minY) * 0.7,
@@ -11970,7 +11923,7 @@
     function updateLasers(dt) {
       if (lasers.length !== lasersOwned) syncLasers();
       if (lasers.length === 0) return;
-      const { minY, maxY } = getArenaBounds(16);
+      const { minY, maxY } = getRowBounds(16);
       for (const L of lasers) {
         if (L.beamTime > 0) L.beamTime = Math.max(0, L.beamTime - dt);
         // Patrol up and down the wall as far as the balls can travel (never pauses to shoot)
@@ -12178,6 +12131,14 @@
         if (bannerTimer <= 0) bannerEl.style.opacity = '0';
       }
 
+      if (rushRestart) {
+        rushRestart = false;
+        balls = [];
+        bullets.length = 0;
+        wave = Math.max(0, wave - 1); // startWave() adds 1 back
+        startWave();
+      }
+
       updateBalls(dt);
       updateLasers(dt);
       updatePowerups(dt);
@@ -12260,11 +12221,11 @@
         p.y += p.vy * dt;
         p.life -= dt;
 
-        // Bullets are stopped by any brick other than the one that fired them (cannonballs just bounce on)
+        // Bullets pass through their own row and are stopped by bricks on the opposite side (cannonballs just bounce on)
         if (p.type !== 'cannon') {
           let blocked = false;
           for (const br of bricks) {
-            if (br === p.src) continue;
+            if (!p.src || (br.y < canvas.height / 2) === (p.src.y < canvas.height / 2)) continue;
             const cx = Math.max(br.x - br.width * 0.5, Math.min(p.x, br.x + br.width * 0.5));
             const cy = Math.max(br.y - br.height * 0.5, Math.min(p.y, br.y + br.height * 0.5));
             if ((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) <= 16) { blocked = true; break; }
@@ -12343,9 +12304,8 @@
               applyDamageToBall(b, p.dmg, 'sniper');
               if (p.bouncesLeft > 0) {
                 p.bouncesLeft -= 1;
-                p.dmg = p.ricochetDmg;
-                redirectSniperBullet(p, b);
-                break;
+                p.dmg = p.ricochetDmg; // pierce: keep flying straight
+                continue;
               } else {
                 removeBullet = true;
                 break;
@@ -12552,23 +12512,25 @@
     openBtn.type = 'button';
     openBtn.className = 'hud-btn';
     openBtn.id = 'openEventBtn';
-    openBtn.textContent = 'Event';
+    openBtn.textContent = 'Info';
     document.getElementById('openShopBtn').after(openBtn);
     const eventModal = document.createElement('div');
-    eventModal.className = 'retro-modal';
+    eventModal.style.display = 'none';
     eventModal.id = 'eventModal';
-    document.getElementById('settingsModal').before(eventModal);
+    document.getElementById('shopModal').appendChild(eventModal);
+    tabPanels.event = eventModal;
 
     function xmasDefeat(b) {
+      xmasProgress('santa', 1);
       SFX.bossDefeat();
       for (const m of balls) {
         if (m.isBossMinion && !m.dying) { m.dying = true; m.popAnim = 0; }
       }
       if (b.bossIndex === XMAS_BOSSES.length - 1) {
-        xmasProgress('santa', 1);
         st().wins += 1;
         st().candy += 1;
         bossRun = null;
+        rushRestart = true;
         showBanner('All Christmas bosses defeated! +1 Candy Cane');
       } else {
         bossRun.current += 1;
@@ -12748,7 +12710,7 @@
       const hp = Math.round(d.hp * xmasHpScale());
       Object.assign(b, { custom: d, bossIndex: i, bossName: d.name, color: d.color, maxHp: hp, clicksLeft: hp, abTimers: d.abilities.map(() => 0) });
       if (d.name === 'Rubalph') { b.vx *= 3; b.vy *= 3; b.noGravity = true; }
-      if (d.name === 'Nut Cracker') Object.assign(b, { stunSecs: 5, huntEvery: 8, huntCd: 4 });
+      if (d.name === 'Nut Cracker') { b.vx *= 1.6; b.vy *= 1.6; Object.assign(b, { stunSecs: 8, huntEvery: 4, huntCd: 1.5 }); }
     }
 
     function startXmasFight() {
@@ -12756,6 +12718,8 @@
       bbp -= xmasCost();
       wave = Math.max(1, wave);
       waveActive = true;
+      balls = [];
+      bullets.length = 0;
       bossRun = { isEvent: true, queue: [], current: 1, total: XMAS_BOSSES.length, info: getBossFightInfo(1) };
       spawnXmasBoss(0);
       SFX.bossIntro();
@@ -12803,7 +12767,7 @@
         if (kind === 'toys') Object.assign(m, { paint: (c) => drawSoldier(c, m), color: '#3f7d2e', stunSecs: 1.5, huntEvery: 3, huntCd: 1 });
         else {
           const br = spots[i];
-          const { maxY } = getArenaBounds(m.r);
+          const { maxY } = getRowBounds(m.r);
           Object.assign(m, { paint: (c) => drawPresent(c, m), gift: [['#d5101f', '#ffd23f'], ['#178a3d', '#e3263a'], ['#1c62c9', '#ffffff']][Math.floor(Math.random() * 3)], color: '#d5101f', vx: 0, vy: 0, x: br ? br.x : m.x + i * 60, y: maxY, noGravity: true });
         }
       }
@@ -12813,12 +12777,14 @@
       return new Date(Date.now() - 18 * 3600 * 1000).toDateString(); // new day at 6 pm
     }
     const XMAS_QUESTS = [
-      ['balls', 3000, 'Destroy 3,000 Green or Red balls'],
-      ['santa', 1, 'Defeat the Santa Ball boss'],
-      ['dmg', 500000, 'Deal 500,000 combined damage with Sniper and Poison Bricks'],
+      ['balls', 1000, 'Destroy 1,000 Green or Red balls'],
+      ['santa', 1, 'Defeat any boss'],
+      ['dmg', 200000, 'Deal 200,000 combined damage with Sniper and Poison Bricks'],
     ];
     function xmasRefresh() {
       if (st().day !== xmasDay()) Object.assign(st(), { day: xmasDay(), balls: 0, santa: 0, dmg: 0, done: {} });
+      st().balls = Math.min(st().balls, 1000);
+      st().dmg = Math.min(st().dmg, 200000);
     }
     function xmasProgress(key, amount) {
       xmasRefresh();
@@ -12890,12 +12856,8 @@
       }
     }
 
-    openBtn.addEventListener('click', () => {
-      closeAllModals();
-      modalBackdrop.style.display = 'block';
-      eventModal.style.display = 'block';
-      renderEvent();
-    });
+    openBtn.addEventListener('click', () => { openShop('event'); renderEvent(); });
+    document.querySelector('.tab-btn[data-tab="event"]').addEventListener('click', renderEvent);
     eventModal.addEventListener('click', (e) => {
       const id = e.target.closest('[data-ev]')?.dataset.ev;
       if (id === 'close') return closeAllModals();
@@ -13009,6 +12971,7 @@
       tick() { if (eventModal.style.display === 'block') renderEvent(); },
       close() { eventModal.style.display = 'none'; },
       onDamage(type, amount) { if (type === 'sniper' || type === 'poison') xmasProgress('dmg', amount); },
+      onBoss() { xmasProgress('santa', 1); },
       onPop(b) { if (b.colorKey === 'green' || b.colorKey === 'red') xmasProgress('balls', 1); },
     };
     })();
