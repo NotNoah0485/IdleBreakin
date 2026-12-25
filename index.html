@@ -522,6 +522,28 @@
       touch-action: manipulation;
     }
 
+    .gal-subtabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .gal-sub {
+      flex: 1; padding: 7px 10px; font-family: inherit; font-size: 12px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 0.4px; color: var(--ink); background: var(--panel-cream); border: 2px solid var(--border); cursor: pointer;
+    }
+    .gal-sub:hover { background: var(--hover-bg); }
+    .gal-sub.active { background: #ffd23f; color: #171717; }
+    .gal-count { font-size: 11px; font-weight: 900; color: var(--muted); text-align: right; margin-bottom: 6px; }
+    .gal-list {
+      max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;
+      overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    }
+    .gal-row { display: flex; gap: 12px; align-items: center; background: var(--row-grey); border: 2px solid var(--border); padding: 8px; }
+    .gal-row canvas { flex: 0 0 auto; width: 110px; height: 110px; background: var(--panel-cream); border: 2px solid var(--border); }
+    .gal-info { flex: 1; min-width: 0; }
+    .gal-name { font-size: 15px; font-weight: 900; text-transform: uppercase; }
+    .gal-tag { font-size: 10px; font-weight: 900; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+    .gal-traits { margin: 0; padding-left: 16px; font-size: 12px; font-weight: 700; }
+    .gal-traits li { margin-bottom: 2px; }
+    .gal-row.locked .gal-name { letter-spacing: 4px; }
+    .gal-row.locked .gal-traits { color: var(--muted); font-style: italic; list-style: none; padding-left: 0; }
+
     .retro-modal {
       position: fixed;
       left: 50%;
@@ -1936,6 +1958,7 @@
       <button type="button" class="tab-btn tab-off" data-tab="event">Events</button>
       <button type="button" class="tab-btn tab-off" data-tab="powerups">Power Ups</button>
       <button type="button" class="tab-btn tab-off" data-tab="achievements">Achievements</button>
+      <button type="button" class="tab-btn tab-off" data-tab="gallery">Gallery</button>
     </div>
 
     <!-- UPGRADES / SHOP TAB -->
@@ -2346,6 +2369,20 @@
     </div>
 
     <!-- ACHIEVEMENTS TAB -->
+    <!-- GALLERY TAB -->
+    <div id="tab-gallery" style="display:none;">
+      <div class="gal-subtabs" id="galSubtabs">
+        <button type="button" class="gal-sub active" data-gal="balls">Balls</button>
+        <button type="button" class="gal-sub" data-gal="bosses">Boss Balls</button>
+        <button type="button" class="gal-sub" data-gal="events">Event Balls</button>
+      </div>
+      <div class="gal-count" id="galCount"></div>
+      <div class="gal-list" id="galList"></div>
+      <div style="text-align:center; margin-top:10px;">
+        <button type="button" class="close-box-btn" id="closeShopGallery">Close</button>
+      </div>
+    </div>
+
     <div id="tab-achievements" style="display:none;">
       <div class="achievements-wrap">
         <div class="achievements-header">
@@ -2596,6 +2633,26 @@
       </div>
 
       <div id="settingsTabLog" style="display:none;">
+        <div class="settings-panel update-log-card">
+          <div class="update-log-head">
+            <div class="update-log-title">1.5 THE GALLERY</div>
+            <div class="update-log-date">12/25/2026</div>
+          </div>
+          <div class="update-log-desc">
+            <ul>
+              <li>Merry Christmas! The Info menu has a brand new Gallery tab, sitting right next to Power Ups and Achievements.</li>
+              <li>The Gallery is a big scrolling catalogue of every ball in the game, one row per ball, with a full picture of it and a list of its unique traits.</li>
+              <li>It is split into three sub menus: Balls, Boss Balls and Event Balls.</li>
+              <li>Balls holds every ball that spawns on its own: the seven colored balls (with the brick each one is weak to), the Golden Ball and the Black Ball.</li>
+              <li>Boss Balls holds all of the skill bosses, with their base health, what they block and what they can do.</li>
+              <li>Event Balls holds the Christmas bosses, plus the Toy Soldiers and Presents they throw at you.</li>
+              <li>You only get to see a ball once you have beaten one. Until then it is just a dark shadow in the shape of the ball, with its name and traits hidden. Defeat one and the shadow fills in with color and its whole entry unlocks.</li>
+              <li>Each sub menu keeps a Discovered counter, so you can see how close you are to filling the book.</li>
+              <li>Balls you defeated in the past still count, so every boss you already beat and any Golden Ball you already popped will be waiting for you in the Gallery.</li>
+              <li>Your discoveries are saved with your game and are not touched by Prestige.</li>
+            </ul>
+          </div>
+        </div>
         <div class="settings-panel update-log-card">
           <div class="update-log-head">
             <div class="update-log-title">1.4 SNIPER REWORK</div>
@@ -4660,6 +4717,7 @@
     let laserDamageDealt = 0;          // lifetime laser damage (Eviscerator)
     let laserOnlyRun = true;           // true while this run has only used lasers (Reduced to Atoms)
     let bossTypesDefeated = {};        // boss roster indices ever defeated (Twas a Rough Night)
+    let galleryDefeated = {};          // Gallery keys of every kind of ball ever defeated
     let luckyLastSpawnMs = -1e9;       // power-up block spawn cooldown
     let luckyPending = false;
     const LUCKY_MIN_GAP_MS = 15000;
@@ -5320,6 +5378,7 @@
           laserOnlyRun,
           ballsDefeated,
           bossTypesDefeated: Object.keys(bossTypesDefeated).map(Number),
+          galleryDefeated: Object.keys(galleryDefeated),
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (err) {
@@ -5587,6 +5646,10 @@
         lasers = [];
         laserDamageDealt = Number.isFinite(d.laserDamageDealt) ? Math.max(0, d.laserDamageDealt) : 0;
         laserOnlyRun = typeof d.laserOnlyRun === 'boolean' ? d.laserOnlyRun : false;
+        galleryDefeated = {};
+        if (Array.isArray(d.galleryDefeated)) {
+          for (const k of d.galleryDefeated) if (typeof k === 'string') galleryDefeated[k] = true;
+        }
         bossTypesDefeated = {};
         if (Array.isArray(d.bossTypesDefeated)) {
           for (const i of d.bossTypesDefeated) {
@@ -5729,6 +5792,7 @@
       laserDamageDealt = 0;
       laserOnlyRun = true;
       bossTypesDefeated = {};
+      galleryDefeated = {};
 
       try {
         localStorage.removeItem(SAVE_KEY);
@@ -6671,6 +6735,7 @@
       if (b.clicksLeft <= 0) {
         const wasBoss = Boolean(b.isBoss);
         ballsDefeated += 1;
+        galleryMark(b);
         if (!achFlags.ballKills && ballsDefeated >= 50000) {
           achFlags.ballKills = true;
           showBanner('Achievement ready to claim: Eviscerator!');
@@ -7237,6 +7302,160 @@
       showBanner('Prestige Complete! Gold claimed, BBP, SP & Skills kept!');
     }
 
+    // ---------- Gallery ----------
+    // Every kind of ball has a key. The first time you defeat one, its Gallery row stops being a silhouette.
+    function ballGalleryKey(b) {
+      if (b.galleryKey) return b.galleryKey;
+      if (b.isBoss) return (b.custom ? 'event:' : 'boss:') + b.bossName;
+      if (b.isBlack) return 'r1:black';
+      if (b.isGolden) return 'r1:golden';
+      if (b.colorKey && BALL_COLOR_HEX[b.colorKey]) return 'r1:' + b.colorKey;
+      return null;
+    }
+    function galleryMark(b) {
+      const k = ballGalleryKey(b);
+      if (k && !galleryDefeated[k]) galleryDefeated[k] = true;
+    }
+    // balls beaten before the Gallery existed
+    function gallerySeedFromStats() {
+      for (const i of Object.keys(bossTypesDefeated)) {
+        const def = BOSS_ROSTER[Number(i)];
+        if (def) galleryDefeated['boss:' + def.name] = true;
+      }
+      if (goldenKills > 0) galleryDefeated['r1:golden'] = true;
+    }
+
+    let galleryTab = 'balls';
+    function buildGalleryEntries() {
+      const brickName = (t) => (BRICK_META[t] && BRICK_META[t].name) || t;
+      const fmt = formatCompactNumber;
+      const plain = (color, r, stroke, w) => (c) => {
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fillStyle = color; c.fill();
+        c.lineWidth = w || 2; c.strokeStyle = stroke || '#171717'; c.stroke();
+      };
+      const bossArt = (d) => (c) => {
+        c.beginPath(); c.arc(0, 0, 75, 0, Math.PI * 2); c.fillStyle = d.aura; c.fill();
+        c.beginPath(); c.arc(0, 0, 68, 0, Math.PI * 2); c.fillStyle = d.color; c.fill();
+        c.lineWidth = 5; c.strokeStyle = '#171717'; c.stroke();
+        c.save(); try { d.draw(c, 68, 0); } catch (e) {} c.restore();
+      };
+      const names = { yellow: 'Yellow', purple: 'Purple', green: 'Green', orange: 'Orange', red: 'Red', blue: 'Blue', pink: 'Pink' };
+      const balls = [];
+      for (const key of NORMAL_BALL_COLOR_KEYS) {
+        const brick = Object.keys(BRICK_COLOR_KEY).find((t) => BRICK_COLOR_KEY[t] === key);
+        balls.push({
+          key: 'r1:' + key, name: names[key] + ' Ball', tag: 'Common', ext: 26, draw: plain(BALL_COLOR_HEX[key], 22),
+          traits: ['Spawns in every wave', 'Takes +10% damage from the ' + brickName(brick)],
+        });
+      }
+      balls.push({
+        key: 'r1:golden', name: 'Golden Ball', tag: 'Common • Rare', ext: 44, draw: plain('#f5b800', 38, '#fff3b0', 4),
+        traits: ['Appears on every 10th level', '10x health and moves 65% faster than a normal ball', 'Drops Gold, banked for your next Prestige'],
+      });
+      balls.push({
+        key: 'r1:black', name: 'Black Ball', tag: 'Hunter', ext: 28, draw: plain('#1b1b1d', 24, '#d92626', 3),
+        traits: ['Appears from level 100, one more for every 100 levels in each 1,000', 'Hunts the nearest brick and stuns it for 2s', 'Takes +10% damage from the ' + brickName('cannon'), 'Drops BBP'],
+      });
+      // Shadows that cannot be filled in yet: a soft blob, no name, no traits
+      for (let i = 0; i < 4; i++) {
+        balls.push({ key: 'unknown:' + i, teaser: true, vague: [0.5, 0.5, 0.78, 1.0][i], ext: 48, name: '??????', tag: '', traits: ['??????'], draw: () => {} });
+      }
+
+      const bosses = BOSS_ROSTER.map((d) => ({
+        key: 'boss:' + d.name, name: d.name, tag: 'Boss • Based on ' + d.from, ext: 110, draw: bossArt(d),
+        traits: ['Base health: ' + fmt(d.hp), 'Defense: ' + d.defText, 'Ability: ' + d.abilityText].concat(
+          d.heal && !/heal/i.test(d.abilityText) ? ['Heals ' + Math.round(d.heal.pct * 100) + '% every ' + d.heal.every + 's'] : []),
+      }));
+      let events = [];
+      try { events = (window.HolidayEvent && window.HolidayEvent.galleryEntries && window.HolidayEvent.galleryEntries()) || []; } catch (e) {}
+      return { balls, bosses, events };
+    }
+
+    function drawGalleryArt(cv, entry, found) {
+      const S = 110, dpr = 2;
+      cv.width = cv.height = S * dpr;
+      const off = document.createElement('canvas');
+      off.width = off.height = S * dpr;
+      const o = off.getContext('2d');
+      o.scale(dpr, dpr);
+      o.translate(S / 2, S / 2);
+      const k = 48 / entry.ext;
+      o.scale(k, k);
+      if (entry.teaser) {
+        const vr = 48 * entry.vague;
+        const bg = o.createRadialGradient(0, 0, 0, 0, 0, vr);
+        bg.addColorStop(0, themeInkColor);
+        bg.addColorStop(0.55, themeInkColor);
+        bg.addColorStop(1, 'rgba(0,0,0,0)');
+        o.setTransform(dpr, 0, 0, dpr, S * dpr / 2, S * dpr / 2);
+        o.fillStyle = bg;
+        o.beginPath(); o.arc(0, 0, vr, 0, Math.PI * 2); o.fill();
+      } else {
+        try { entry.draw(o); } catch (e) {}
+      }
+      const g = cv.getContext('2d');
+      if (entry.teaser) {
+        g.globalAlpha = 0.3;
+      } else if (!found) {
+        // shadow: keep only the outline of the ball and fill it flat
+        o.setTransform(1, 0, 0, 1, 0, 0);
+        o.globalCompositeOperation = 'source-in';
+        o.fillStyle = themeInkColor;
+        o.fillRect(0, 0, off.width, off.height);
+        g.globalAlpha = 0.4;
+      }
+      g.drawImage(off, 0, 0);
+      g.globalAlpha = 1;
+    }
+
+    function renderGallery() {
+      gallerySeedFromStats();
+      const all = buildGalleryEntries();
+      const list = all[galleryTab] || [];
+      for (const b of document.querySelectorAll('#galSubtabs .gal-sub')) b.classList.toggle('active', b.dataset.gal === galleryTab);
+      const real = list.filter((e) => !e.teaser);
+      const seen = real.filter((e) => galleryDefeated[e.key]).length;
+      document.getElementById('galCount').textContent = 'Discovered ' + seen + ' / ' + real.length;
+      const host = document.getElementById('galList');
+      const keepScroll = host.dataset.tab === galleryTab ? host.scrollTop : 0;
+      host.innerHTML = '';
+      if (!list.length) {
+        host.innerHTML = '<div class="gal-row"><div class="gal-info"><div class="gal-name">Nothing here yet</div></div></div>';
+      }
+      for (const e of list) {
+        const found = !e.teaser && Boolean(galleryDefeated[e.key]);
+        const row = document.createElement('div');
+        row.className = 'gal-row' + (found ? '' : ' locked');
+        const cv = document.createElement('canvas');
+        const info = document.createElement('div');
+        info.className = 'gal-info';
+        const nm = document.createElement('div');
+        nm.className = 'gal-name';
+        nm.textContent = e.teaser ? e.name : (found ? e.name : '? ? ?');
+        const tg = document.createElement('div');
+        tg.className = 'gal-tag';
+        tg.textContent = e.teaser ? '' : (found ? e.tag : 'Undiscovered');
+        if (e.teaser) tg.style.display = 'none';
+        const ul = document.createElement('ul');
+        ul.className = 'gal-traits';
+        for (const t of (e.teaser ? e.traits : (found ? e.traits : ['Defeat one of these to reveal what it is.']))) {
+          const li = document.createElement('li');
+          li.textContent = t;
+          ul.appendChild(li);
+        }
+        info.append(nm, tg, ul);
+        row.append(cv, info);
+        host.appendChild(row);
+        drawGalleryArt(cv, e, found);
+      }
+      host.dataset.tab = galleryTab;
+      host.scrollTop = keepScroll;
+    }
+    for (const b of document.querySelectorAll('#galSubtabs .gal-sub')) {
+      b.addEventListener('click', (ev) => { ev.stopPropagation(); galleryTab = b.dataset.gal; renderGallery(); });
+    }
+
     // ---------- Modals & Tabs ----------
     const modalBackdrop = document.getElementById('modalBackdrop');
     const shopModal = document.getElementById('shopModal');
@@ -7251,6 +7470,7 @@
     const tabPanels = {
       upgrades: document.getElementById('tab-upgrades'),
       achievements: document.getElementById('tab-achievements'),
+      gallery: document.getElementById('tab-gallery'),
       prestige: document.getElementById('tab-prestige'),
       powerups: document.getElementById('tab-powerups'),
       skills: document.getElementById('tab-skills'),
@@ -7354,7 +7574,7 @@
 
     function setShopTab(tabName) {
       unupgradeSkillArmedUntil = 0;
-      const infoTabs = ['event', 'powerups', 'achievements'];
+      const infoTabs = ['event', 'powerups', 'achievements', 'gallery'];
       tabButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
         btn.classList.toggle('tab-off', infoTabs.includes(btn.dataset.tab) !== infoTabs.includes(tabName));
@@ -7362,6 +7582,7 @@
       Object.entries(tabPanels).forEach(([name, el]) => {
         el.style.display = name === tabName ? 'block' : 'none';
       });
+      if (tabName === 'gallery') renderGallery();
       refreshShopModal();
     }
 
@@ -7403,6 +7624,7 @@
     document.getElementById('closeShopPrestige').addEventListener('click', closeAllModals);
     document.getElementById('closeShopPowerups').addEventListener('click', closeAllModals);
     document.getElementById('closeShopAchievements').addEventListener('click', closeAllModals);
+    document.getElementById('closeShopGallery').addEventListener('click', closeAllModals);
     document.getElementById('closeShopSkills').addEventListener('click', closeAllModals);
     document.getElementById('closeSettingsBtn').addEventListener('click', closeAllModals);
 
@@ -12467,6 +12689,7 @@
         hudRefreshAccum = 0;
         const isStaticTab =
           tabPanels.skills.style.display === 'block' ||
+          tabPanels.gallery.style.display === 'block' ||
           tabPanels.achievements.style.display === 'block';
         updateHud(shopModal.style.display === 'block' && !isStaticTab);
       }
@@ -12764,11 +12987,11 @@
       spawnBossMinions(b, n, Math.round((kind === 'toys' ? 50000 : 175000) * xmasHpScale()));
       const spots = pickRandomBricks(2);
       for (const [i, m] of balls.slice(-n).entries()) {
-        if (kind === 'toys') Object.assign(m, { paint: (c) => drawSoldier(c, m), color: '#3f7d2e', stunSecs: 1.5, huntEvery: 3, huntCd: 1 });
+        if (kind === 'toys') Object.assign(m, { galleryKey: 'event:Toy Soldier', paint: (c) => drawSoldier(c, m), color: '#3f7d2e', stunSecs: 1.5, huntEvery: 3, huntCd: 1 });
         else {
           const br = spots[i];
           const { maxY } = getRowBounds(m.r);
-          Object.assign(m, { paint: (c) => drawPresent(c, m), gift: [['#d5101f', '#ffd23f'], ['#178a3d', '#e3263a'], ['#1c62c9', '#ffffff']][Math.floor(Math.random() * 3)], color: '#d5101f', vx: 0, vy: 0, x: br ? br.x : m.x + i * 60, y: maxY, noGravity: true });
+          Object.assign(m, { galleryKey: 'event:Present', paint: (c) => drawPresent(c, m), gift: [['#d5101f', '#ffd23f'], ['#178a3d', '#e3263a'], ['#1c62c9', '#ffffff']][Math.floor(Math.random() * 3)], color: '#d5101f', vx: 0, vy: 0, x: br ? br.x : m.x + i * 60, y: maxY, noGravity: true });
         }
       }
     }
@@ -12967,7 +13190,41 @@
       },
     });
 
+    // Gallery entries for the Event Balls tab (artwork + facts live here so removing the event removes them)
+    function galleryEntries() {
+      const bossArt = (d) => (c) => {
+        c.beginPath(); c.arc(0, 0, 75, 0, Math.PI * 2); c.fillStyle = d.aura; c.fill();
+        c.beginPath(); c.arc(0, 0, 68, 0, Math.PI * 2); c.fillStyle = d.color; c.fill();
+        c.lineWidth = 5; c.strokeStyle = '#171717'; c.stroke();
+        c.save(); try { d.draw(c, 68, 0); } catch (e) {} c.restore();
+      };
+      const abil = (d) => {
+        if (!d.abilities.length) return [d.abilityText];
+        return d.abilities.map((a) => ({
+          frost: 'Frosting Explosion: freezes 25% of your bricks for 5s every ' + a.every + 's',
+          toys: 'Summons 5 Toy Soldiers every ' + a.every + 's',
+          presents: 'Throws 2 Presents every ' + a.every + 's',
+        }[a.kind] || d.abilityText));
+      };
+      const out = XMAS_BOSSES.map((d) => ({
+        key: 'event:' + d.name, name: d.name, tag: 'Christmas Event • Boss', ext: 110, draw: bossArt(d),
+        traits: ['Base health: ' + formatCompactNumber(d.hp), 'Defense: ' + d.defText].concat(abil(d)),
+      }));
+      out.push({
+        key: 'event:Toy Soldier', name: 'Toy Soldier', tag: 'Christmas Event • Minion', ext: 40,
+        draw: (c) => drawSoldier(c, { x: 0, clicksLeft: 50000 }),
+        traits: ['Summoned by the Baller Elf, 5 at a time', 'Hunts your bricks and stuns them for 1.5s', 'Pays no money'],
+      });
+      out.push({
+        key: 'event:Present', name: 'Present', tag: 'Christmas Event • Minion', ext: 40,
+        draw: (c) => drawPresent(c, { gift: ['#d5101f', '#ffd23f'], clicksLeft: 175000 }),
+        traits: ['Thrown by Santa Ball, 2 at a time', 'Never moves: it sits by your bricks and soaks up shots', 'Pays no money'],
+      });
+      return out;
+    }
+
     window.HolidayEvent = {
+      galleryEntries,
       tick() { if (eventModal.style.display === 'block') renderEvent(); },
       close() { eventModal.style.display = 'none'; },
       onDamage(type, amount) { if (type === 'sniper' || type === 'poison') xmasProgress('dmg', amount); },
