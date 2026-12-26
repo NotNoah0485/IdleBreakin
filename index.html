@@ -12019,12 +12019,24 @@
           ctx.fillStyle = '#ffd1ea';
           ctx.fill();
         } else if (p.type === 'vulcan') {
-          ctx.fillStyle = 'rgba(0, 229, 255, 0.35)';
-          ctx.fillRect(-11, -3.5, 18, 7);
-          ctx.fillStyle = '#00e5ff';
-          ctx.fillRect(-7, -2, 13, 4);
-          ctx.fillStyle = '#0d2a5c';
-          ctx.fillRect(2, -1, 4, 2);
+          // a small crystal shard
+          ctx.beginPath();
+          ctx.moveTo(11, 0); ctx.lineTo(1, -5); ctx.lineTo(-11, 0); ctx.lineTo(1, 5); ctx.closePath();
+          ctx.fillStyle = 'rgba(92, 190, 255, 0.35)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(8, 0); ctx.lineTo(1, -3.4); ctx.lineTo(-9, 0); ctx.lineTo(1, 3.4); ctx.closePath();
+          ctx.fillStyle = '#2f9bff';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(8, 0); ctx.lineTo(1, -3.4); ctx.lineTo(-9, 0); ctx.closePath();
+          ctx.fillStyle = '#d4ecff';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(8, 0); ctx.lineTo(1, -3.4); ctx.lineTo(-9, 0); ctx.lineTo(1, 3.4); ctx.closePath();
+          ctx.strokeStyle = '#0a2f57';
+          ctx.lineWidth = 1;
+          ctx.stroke();
         } else if (p.type === 'poison') {
           ctx.beginPath();
           ctx.arc(0, 0, 8, 0, Math.PI * 2);
