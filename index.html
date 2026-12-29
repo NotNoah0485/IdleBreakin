@@ -3153,6 +3153,7 @@
           <div class="update-log-desc">
             <ul>
               <li>Fixed bosses.</li>
+              <li>Cannon bricks now max out at 2 cannonballs each, Iron Ball is immune to Cannon, and Ballboa, Plymouth Ball, Gladiball and Iron Ball block 50% of Vulcan damage.</li>
               <li>Boss fights come in versions. V1 is fights 1 to 20, adding one new boss each fight. At fight 21, V2 starts the line-up over with 16x the HP, and so on up to V20.</li>
               <li>Higher versions give the early bosses extra lives. In V3, Ball Head has 3 and Ballboa has 2.</li>
               <li>Extra lives don’t count as extra bosses, and revived bosses get back up where they fell.</li>
@@ -3722,7 +3723,7 @@
       {
         name: 'Ballboa', from: 'Rocky', hp: 1400000,
         color: '#d9a679', aura: 'rgba(193, 18, 31, 0.28)', labelUp: 12,
-        def: { basic: 0.5, sniper: 0.67 }, defText: '50% Basic, 33% Sniper blocked', heal: null, abilities: [], abilityText: 'None',
+        def: { basic: 0.5, sniper: 0.67, vulcan: 0.5 }, defText: '50% Basic, 33% Sniper, 50% Vulcan blocked', heal: null, abilities: [], abilityText: 'None',
         draw(c, r) {
           c.fillStyle = '#c1121f';
           c.fillRect(-r + 2, -36, 2 * r - 4, 11);
@@ -3820,7 +3821,7 @@
       {
         name: 'Plymouth Ball', from: 'Plymouth Rock & the Pilgrims', hp: 2650000,
         color: '#8c8f94', aura: 'rgba(140, 143, 148, 0.30)', labelUp: 44,
-        def: { cannon: 0.5, poison: 0.5 }, defText: '50% Cannon & Poison blocked', heal: { pct: 0.05, every: 5 },
+        def: { cannon: 0.5, poison: 0.5, vulcan: 0.5 }, defText: '50% Cannon, Poison & Vulcan blocked', heal: { pct: 0.05, every: 5 },
         abilities: [], abilityText: 'Heals 5% every 5s',
         draw(c, r) {
           c.fillStyle = 'rgba(40, 42, 46, 0.35)';
@@ -4092,7 +4093,7 @@
       {
         name: 'Gladiball', from: 'Gladiator', hp: 15000000,
         color: '#d8a870', aura: 'rgba(185, 119, 47, 0.35)', labelUp: 40,
-        def: { sniper: 0.5 }, defText: '50% Sniper blocked', heal: { pct: 0.03, every: 5 },
+        def: { sniper: 0.5, vulcan: 0.5 }, defText: '50% Sniper & Vulcan blocked', heal: { pct: 0.03, every: 5 },
         abilities: [], abilityText: 'Heals 3% every 5s',
         draw(c, r) {
           c.fillStyle = '#c1121f';
@@ -4132,7 +4133,7 @@
       {
         name: 'Iron Ball', from: 'Forge Knight', hp: 20500000,
         color: '#20252b', aura: 'rgba(47,245,216,0.22)', labelUp: 12,
-        def: { cannon: 0.25 }, defText: '75% Cannon blocked', heal: null,
+        def: { cannon: 0, vulcan: 0.5 }, defText: 'Immune to Cannon (-100%), 50% Vulcan blocked', heal: null,
         abilities: [{ kind: 'disable', every: 10, dur: 8, count: 2 }],
         abilityText: 'Disables 2 random bricks for 8s every 10s',
         draw(c, r, t = 0) {
@@ -9867,11 +9868,11 @@
       };
     }
 
-    function hasLiveCannonball(brick) {
-      for (const p of bullets) {
-        if (p.type === 'cannon' && p.owner === brick && p.life > 0) return true;
-      }
-      return false;
+    const CANNON_MAX_BALLS = 2; // per Cannon brick
+    function countLiveCannonballs(brick) {
+      let n = 0;
+      for (const p of bullets) if (p.type === 'cannon' && p.owner === brick && p.life > 0) n++;
+      return n;
     }
 
     // Tag every bullet a brick fires with that brick so it can ignore its own shooter.
@@ -15563,6 +15564,8 @@
         const onTarget = updateTurret(br, dt);
         if (br.spooled) br.heat += dt;
         if (br.reload > 0) { br.reload -= dt; continue; } // turret still turns, but holds fire
+        // a Cannon with 2 balls still out holds its shot until one is gone
+        if (br.type === 'cannon' && countLiveCannonballs(br) >= CANNON_MAX_BALLS) continue;
         if (nowMs >= br.nextShotAt) {
           const target = br.target;
           if (target && !onTarget && !br.idle) continue; // still swinging round
